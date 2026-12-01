@@ -1,0 +1,27 @@
+{
+  "structures": [
+    {
+      "structure": "espiral_arsenal:conhecimento/labirinto_conhecimento",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:conhecimento/biblioteca",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:conhecimento/templo",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:conhecimento/chale",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 6,
+    "frequency": 0.677944214876033,
+    "salt": 1458322
+  }
+}

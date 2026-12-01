@@ -1,0 +1,13 @@
+{
+  "parent": "bettercombat:rapier",
+  "attributes": {
+    "attacks": [
+      {
+        "damage_multiplier": 1.0
+      },
+      {
+        "damage_multiplier": 1.0
+      }
+    ]
+  }
+}

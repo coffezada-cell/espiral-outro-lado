@@ -1,0 +1,9 @@
+{
+  "parent": "espiral_arsenal:block/bancada_ritualistica_teste",
+  "overrides": [
+    {
+      "predicate": { "custom_model_data": 1 },
+      "model": "espiral_arsenal:item/bancada_ritualistica_ativada"
+    }
+  ]
+}

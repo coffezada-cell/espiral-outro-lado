@@ -1,0 +1,25 @@
+# Gerado do BBModel recebido
+mtllib catalisador_morte_parede.mtl
+o catalisador_morte_parede
+
+g element_0
+v 1.5 1.5 0.984375
+v -0.5 1.5 0.984375
+v -0.5 1.5 0.984375
+v 1.5 1.5 0.984375
+v 1.5 -0.5 0.984375
+v -0.5 -0.5 0.984375
+v -0.5 -0.5 0.984375
+v 1.5 -0.5 0.984375
+vt 1 0
+vt 0 0
+vt 0 1
+vt 1 1
+usemtl texture_0
+f 1/1 2/2 6/3 5/4
+vt 0 1
+vt 0 0
+vt 1 0
+vt 1 1
+usemtl texture_0
+f 4/5 8/6 7/7 3/8

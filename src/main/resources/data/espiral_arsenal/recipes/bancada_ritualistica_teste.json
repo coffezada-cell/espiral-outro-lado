@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["KBS", "EDM", "OOO"],
+  "key": {
+    "K": { "item": "espiral_arsenal:frasco_elemental_conhecimento" },
+    "B": { "item": "minecraft:book" },
+    "S": { "item": "espiral_arsenal:frasco_elemental_sangue" },
+    "E": { "item": "espiral_arsenal:frasco_elemental_energia" },
+    "D": { "item": "minecraft:cobbled_deepslate" },
+    "M": { "item": "espiral_arsenal:frasco_elemental_morte" },
+    "O": { "item": "minecraft:obsidian" }
+  },
+  "result": { "item": "espiral_arsenal:bancada_ritualistica_teste" }
+}

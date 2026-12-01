@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    "espiral_arsenal:habilidade_balistica_aplicada",
+    "espiral_arsenal:habilidade_golpe_pesado",
+    "espiral_arsenal:habilidade_ritual_potente",
+    "espiral_arsenal:habilidade_golpe_opressor",
+    "espiral_arsenal:habilidade_artista_marcial",
+    "espiral_arsenal:habilidade_especialista_sangue",
+    "espiral_arsenal:habilidade_especialista_morte",
+    "espiral_arsenal:habilidade_especialista_energia",
+    "espiral_arsenal:habilidade_especialista_conhecimento",
+    "espiral_arsenal:habilidade_segurar_gatilho",
+    "espiral_arsenal:habilidade_ataque_rapido",
+    "espiral_arsenal:habilidade_armadura_pesada",
+    "espiral_arsenal:habilidade_primeira_impressao",
+    "espiral_arsenal:habilidade_ferramenta_paranormal",
+    "espiral_arsenal:habilidade_investigador_perspicaz",
+    "espiral_arsenal:habilidade_esquivante",
+    "espiral_arsenal:habilidade_bloqueador",
+    "espiral_arsenal:habilidade_contra_atacante",
+    "espiral_arsenal:habilidade_alta_velocidade",
+    "espiral_arsenal:habilidade_saber_oculto",
+    "espiral_arsenal:habilidade_membro_da_ordem",
+    "espiral_arsenal:habilidade_desgarrado",
+    "espiral_arsenal:habilidade_cartucheiro",
+    "espiral_arsenal:habilidade_tanque_de_guerra",
+    "espiral_arsenal:habilidade_paramedico",
+    "espiral_arsenal:habilidade_duro_de_cair",
+    "espiral_arsenal:habilidade_papo_dez",
+    "espiral_arsenal:habilidade_tanque_de_guerra_defensivo"
+  ]
+}

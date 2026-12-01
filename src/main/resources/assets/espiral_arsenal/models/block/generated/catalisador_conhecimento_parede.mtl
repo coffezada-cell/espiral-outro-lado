@@ -1,0 +1,5 @@
+# Textura do bloco
+
+newmtl texture_0
+Kd 1.0 1.0 1.0
+map_Kd ../../../textures/block/catalisador_conhecimento.png

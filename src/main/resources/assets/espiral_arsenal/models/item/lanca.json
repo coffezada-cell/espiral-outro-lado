@@ -1,0 +1,125 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "0": "espiral_arsenal:item/lanca",
+    "particle": "espiral_arsenal:item/lanca",
+    "layer0": "espiral_arsenal:item/lanca"
+  },
+  "gui_light": "front",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        7.37,
+        -49.64,
+        -4.75
+      ],
+      "translation": [
+        0,
+        3.25,
+        1.5
+      ],
+      "scale": [
+        1.07422,
+        1.07422,
+        1.07422
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        7.37,
+        -49.64,
+        -4.75
+      ],
+      "translation": [
+        0,
+        3.25,
+        1.5
+      ],
+      "scale": [
+        1.07422,
+        1.07422,
+        1.07422
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        8.25,
+        -23.75,
+        0
+      ],
+      "translation": [
+        0,
+        -0.75,
+        0
+      ],
+      "scale": [
+        0.86523,
+        0.86523,
+        0.86523
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        8.25,
+        -23.75,
+        0
+      ],
+      "translation": [
+        0,
+        -0.75,
+        0
+      ],
+      "scale": [
+        0.86523,
+        0.86523,
+        0.86523
+      ]
+    },
+    "ground": {
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "scale": [
+        0.97656,
+        0.97656,
+        0.97656
+      ]
+    },
+    "gui": {
+      "rotation": [
+        35.65,
+        -26.58,
+        -35.48
+      ],
+      "translation": [
+        1,
+        1,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        5.75,
+        5.75,
+        -1.25
+      ],
+      "scale": [
+        2.50391,
+        2.50391,
+        2.50391
+      ]
+    }
+  }
+}

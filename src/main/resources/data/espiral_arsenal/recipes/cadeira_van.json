@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["W  ", "WWW", "ICI"],
+  "key": {
+    "W": { "item": "minecraft:black_wool" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "C": { "item": "minecraft:chest" }
+  },
+  "result": { "item": "espiral_arsenal:cadeira_van" }
+}

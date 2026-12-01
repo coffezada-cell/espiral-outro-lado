@@ -1,0 +1,126 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "0": "espiral_arsenal:item/medidornivel2",
+    "particle": "espiral_arsenal:item/medidornivel2",
+    "layer0": "espiral_arsenal:item/medidornivel2"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -64.1,
+        2.88,
+        141.91
+      ],
+      "translation": [
+        -5,
+        0.75,
+        4.25
+      ],
+      "scale": [
+        0.58828,
+        0.58828,
+        0.58828
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -64.1,
+        2.88,
+        141.91
+      ],
+      "translation": [
+        -5,
+        0.75,
+        4.25
+      ],
+      "scale": [
+        0.58828,
+        0.58828,
+        0.58828
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -100.38,
+        7.68,
+        142.32
+      ],
+      "translation": [
+        -1,
+        5,
+        2
+      ],
+      "scale": [
+        0.69726,
+        0.69726,
+        0.69726
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -100.38,
+        7.68,
+        142.32
+      ],
+      "translation": [
+        -1,
+        5,
+        2
+      ],
+      "scale": [
+        0.69726,
+        0.69726,
+        0.69726
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        4.5,
+        0
+      ],
+      "scale": [
+        0.57813,
+        0.57813,
+        0.57813
+      ]
+    },
+    "gui": {
+      "rotation": [
+        -115.38,
+        -28.65,
+        -150.19
+      ],
+      "translation": [
+        3.5,
+        3.5,
+        0
+      ],
+      "scale": [
+        0.94531,
+        0.94531,
+        0.94531
+      ]
+    },
+    "head": {
+      "scale": [
+        0.60547,
+        0.60547,
+        0.60547
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -89.5,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        -9
+      ]
+    }
+  }
+}

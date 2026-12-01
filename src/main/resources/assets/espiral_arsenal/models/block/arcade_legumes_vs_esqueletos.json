@@ -1,0 +1,7 @@
+{
+  "parent": "espiral_arsenal:block/arcade_base",
+  "textures": {
+    "0": "espiral_arsenal:block/arcade/legumes_vs_esqueletos",
+    "particle": "espiral_arsenal:block/arcade/legumes_vs_esqueletos"
+  }
+}

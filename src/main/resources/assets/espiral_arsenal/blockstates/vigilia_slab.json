@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "espiral_arsenal:block/vigilia_slab"
+    },
+    "type=double": {
+      "model": "espiral_arsenal:block/vigilia_planks"
+    },
+    "type=top": {
+      "model": "espiral_arsenal:block/vigilia_slab_top"
+    }
+  }
+}

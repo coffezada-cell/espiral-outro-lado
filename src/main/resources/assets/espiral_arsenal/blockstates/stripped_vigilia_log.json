@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "espiral_arsenal:block/stripped_vigilia_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "espiral_arsenal:block/stripped_vigilia_log"
+    },
+    "axis=z": {
+      "model": "espiral_arsenal:block/stripped_vigilia_log_horizontal",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "HNR",
+    "   "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:iron_sword"
+    },
+    "H": {
+      "tag": "espiral_arsenal:papeis_ritual"
+    },
+    "N": {
+      "item": "espiral_arsenal:nex_reseter"
+    },
+    "R": {
+      "tag": "espiral_arsenal:papeis_habilidade"
+    }
+  },
+  "result": {
+    "item": "espiral_arsenal:class_reseter"
+  }
+}

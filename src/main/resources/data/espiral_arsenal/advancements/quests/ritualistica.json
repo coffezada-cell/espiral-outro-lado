@@ -1,0 +1,18 @@
+{
+  "parent": "espiral_arsenal:quests/root",
+  "display": {
+    "icon": {
+      "item": "espiral_arsenal:antena"
+    },
+    "title": "Ritualística",
+    "description": "Coloque um ritual em um item com Ritualística",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "circle=false,facing=north": {
+      "model": "espiral_arsenal:block/bancada_ritualistica_teste"
+    },
+    "circle=false,facing=east": {
+      "model": "espiral_arsenal:block/bancada_ritualistica_teste",
+      "y": 90
+    },
+    "circle=false,facing=south": {
+      "model": "espiral_arsenal:block/bancada_ritualistica_teste",
+      "y": 180
+    },
+    "circle=false,facing=west": {
+      "model": "espiral_arsenal:block/bancada_ritualistica_teste",
+      "y": 270
+    },
+    "circle=true,facing=north": {
+      "model": "espiral_arsenal:block/bancada_ritualistica_teste_circle"
+    },
+    "circle=true,facing=east": {
+      "model": "espiral_arsenal:block/bancada_ritualistica_teste_circle",
+      "y": 90
+    },
+    "circle=true,facing=south": {
+      "model": "espiral_arsenal:block/bancada_ritualistica_teste_circle",
+      "y": 180
+    },
+    "circle=true,facing=west": {
+      "model": "espiral_arsenal:block/bancada_ritualistica_teste_circle",
+      "y": 270
+    }
+  }
+}

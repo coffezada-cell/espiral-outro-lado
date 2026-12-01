@@ -1,0 +1,18 @@
+{
+  "parent": "espiral_arsenal:quests/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:tnt"
+    },
+    "title": "Faça ele sentir do próprio veneno",
+    "description": "Exploda um Anárquico Descontrolado com TNT",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

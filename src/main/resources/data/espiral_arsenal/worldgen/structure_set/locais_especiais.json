@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "espiral_arsenal:fnaf",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:van_chico",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:ninho_de_aranhas",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 42,
+    "separation": 15,
+    "frequency": 0.677944214876033,
+    "salt": 1458294
+  }
+}

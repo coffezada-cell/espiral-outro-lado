@@ -1,0 +1,18 @@
+{
+  "parent": "espiral_arsenal:quests/root",
+  "display": {
+    "icon": {
+      "item": "espiral_arsenal:chave_sanatorio"
+    },
+    "title": "Investigue o Sanatório",
+    "description": "Colete 4 documentos do Sanatório",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

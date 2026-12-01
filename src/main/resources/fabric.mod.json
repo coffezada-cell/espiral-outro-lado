@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "espiral_arsenal",
+  "version": "${version}",
+  "name": "Espiral Arsenal",
+  "description": "Armas e sistema de Pontos de Esforço inspirados no Espiral RPG.",
+  "icon": "assets/espiral_arsenal/icon.png",
+  "authors": [
+    "Pantufo",
+    "Yuri e colaboradores"
+  ],
+  "contributors": [
+    "VittoriHanzo",
+    "Otavio \"Lagosta\" Muniz",
+    "Davi \"Ganso\" Muniz",
+    "Sabu"
+  ],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.espiral.arsenal.EspiralArsenal"
+    ],
+    "client": [
+      "dev.espiral.arsenal.client.EspiralArsenalClient"
+    ]
+  },
+  "mixins": [
+    "espiral_arsenal.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=17",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "bettercombat": ">=1.9.0",
+    "player-animator": ">=1.0.0",
+    "cloth-config": ">=11.0.0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "structures": [
+    { "structure": "espiral_arsenal:ordo_realitas", "weight": 1 }
+  ],
+  "placement": {
+    "type": "minecraft:concentric_rings",
+    "distance": 12,
+    "spread": 4,
+    "count": 6,
+    "salt": 1458293,
+    "preferred_biomes": "#minecraft:is_overworld"
+  }
+}

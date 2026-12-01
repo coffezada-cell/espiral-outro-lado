@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "espiral_arsenal:block/catalisador_sangue",
+    "particle": "espiral_arsenal:block/catalisador_sangue"
+  }
+}

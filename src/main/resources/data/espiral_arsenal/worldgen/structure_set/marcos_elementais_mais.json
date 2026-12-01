@@ -1,0 +1,31 @@
+{
+  "structures": [
+    {
+      "structure": "espiral_arsenal:morte/vala_espiral",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:morte/cemiterio_da_morte",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:morte/ponte_espiral",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:morte/torre_espiral",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:morte/casinha_da_arvore",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 6,
+    "frequency": 0.677944214876033,
+    "salt": 1458312
+  }
+}

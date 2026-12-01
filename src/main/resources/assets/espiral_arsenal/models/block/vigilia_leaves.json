@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "espiral_arsenal:block/vigilia_leaves"
+  }
+}

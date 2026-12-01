@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "espiral_arsenal:block/mud_tile_bricks"
+  }
+}

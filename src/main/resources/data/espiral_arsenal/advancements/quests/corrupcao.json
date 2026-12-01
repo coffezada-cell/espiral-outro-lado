@@ -1,0 +1,18 @@
+{
+  "parent": "espiral_arsenal:quests/root",
+  "display": {
+    "icon": {
+      "item": "espiral_arsenal:cranio_de_bufalo"
+    },
+    "title": "Corrupção da realidade",
+    "description": "Elimine 8 criaturas corrompidas",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

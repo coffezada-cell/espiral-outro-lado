@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" F ", "III", " A "],
+  "key": {
+    "F": { "item": "minecraft:flint_and_steel" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "A": { "item": "espiral_arsenal:anel_do_conhecimento" }
+  },
+  "result": { "item": "espiral_arsenal:chama_protetora" }
+}

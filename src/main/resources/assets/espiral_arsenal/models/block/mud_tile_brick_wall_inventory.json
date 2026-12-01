@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "espiral_arsenal:block/mud_tile_bricks"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "parent": "espiral_arsenal:quests/root",
+  "display": {
+    "icon": {
+      "item": "espiral_arsenal:chave_carnical"
+    },
+    "title": "Investigue a casa da família Batista",
+    "description": "Colete 4 documentos da mansão",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

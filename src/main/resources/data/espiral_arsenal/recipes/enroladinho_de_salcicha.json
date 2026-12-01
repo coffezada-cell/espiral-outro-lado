@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    { "item": "minecraft:wheat" },
+    { "item": "minecraft:egg" },
+    { "item": "minecraft:porkchop" },
+    { "item": "minecraft:chicken" }
+  ],
+  "result": { "item": "espiral_arsenal:enroladinho_de_salcicha", "count": 2 }
+}

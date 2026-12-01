@@ -1,0 +1,19 @@
+{
+  "structures": [
+    {
+      "structure": "espiral_arsenal:missions/sanatorio",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:missions/carnical",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 54,
+    "separation": 20,
+    "frequency": 0.677944214876033,
+    "salt": 1458313
+  }
+}

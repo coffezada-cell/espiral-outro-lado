@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "espiral_arsenal:block/totem_aracnasita",
+      "y": 0
+    },
+    "active=false,facing=east": {
+      "model": "espiral_arsenal:block/totem_aracnasita",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "espiral_arsenal:block/totem_aracnasita",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "espiral_arsenal:block/totem_aracnasita",
+      "y": 270
+    },
+    "active=true,facing=north": {
+      "model": "espiral_arsenal:block/totem_aracnasita_ativo",
+      "y": 0
+    },
+    "active=true,facing=east": {
+      "model": "espiral_arsenal:block/totem_aracnasita_ativo",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "espiral_arsenal:block/totem_aracnasita_ativo",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "espiral_arsenal:block/totem_aracnasita_ativo",
+      "y": 270
+    }
+  }
+}

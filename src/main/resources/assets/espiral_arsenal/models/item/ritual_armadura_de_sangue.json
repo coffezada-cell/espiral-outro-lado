@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "espiral_arsenal:item/ritual_sangue"
+  },
+  "overrides": [
+    {
+      "predicate": { "custom_model_data": 1 },
+      "model": "espiral_arsenal:item/armadura_sangue_visual"
+    },
+    {
+      "predicate": { "custom_model_data": 2 },
+      "model": "espiral_arsenal:item/icone_efeito_armadura_sangue"
+    }
+  ]
+}

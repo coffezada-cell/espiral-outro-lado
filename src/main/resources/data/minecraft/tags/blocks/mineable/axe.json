@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "espiral_arsenal:bancada_treinamento_teste",
+    "espiral_arsenal:bau_sangue",
+    "espiral_arsenal:bau_morte",
+    "espiral_arsenal:bau_energia",
+    "espiral_arsenal:bau_conhecimento",
+    "espiral_arsenal:cadeira_van",
+    "espiral_arsenal:vigilia_roots"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "espiral_arsenal:block/muddy_vigilia_roots_top",
+    "side": "espiral_arsenal:block/muddy_vigilia_roots_side"
+  }
+}

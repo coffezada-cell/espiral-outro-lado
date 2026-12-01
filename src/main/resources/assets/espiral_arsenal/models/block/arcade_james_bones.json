@@ -1,0 +1,7 @@
+{
+  "parent": "espiral_arsenal:block/arcade_base",
+  "textures": {
+    "0": "espiral_arsenal:block/arcade/james_bones",
+    "particle": "espiral_arsenal:block/arcade/james_bones"
+  }
+}

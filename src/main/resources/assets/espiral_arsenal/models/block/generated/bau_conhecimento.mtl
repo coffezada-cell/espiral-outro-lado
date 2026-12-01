@@ -1,0 +1,5 @@
+# Textura da bancada
+
+newmtl texture_0
+Kd 1.0 1.0 1.0
+map_Kd #0

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "espiral_arsenal:block/mud_tile_bricks",
+    "top": "espiral_arsenal:block/mud_tile_bricks",
+    "side": "espiral_arsenal:block/mud_tile_bricks"
+  }
+}

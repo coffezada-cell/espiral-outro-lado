@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "espiral_arsenal:block/corpo_sangue_1"
+    },
+    "facing=east": {
+      "model": "espiral_arsenal:block/corpo_sangue_1",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "espiral_arsenal:block/corpo_sangue_1",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "espiral_arsenal:block/corpo_sangue_1",
+      "y": 270
+    }
+  }
+}

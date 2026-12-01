@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" PS", "WWW", "T T"],
+  "key": {
+    "P": { "item": "minecraft:paper" },
+    "S": { "tag": "minecraft:swords" },
+    "W": { "tag": "minecraft:planks" },
+    "T": { "item": "minecraft:stick" }
+  },
+  "result": {
+    "item": "espiral_arsenal:bancada_treinamento_teste"
+  }
+}

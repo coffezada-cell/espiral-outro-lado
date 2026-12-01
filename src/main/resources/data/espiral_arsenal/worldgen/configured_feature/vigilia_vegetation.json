@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "default": "espiral_arsenal:vigilia_checked",
+    "features": [
+      {
+        "chance": 0.85,
+        "feature": "espiral_arsenal:tall_vigilia_checked"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "minecraft:mud"
+    },
+    {
+      "item": "espiral_arsenal:vigilia_roots"
+    }
+  ],
+  "result": {
+    "item": "espiral_arsenal:muddy_vigilia_roots"
+  }
+}

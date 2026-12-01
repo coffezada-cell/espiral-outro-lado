@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    { "when": { "half": "lower", "facing": "north" }, "apply": { "model": "espiral_arsenal:block/arcade_tetris" } },
+    { "when": { "half": "lower", "facing": "east" }, "apply": { "model": "espiral_arsenal:block/arcade_tetris", "y": 90 } },
+    { "when": { "half": "lower", "facing": "south" }, "apply": { "model": "espiral_arsenal:block/arcade_tetris", "y": 180 } },
+    { "when": { "half": "lower", "facing": "west" }, "apply": { "model": "espiral_arsenal:block/arcade_tetris", "y": 270 } },
+    { "when": { "half": "upper" }, "apply": { "model": "espiral_arsenal:block/arcade_tetris_upper" } }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "0": "espiral_arsenal:item/lamina_do_medo",
+    "particle": "espiral_arsenal:item/lamina_do_medo",
+    "layer0": "espiral_arsenal:item/lamina_do_medo"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -90,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        -1.5,
+        -5.25
+      ],
+      "scale": [
+        1.20703,
+        1.20703,
+        1.20703
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -90,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        -1.5,
+        -5.25
+      ],
+      "scale": [
+        1.20703,
+        1.20703,
+        1.20703
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        10.34,
+        45,
+        9.72
+      ],
+      "translation": [
+        0,
+        5.75,
+        2
+      ],
+      "scale": [
+        1.2832,
+        1.2832,
+        0.78516
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        10.34,
+        45,
+        9.72
+      ],
+      "translation": [
+        0,
+        5.75,
+        2
+      ],
+      "scale": [
+        1.2832,
+        1.2832,
+        0.78516
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        -33.25,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        90,
+        45,
+        -90
+      ],
+      "translation": [
+        0.75,
+        1,
+        0
+      ],
+      "scale": [
+        1.34961,
+        1.34961,
+        1.34961
+      ]
+    },
+    "head": {
+      "rotation": [
+        -180,
+        90,
+        -180
+      ],
+      "translation": [
+        0,
+        12.5,
+        0
+      ],
+      "scale": [
+        4,
+        2.68555,
+        4
+      ]
+    },
+    "fixed": {
+      "translation": [
+        0,
+        1.5,
+        0
+      ],
+      "scale": [
+        2.34766,
+        0.76172,
+        1
+      ]
+    }
+  }
+}

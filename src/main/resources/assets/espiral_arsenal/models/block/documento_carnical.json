@@ -1,0 +1,125 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "espiral_arsenal:block/documento_carnical",
+    "particle": "espiral_arsenal:block/documento_carnical"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        102.59,
+        29.58,
+        2.29
+      ],
+      "translation": [
+        -3,
+        1.25,
+        6.75
+      ],
+      "scale": [
+        0.78711,
+        0.78711,
+        0.78711
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        104,
+        29.58,
+        2.29
+      ],
+      "translation": [
+        -3,
+        1.25,
+        6.75
+      ],
+      "scale": [
+        0.78711,
+        0.78711,
+        0.78711
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -149.48,
+        51.09,
+        133.37
+      ],
+      "translation": [
+        2.5,
+        6,
+        -6.75
+      ],
+      "scale": [
+        1.09727,
+        1.09727,
+        1.09727
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -149.48,
+        51.09,
+        133.37
+      ],
+      "translation": [
+        2.5,
+        6,
+        -6.75
+      ],
+      "scale": [
+        1.09727,
+        1.09727,
+        1.09727
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3.75,
+        0
+      ],
+      "scale": [
+        0.90234,
+        0.90234,
+        0.90234
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        -135,
+        0
+      ],
+      "translation": [
+        0,
+        8,
+        0
+      ],
+      "scale": [
+        1.39258,
+        1.39844,
+        1.39258
+      ]
+    },
+    "head": {
+      "translation": [
+        0,
+        14.75,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        -8.25
+      ]
+    }
+  }
+}

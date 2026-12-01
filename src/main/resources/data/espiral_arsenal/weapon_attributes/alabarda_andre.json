@@ -1,0 +1,10 @@
+{
+  "parent": "bettercombat:glaive",
+  "attributes": {
+    "attacks": [
+      { "damage_multiplier": 1.0 },
+      { "damage_multiplier": 1.0 },
+      { "damage_multiplier": 1.0 }
+    ]
+  }
+}

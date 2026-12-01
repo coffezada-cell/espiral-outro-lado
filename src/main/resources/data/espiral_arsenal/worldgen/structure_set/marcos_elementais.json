@@ -1,0 +1,31 @@
+{
+  "structures": [
+    {
+      "structure": "espiral_arsenal:sangue/igreja_sangue",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:sangue/barracao_transtornados",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:sangue/cabana_caca_sangue",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:sangue/cabana_sangue",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:sangue/casarel",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 6,
+    "frequency": 0.677944214876033,
+    "salt": 1458292
+  }
+}

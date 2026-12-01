@@ -1,0 +1,27 @@
+{
+  "structures": [
+    {
+      "structure": "espiral_arsenal:energia/game_house",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:energia/casa_queimada",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:energia/torre_de_sinal",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:energia/castelo",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 6,
+    "frequency": 0.677944214876033,
+    "salt": 1458302
+  }
+}

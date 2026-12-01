@@ -1,0 +1,11 @@
+{
+  "type": "espiral_arsenal:surface_template",
+  "biomes": "#minecraft:is_overworld",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "template": "espiral_arsenal:worldgen/ordo_realitas",
+  "surface_level": 12,
+  "max_slope": 3,
+  "adapt_terrain": true
+}

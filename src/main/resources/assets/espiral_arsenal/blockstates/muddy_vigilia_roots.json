@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "espiral_arsenal:block/muddy_vigilia_roots",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "espiral_arsenal:block/muddy_vigilia_roots"
+    },
+    "axis=z": {
+      "model": "espiral_arsenal:block/muddy_vigilia_roots",
+      "x": 90
+    }
+  }
+}

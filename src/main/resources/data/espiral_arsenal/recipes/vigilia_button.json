@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    {
+      "item": "espiral_arsenal:vigilia_planks"
+    }
+  ],
+  "result": {
+    "item": "espiral_arsenal:vigilia_button"
+  }
+}

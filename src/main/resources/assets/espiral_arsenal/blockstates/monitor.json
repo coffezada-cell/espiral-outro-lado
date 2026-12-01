@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=north,tilt=0": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 0
+    },
+    "facing=north,tilt=1": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 0
+    },
+    "facing=north,tilt=2": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 0
+    },
+    "facing=north,tilt=3": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 0
+    },
+    "facing=east,tilt=0": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 270
+    },
+    "facing=east,tilt=1": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 270
+    },
+    "facing=east,tilt=2": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 270
+    },
+    "facing=east,tilt=3": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 270
+    },
+    "facing=south,tilt=0": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 180
+    },
+    "facing=south,tilt=1": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 180
+    },
+    "facing=south,tilt=2": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 180
+    },
+    "facing=south,tilt=3": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 180
+    },
+    "facing=west,tilt=0": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 90
+    },
+    "facing=west,tilt=1": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 90
+    },
+    "facing=west,tilt=2": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 90
+    },
+    "facing=west,tilt=3": {
+      "model": "espiral_arsenal:block/monitor",
+      "y": 90
+    }
+  }
+}

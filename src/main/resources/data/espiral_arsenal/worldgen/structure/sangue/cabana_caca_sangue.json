@@ -1,0 +1,10 @@
+{
+  "type": "espiral_arsenal:surface_template",
+  "biomes": "#minecraft:is_overworld",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "template": "espiral_arsenal:worldgen/sangue/cabana_caca_sangue",
+  "surface_level": 2,
+  "max_slope": 2
+}

@@ -1,0 +1,52 @@
+{
+  "format_version": "26.3",
+  "credit": "Made with Blockbench",
+  "textures": {
+    "0": "caralizador_energia",
+    "particle": "caralizador_energia"
+  },
+  "elements": [
+    {
+      "from": [
+        -8,
+        8,
+        -0.25
+      ],
+      "to": [
+        24,
+        8,
+        31.75
+      ],
+      "rotation": {
+        "x": -90,
+        "y": 0,
+        "z": 180,
+        "origin": [
+          8,
+          8,
+          15.75
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            16,
+            16,
+            0,
+            0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

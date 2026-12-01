@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "espiral_arsenal:block/vigilia_pressure_plate"
+    },
+    "powered=true": {
+      "model": "espiral_arsenal:block/vigilia_pressure_plate_down"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "espiral_arsenal:block/vigilia_propagule"
+  }
+}

@@ -1,0 +1,25 @@
+# Gerado do BBModel recebido
+mtllib catalisador_sangue.mtl
+o catalisador_sangue
+
+g element_0
+v 1.5 0.015625 1.5
+v -0.5 0.015625 1.5
+v -0.5 0.015625 1.5
+v 1.5 0.015625 1.5
+v 1.5 0.015625 -0.5
+v -0.5 0.015625 -0.5
+v -0.5 0.015625 -0.5
+v 1.5 0.015625 -0.5
+vt 1 0
+vt 0 0
+vt 0 1
+vt 1 1
+usemtl texture_0
+f 1/1 2/2 6/3 5/4
+vt 0 1
+vt 0 0
+vt 1 0
+vt 1 1
+usemtl texture_0
+f 4/5 8/6 7/7 3/8

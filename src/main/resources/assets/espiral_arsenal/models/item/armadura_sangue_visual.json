@@ -1,0 +1,136 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "0": "espiral_arsenal:item/armadura_sangue",
+    "particle": "espiral_arsenal:item/armadura_sangue",
+    "layer0": "espiral_arsenal:item/armadura_sangue"
+  },
+  "display": {
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        173.25,
+        67.25,
+        -180
+      ],
+      "translation": [
+        0,
+        1.75,
+        0.25
+      ],
+      "scale": [
+        0.39023,
+        0.39023,
+        0.39023
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        173.25,
+        67.25,
+        -180
+      ],
+      "translation": [
+        0,
+        1.75,
+        0.25
+      ],
+      "scale": [
+        0.39023,
+        0.39023,
+        0.39023
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        173.25,
+        67.25,
+        -180
+      ],
+      "translation": [
+        0,
+        1.75,
+        0.25
+      ],
+      "scale": [
+        0.39023,
+        0.39023,
+        0.39023
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        173.25,
+        67.25,
+        -180
+      ],
+      "translation": [
+        0,
+        1.75,
+        0.25
+      ],
+      "scale": [
+        0.39023,
+        0.39023,
+        0.39023
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        0.25,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "gui": {
+      "rotation": [
+        -167.75,
+        -35,
+        -180
+      ],
+      "translation": [
+        0,
+        -1,
+        0
+      ],
+      "scale": [
+        0.92773,
+        0.92773,
+        0.92773
+      ]
+    },
+    "head": {
+      "translation": [
+        0,
+        -12.4,
+        0
+      ],
+      "scale": [
+        1.60977,
+        1.60977,
+        1.60977
+      ]
+    }
+  }
+}

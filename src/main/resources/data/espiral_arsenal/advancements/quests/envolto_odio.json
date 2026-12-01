@@ -1,0 +1,18 @@
+{
+  "parent": "espiral_arsenal:quests/root",
+  "display": {
+    "icon": {
+      "item": "espiral_arsenal:joia_principe_do_odio"
+    },
+    "title": "Envolto em ódio",
+    "description": "Use Ódio Incontrolável, Armadura de Sangue e Arma Atroz simultaneamente",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

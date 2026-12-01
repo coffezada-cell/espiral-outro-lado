@@ -1,0 +1,5 @@
+# Materiais do modelo convertido
+
+newmtl texture_particle
+Kd 1.0 1.0 1.0
+map_Kd #particle

@@ -1,0 +1,143 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "0": "espiral_arsenal:item/ereshkigal",
+    "particle": "espiral_arsenal:item/ereshkigal",
+    "layer0": "espiral_arsenal:item/ereshkigal"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -18.5,
+        0,
+        0
+      ],
+      "translation": [
+        -1.5,
+        -4.75,
+        2.25
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -35.25,
+        0,
+        0
+      ],
+      "translation": [
+        0.5,
+        -3.75,
+        3.25
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        7.33,
+        -7.83,
+        -0.65
+      ],
+      "translation": [
+        4.5,
+        -3.25,
+        -4
+      ],
+      "scale": [
+        0.69727,
+        0.69727,
+        0.69727
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        10.1,
+        -14.37,
+        78.49
+      ],
+      "translation": [
+        4,
+        -1.75,
+        -3.25
+      ],
+      "scale": [
+        0.69727,
+        0.69727,
+        0.69727
+      ]
+    },
+    "ground": {
+      "rotation": [
+        8.46,
+        -9.36,
+        -90.86
+      ],
+      "translation": [
+        -1.5,
+        -1.75,
+        1.5
+      ]
+    },
+    "gui": {
+      "rotation": [
+        90,
+        56.5,
+        -90
+      ],
+      "translation": [
+        -0.5,
+        -1,
+        0
+      ],
+      "scale": [
+        0.40234,
+        0.40234,
+        0.40234
+      ]
+    },
+    "head": {
+      "rotation": [
+        -180,
+        0,
+        -90
+      ],
+      "translation": [
+        -2.5,
+        -4,
+        -9.75
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        90,
+        54,
+        -90
+      ],
+      "translation": [
+        -1.5,
+        -1.75,
+        0
+      ],
+      "scale": [
+        1.875,
+        1.875,
+        1.875
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        90,
+        55.25,
+        -89
+      ],
+      "translation": [
+        -1.5,
+        -1.75,
+        6.75
+      ],
+      "scale": [
+        1.875,
+        1.875,
+        1.875
+      ]
+    }
+  }
+}

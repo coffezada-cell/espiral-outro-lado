@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["EKE", "ANB", "EME"],
+  "key": {
+    "E": {"item": "minecraft:experience_bottle"},
+    "K": {"item": "espiral_arsenal:frasco_elemental_conhecimento"},
+    "A": {"item": "espiral_arsenal:frasco_elemental_energia"},
+    "N": {"item": "espiral_arsenal:nex_reseter"},
+    "B": {"item": "espiral_arsenal:frasco_elemental_sangue"},
+    "M": {"item": "espiral_arsenal:frasco_elemental_morte"}
+  },
+  "result": {"item": "espiral_arsenal:trancender_reseter"}
+}

@@ -1,0 +1,37 @@
+{
+  "entity.blood_zombie.ambient": {
+    "sounds": [
+      "espiral_arsenal:entity/blood_zombie_ambient1",
+      "espiral_arsenal:entity/blood_zombie_ambient2",
+      "espiral_arsenal:entity/blood_zombie_ambient3"
+    ]
+  },
+  "entity.blood_zombie.attack": {
+    "sounds": ["espiral_arsenal:entity/blood_zombie_attack"]
+  },
+  "entity.anarchic.ambient": {
+    "sounds": [
+      "espiral_arsenal:entity/anarchic_ambient1",
+      "espiral_arsenal:entity/anarchic_ambient2",
+      "espiral_arsenal:entity/anarchic_ambient3"
+    ]
+  },
+  "entity.anarchic.attack": {
+    "sounds": ["espiral_arsenal:entity/anarchic_attack"]
+  },
+  "entity.sludge_skeleton.ambient": {
+    "sounds": [
+      "espiral_arsenal:entity/sludge_skeleton_ambient1",
+      "espiral_arsenal:entity/sludge_skeleton_ambient2"
+    ]
+  },
+  "entity.sludge_skeleton.attack": {
+    "sounds": ["espiral_arsenal:entity/sludge_skeleton_attack"]
+  },
+  "entity.existido.ambient": {
+    "sounds": [
+      "espiral_arsenal:entity/existido_ambient1",
+      "espiral_arsenal:entity/existido_ambient2"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PNP",
+    "PSP",
+    " J "
+  ],
+  "key": {
+    "P": { "item": "espiral_arsenal:pergaminho_de_conhecimento" },
+    "N": { "item": "minecraft:nether_wart_block" },
+    "S": { "item": "minecraft:netherite_sword" },
+    "J": { "item": "espiral_arsenal:joia_principe_do_odio" }
+  },
+  "result": { "item": "espiral_arsenal:bestial_contida" }
+}

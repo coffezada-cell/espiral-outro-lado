@@ -1,0 +1,12 @@
+{
+  "parent": "espiral_arsenal:quests/root",
+  "display": {
+    "icon": {"item": "espiral_arsenal:chave_aracnasita"},
+    "title": "Missão Aranha gigante",
+    "description": "Investigue o ninho de aranhas e derrote a Aracnazita.",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {"completed": {"trigger": "minecraft:impossible"}}
+}

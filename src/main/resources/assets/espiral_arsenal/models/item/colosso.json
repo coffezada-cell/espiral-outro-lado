@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "2": "espiral_arsenal:item/colosso",
+    "particle": "espiral_arsenal:item/colosso",
+    "layer0": "espiral_arsenal:item/colosso"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        60.25,
+        29.96,
+        11.38
+      ],
+      "translation": [
+        -1,
+        0,
+        0.25
+      ],
+      "scale": [
+        0.53906,
+        0.53906,
+        0.53906
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        60.25,
+        29.96,
+        11.38
+      ],
+      "translation": [
+        -1,
+        0,
+        0.25
+      ],
+      "scale": [
+        0.53906,
+        0.53906,
+        0.53906
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        169.68,
+        49.12,
+        -168.14
+      ],
+      "translation": [
+        -1,
+        5.75,
+        0.25
+      ],
+      "scale": [
+        0.53906,
+        0.53906,
+        0.53906
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -171.28,
+        64.76,
+        -171.77
+      ],
+      "translation": [
+        -1,
+        5.75,
+        0.25
+      ],
+      "scale": [
+        0.53906,
+        0.53906,
+        0.53906
+      ]
+    },
+    "gui": {
+      "rotation": [
+        155.87,
+        32.34,
+        -149.74
+      ],
+      "translation": [
+        -0.25,
+        1,
+        0
+      ],
+      "scale": [
+        0.84961,
+        0.84961,
+        0.84961
+      ]
+    },
+    "head": {
+      "rotation": [
+        180,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        -4,
+        0
+      ],
+      "scale": [
+        0.9522,
+        0.9522,
+        0.9522
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "translation": [
+        0.5,
+        -0.25,
+        -12.25
+      ],
+      "scale": [
+        1.69531,
+        1.69531,
+        1.69531
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        169.27,
+        -13.46,
+        146.26
+      ],
+      "translation": [
+        0.5,
+        -0.25,
+        -6.5
+      ],
+      "scale": [
+        1.69531,
+        1.69531,
+        1.69531
+      ]
+    }
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "format_version": "1.9.0",
+  "credit": "Made with Blockbench",
+  "textures": {
+    "0": "espiral_arsenal:item/selo_comunidade",
+    "particle": "espiral_arsenal:item/selo_comunidade"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        2.2,
+        -3.4,
+        10.75
+      ],
+      "translation": [
+        -1,
+        2.25,
+        1
+      ],
+      "scale": [
+        0.3168,
+        0.3168,
+        0.3168
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        2.2,
+        -3.4,
+        10.75
+      ],
+      "translation": [
+        -1,
+        2.25,
+        1
+      ],
+      "scale": [
+        0.3168,
+        0.3168,
+        0.3168
+      ]
+    },
+    "firstperson_righthand": {
+      "translation": [
+        -9,
+        8.25,
+        0
+      ],
+      "scale": [
+        0.54492,
+        0.54492,
+        0.54492
+      ]
+    },
+    "firstperson_lefthand": {
+      "translation": [
+        -9,
+        8.25,
+        0
+      ],
+      "scale": [
+        0.54492,
+        0.54492,
+        0.54492
+      ]
+    },
+    "head": {
+      "translation": [
+        0,
+        0.5,
+        -2.75
+      ],
+      "scale": [
+        1.72266,
+        1.72266,
+        1.72266
+      ]
+    },
+    "fixed": {
+      "translation": [
+        0,
+        0,
+        -0.01
+      ],
+      "scale": [
+        1.98633,
+        1.98633,
+        1.98633
+      ]
+    }
+  },
+  "gui_light": "front"
+}

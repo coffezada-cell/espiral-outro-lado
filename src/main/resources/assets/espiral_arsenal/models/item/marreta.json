@@ -1,0 +1,136 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "2": "espiral_arsenal:item/martelo",
+    "particle": "espiral_arsenal:item/martelo",
+    "layer0": "espiral_arsenal:item/martelo"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        3.75,
+        0
+      ],
+      "scale": [
+        0.7832,
+        0.7832,
+        0.7832
+      ]
+    },
+    "thirdperson_lefthand": {
+      "translation": [
+        0,
+        3.75,
+        0
+      ],
+      "scale": [
+        0.7832,
+        0.7832,
+        0.7832
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        17.75,
+        0
+      ],
+      "translation": [
+        0,
+        -1,
+        0
+      ],
+      "scale": [
+        0.7832,
+        0.7832,
+        0.7832
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        17.75,
+        0
+      ],
+      "translation": [
+        0,
+        -1,
+        0
+      ],
+      "scale": [
+        0.7832,
+        0.7832,
+        0.7832
+      ]
+    },
+    "ground": {
+      "rotation": [
+        3.5,
+        17.21,
+        -90.83
+      ],
+      "translation": [
+        4.75,
+        -2,
+        -0.5
+      ],
+      "scale": [
+        0.7832,
+        0.7832,
+        0.7832
+      ]
+    },
+    "gui": {
+      "rotation": [
+        74.24,
+        51.46,
+        -112.62
+      ],
+      "translation": [
+        1.5,
+        0.75,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        17.75,
+        0
+      ],
+      "translation": [
+        0,
+        3.75,
+        0
+      ],
+      "scale": [
+        1.34,
+        1.34,
+        1.34
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        90,
+        45,
+        -93
+      ],
+      "translation": [
+        5.75,
+        5.5,
+        -2.75
+      ],
+      "scale": [
+        1.5332,
+        1.5332,
+        1.5332
+      ]
+    }
+  }
+}

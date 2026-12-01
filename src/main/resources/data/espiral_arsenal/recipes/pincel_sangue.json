@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "CBC",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "tag": "espiral_arsenal:ritual_components_sangue"
+    },
+    "B": {
+      "item": "minecraft:brush"
+    }
+  },
+  "result": {
+    "item": "espiral_arsenal:pincel_sangue"
+  }
+}

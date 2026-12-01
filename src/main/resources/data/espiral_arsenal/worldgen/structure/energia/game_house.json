@@ -1,0 +1,10 @@
+{
+  "type": "espiral_arsenal:surface_template",
+  "biomes": "#minecraft:is_overworld",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "template": "espiral_arsenal:worldgen/energia/game_house",
+  "surface_level": 2,
+  "max_slope": 2
+}

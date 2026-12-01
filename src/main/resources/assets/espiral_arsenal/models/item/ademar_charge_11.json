@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "0": "espiral_arsenal:item/ademar",
+    "particle": "espiral_arsenal:item/ademar",
+    "layer0": "espiral_arsenal:item/ademar"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -135.94,
+        -18.49,
+        178.69
+      ],
+      "translation": [
+        -3,
+        2.25,
+        -2.25
+      ],
+      "scale": [
+        0.91,
+        0.91,
+        0.91
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        161.24,
+        5.01,
+        167.69
+      ],
+      "translation": [
+        0,
+        -3.5,
+        -3.75
+      ],
+      "scale": [
+        0.91,
+        0.91,
+        0.91
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        174.65,
+        -9.42,
+        -165.26
+      ],
+      "translation": [
+        -0.75,
+        2.25,
+        1.25
+      ],
+      "scale": [
+        0.66,
+        0.66,
+        0.66
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        144.59,
+        -2.87,
+        -177.64
+      ],
+      "translation": [
+        0.75,
+        2.25,
+        1.25
+      ],
+      "scale": [
+        0.66,
+        0.66,
+        0.66
+      ]
+    },
+    "ground": {
+      "rotation": [
+        24.7,
+        34.39,
+        -8.92
+      ],
+      "translation": [
+        1.25,
+        1.5,
+        1
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "gui": {
+      "rotation": [
+        -21.26,
+        -28.25,
+        -48.92
+      ],
+      "translation": [
+        0.75,
+        0,
+        0
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "head": {
+      "rotation": [
+        170.75,
+        0,
+        -180
+      ],
+      "translation": [
+        0,
+        3.5,
+        10.25
+      ],
+      "scale": [
+        2.2,
+        2.2,
+        2.2
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -100.54,
+        -14.8,
+        -78.13
+      ],
+      "translation": [
+        1,
+        1.25,
+        -6.5
+      ],
+      "scale": [
+        1.55,
+        1.55,
+        1.55
+      ]
+    }
+  }
+}

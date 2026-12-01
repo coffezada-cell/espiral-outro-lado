@@ -1,0 +1,20 @@
+{
+  "type": "espiral_arsenal:ritual_bag_crafting",
+  "category": "equipment",
+  "pattern": [
+    " L ",
+    " C ",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "C": {
+      "tag": "espiral_arsenal:ritual_components_conhecimento"
+    }
+  },
+  "result": {
+    "item": "espiral_arsenal:bolsa_componentes_conhecimento"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "structures": [
+    {
+      "structure": "espiral_arsenal:sangue/masmorra_sangue",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:morte/masmorra_morte",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:energia/masmorra_energia",
+      "weight": 1
+    },
+    {
+      "structure": "espiral_arsenal:conhecimento/masmorra_conhecimento",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 23,
+    "separation": 8,
+    "frequency": 0.675026041666667,
+    "salt": 1458311
+  }
+}

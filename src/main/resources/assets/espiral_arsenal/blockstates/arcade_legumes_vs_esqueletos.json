@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    { "when": { "half": "lower", "facing": "north" }, "apply": { "model": "espiral_arsenal:block/arcade_legumes_vs_esqueletos" } },
+    { "when": { "half": "lower", "facing": "east" }, "apply": { "model": "espiral_arsenal:block/arcade_legumes_vs_esqueletos", "y": 90 } },
+    { "when": { "half": "lower", "facing": "south" }, "apply": { "model": "espiral_arsenal:block/arcade_legumes_vs_esqueletos", "y": 180 } },
+    { "when": { "half": "lower", "facing": "west" }, "apply": { "model": "espiral_arsenal:block/arcade_legumes_vs_esqueletos", "y": 270 } },
+    { "when": { "half": "upper" }, "apply": { "model": "espiral_arsenal:block/arcade_legumes_vs_esqueletos_upper" } }
+  ]
+}

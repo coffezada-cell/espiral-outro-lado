@@ -1,0 +1,4 @@
+{
+  "parent": "espiral_arsenal:block/totem_aracnasita",
+  "overrides": [{"predicate": {"custom_model_data": 1}, "model": "espiral_arsenal:block/totem_aracnasita_ativo"}]
+}

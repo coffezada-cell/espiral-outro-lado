@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "espiral_arsenal:item/bolsa_componentes_morte"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "espiral_arsenal:empty": 1.0
+      },
+      "model": "espiral_arsenal:item/bolsa_componentes_morte_vazio"
+    }
+  ]
+}

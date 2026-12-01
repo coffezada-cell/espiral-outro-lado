@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "espiral_arsenal:vigilia_logs"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "item": "espiral_arsenal:vigilia_planks"
+  }
+}

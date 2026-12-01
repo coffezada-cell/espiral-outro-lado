@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "espiral_arsenal:block/stripped_vigilia_log",
+    "side": "espiral_arsenal:block/stripped_vigilia_log"
+  }
+}

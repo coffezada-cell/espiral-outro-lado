@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "espiral_arsenal:block/totem_carnical_ativo",
+    "particle": "espiral_arsenal:block/totem_carnical_ativo"
+  }
+}

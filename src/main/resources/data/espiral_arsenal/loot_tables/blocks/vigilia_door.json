@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "espiral_arsenal:vigilia_door",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "half": "lower"
+              }
+            }
+          ],
+          "name": "espiral_arsenal:vigilia_door"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "espiral_arsenal:blocks/vigilia_door"
+}

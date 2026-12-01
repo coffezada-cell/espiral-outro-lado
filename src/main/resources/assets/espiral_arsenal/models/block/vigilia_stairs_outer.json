@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "espiral_arsenal:block/vigilia_planks",
+    "side": "espiral_arsenal:block/vigilia_planks",
+    "top": "espiral_arsenal:block/vigilia_planks"
+  }
+}

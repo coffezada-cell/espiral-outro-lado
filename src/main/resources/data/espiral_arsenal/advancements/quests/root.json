@@ -1,0 +1,17 @@
+{
+  "display": {
+    "icon": {
+      "item": "espiral_arsenal:medidor_de_membrana"
+    },
+    "title": "Missões da Ordem",
+    "description": "Conquistas das missões do Espiral Mod",
+    "background": "minecraft:textures/block/obsidian.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "started": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

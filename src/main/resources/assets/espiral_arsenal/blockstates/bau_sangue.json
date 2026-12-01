@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,open=false": { "model": "espiral_arsenal:block/bau_sangue" },
+    "facing=east,open=false": { "model": "espiral_arsenal:block/bau_sangue", "y": 270 },
+    "facing=south,open=false": { "model": "espiral_arsenal:block/bau_sangue", "y": 180 },
+    "facing=west,open=false": { "model": "espiral_arsenal:block/bau_sangue", "y": 90 },
+    "facing=north,open=true": { "model": "espiral_arsenal:block/bau_sangue_aberto" },
+    "facing=east,open=true": { "model": "espiral_arsenal:block/bau_sangue_aberto", "y": 270 },
+    "facing=south,open=true": { "model": "espiral_arsenal:block/bau_sangue_aberto", "y": 180 },
+    "facing=west,open=true": { "model": "espiral_arsenal:block/bau_sangue_aberto", "y": 90 }
+  }
+}

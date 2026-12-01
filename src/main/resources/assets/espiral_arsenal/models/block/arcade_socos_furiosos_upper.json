@@ -1,0 +1,4 @@
+{
+  "parent": "espiral_arsenal:block/arcade_upper",
+  "textures": { "particle": "espiral_arsenal:block/arcade/socos_furiosos" }
+}

@@ -1,0 +1,161 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "2": "espiral_arsenal:item/sniper",
+    "particle": "espiral_arsenal:item/sniper",
+    "layer0": "espiral_arsenal:item/sniper"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        8.69,
+        1.93,
+        -2.14
+      ],
+      "translation": [
+        -1.5,
+        5.25,
+        -3.5
+      ],
+      "scale": [
+        0.82156,
+        0.82156,
+        0.60672
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        8.69,
+        1.93,
+        -2.14
+      ],
+      "translation": [
+        -1.5,
+        5.25,
+        -3.5
+      ],
+      "scale": [
+        0.82156,
+        0.82156,
+        0.60672
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -3.22,
+        -7.5,
+        0.12
+      ],
+      "translation": [
+        -0.35,
+        6.75,
+        -6.25
+      ],
+      "scale": [
+        0.98555,
+        0.98555,
+        0.98555
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -3.22,
+        -7.5,
+        0.12
+      ],
+      "translation": [
+        -0.35,
+        6.75,
+        -6.25
+      ],
+      "scale": [
+        0.98555,
+        0.98555,
+        0.98555
+      ]
+    },
+    "ground": {
+      "rotation": [
+        90,
+        -90,
+        0
+      ],
+      "translation": [
+        0,
+        -3.75,
+        4
+      ],
+      "scale": [
+        1.2593,
+        1.2593,
+        1.2593
+      ]
+    },
+    "gui": {
+      "rotation": [
+        148.48,
+        28.93,
+        -128.01
+      ],
+      "translation": [
+        1.5,
+        2.75,
+        0.75
+      ],
+      "scale": [
+        0.79508,
+        0.79508,
+        0.79508
+      ]
+    },
+    "head": {
+      "rotation": [
+        88.75,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        18.5,
+        0.5
+      ],
+      "scale": [
+        0.64,
+        0.64,
+        0.64
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        90,
+        -45,
+        -90
+      ],
+      "translation": [
+        5,
+        -5.25,
+        -2.5
+      ],
+      "scale": [
+        2.05813,
+        2.05813,
+        2.05813
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        105.83,
+        12.98,
+        -142.15
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "espiral_arsenal:cobra_model": 1
+      },
+      "model": "espiral_arsenal:item/sniper_cobra"
+    }
+  ]
+}

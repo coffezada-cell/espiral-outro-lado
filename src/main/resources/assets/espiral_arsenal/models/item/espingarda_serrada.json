@@ -1,0 +1,148 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "1": "espiral_arsenal:item/espingarda_serrada",
+    "layer0": "espiral_arsenal:item/espingarda_serrada",
+    "particle": "espiral_arsenal:item/espingarda_serrada"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        30.91,
+        1.75,
+        -0.14
+      ],
+      "translation": [
+        -1.5,
+        3,
+        -0.25
+      ],
+      "scale": [
+        0.91438,
+        0.91438,
+        0.91438
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        30.91,
+        1.75,
+        -0.14
+      ],
+      "translation": [
+        -1.5,
+        3,
+        -0.25
+      ],
+      "scale": [
+        0.91438,
+        0.91438,
+        0.91438
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -7.04,
+        -10.21,
+        -1.14
+      ],
+      "translation": [
+        1.5,
+        4.75,
+        -0.75
+      ],
+      "scale": [
+        1.8,
+        1.8,
+        1.8
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -7.04,
+        -10.21,
+        -1.14
+      ],
+      "translation": [
+        1.5,
+        4.75,
+        -0.75
+      ],
+      "scale": [
+        1.8,
+        1.8,
+        1.8
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        -90
+      ],
+      "translation": [
+        0,
+        -2.25,
+        0
+      ],
+      "scale": [
+        0.78,
+        0.78,
+        0.78
+      ]
+    },
+    "gui": {
+      "rotation": [
+        131.75,
+        40.89,
+        -161.13
+      ],
+      "translation": [
+        1.75,
+        1.25,
+        0
+      ],
+      "scale": [
+        1.11813,
+        1.11813,
+        1.11813
+      ]
+    },
+    "head": {
+      "rotation": [
+        -17,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        10.25,
+        1
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        89.46,
+        49.08,
+        -87.33
+      ],
+      "translation": [
+        5.5,
+        0,
+        -3.5
+      ],
+      "scale": [
+        1.77102,
+        1.77102,
+        1.77102
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        95.19,
+        50.47,
+        -81.75
+      ]
+    }
+  }
+}

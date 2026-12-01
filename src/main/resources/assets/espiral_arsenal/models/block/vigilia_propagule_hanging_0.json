@@ -1,0 +1,92 @@
+{
+  "textures": {
+    "particle": "espiral_arsenal:block/vigilia_propagule",
+    "sprite": "espiral_arsenal:block/vigilia_propagule"
+  },
+  "elements": [
+    {
+      "from": [
+        6.0,
+        12,
+        8
+      ],
+      "to": [
+        10.0,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          16,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#sprite",
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ]
+        },
+        "south": {
+          "texture": "#sprite",
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.0,
+        12,
+        8
+      ],
+      "to": [
+        10.0,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          16,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#sprite",
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ]
+        },
+        "south": {
+          "texture": "#sprite",
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

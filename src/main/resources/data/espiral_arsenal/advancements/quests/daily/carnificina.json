@@ -1,0 +1,18 @@
+{
+  "parent": "espiral_arsenal:quests/root",
+  "display": {
+    "icon": {
+      "item": "espiral_arsenal:bau_sangue"
+    },
+    "title": "Carnificina: elimine 5 criaturas de Sangue",
+    "description": "Conclua esta missão de 5 objetivos em um ciclo de 3 horas.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "bettercombat:double_axe",
+  "attributes": {
+    "attacks": [
+      { "damage_multiplier": 1.0, "angle": 20.0 },
+      { "damage_multiplier": 1.0, "angle": 20.0 }
+    ]
+  }
+}

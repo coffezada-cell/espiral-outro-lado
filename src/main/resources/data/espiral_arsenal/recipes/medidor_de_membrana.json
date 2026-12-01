@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["LCR", "GII", "GSB"],
+  "key": {
+    "L": { "item": "minecraft:lightning_rod" },
+    "C": { "item": "minecraft:compass" },
+    "R": { "item": "minecraft:clock" },
+    "G": { "item": "minecraft:glass" },
+    "I": { "item": "minecraft:copper_ingot" },
+    "S": { "item": "minecraft:redstone" },
+    "B": { "item": "minecraft:stone_button" }
+  },
+  "result": { "item": "espiral_arsenal:medidor_de_membrana" }
+}

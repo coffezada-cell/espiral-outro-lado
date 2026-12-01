@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "espiral_arsenal:bancada_modificadora",
+    "espiral_arsenal:bancada_amaldicoadora",
+    "espiral_arsenal:bancada_ritualistica_teste",
+    "espiral_arsenal:mud_tile_bricks",
+    "espiral_arsenal:chiseled_stone_brick_tiles",
+    "espiral_arsenal:mud_tile_brick_wall",
+    "espiral_arsenal:mud_tile_brick_slab",
+    "espiral_arsenal:mud_tile_brick_stairs",
+    "espiral_arsenal:arcade_legumes_vs_esqueletos",
+    "espiral_arsenal:arcade_tetris",
+    "espiral_arsenal:arcade_james_bones",
+    "espiral_arsenal:arcade_socos_furiosos",
+    "espiral_arsenal:cranio_de_bufalo",
+    "espiral_arsenal:cranio_do_carnical",
+    "espiral_arsenal:lampiao_apagado"
+  ]
+}

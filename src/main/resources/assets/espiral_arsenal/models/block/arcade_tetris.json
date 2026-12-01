@@ -1,0 +1,7 @@
+{
+  "parent": "espiral_arsenal:block/arcade_base",
+  "textures": {
+    "0": "espiral_arsenal:block/arcade/tetris",
+    "particle": "espiral_arsenal:block/arcade/tetris"
+  }
+}

@@ -1,0 +1,115 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven {
+        name = 'Architectury'
+        url = 'https://maven.architectury.dev/'
+        content { includeGroup 'dev.architectury' }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    mavenCentral()
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        "espiral_arsenal" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    modRuntimeOnly "maven.modrinth:better-combat:${project.better_combat_version}"
+    modRuntimeOnly "maven.modrinth:playeranimator:${project.player_animator_version}"
+    modRuntimeOnly "maven.modrinth:cloth-config:${project.cloth_config_version}"
+
+    if (!project.hasProperty("questSmokeTest")) modRuntimeOnly "maven.modrinth:AANobbMI:OihdIimA"
+}
+
+def expandedModVersion = version
+def expandedMinecraftVersion = minecraft_version
+def expandedLoaderVersion = loader_version
+def legacyResourceNames = [
+        'bancada_ritualistica': 'bancada_ritualistica_teste',
+        'bancada_ritualistica_circle': 'bancada_ritualistica_teste_circle',
+        'bancada_treinamento': 'bancada_treinamento_teste',
+        'ritual_invasao_de_conhecimento': 'ritual_invasao_de_conhecimento_teste',
+        'ritual_lanca_de_sangue': 'ritual_lanca_de_sangue_teste',
+        'ritual_rajada_de_energia': 'ritual_rajada_de_energia_teste',
+        'ritual_toque_da_morte': 'ritual_toque_da_morte_teste'
+]
+
+processResources {
+    inputs.property 'version', expandedModVersion
+    inputs.property 'minecraft_version', expandedMinecraftVersion
+    inputs.property 'loader_version', expandedLoaderVersion
+
+    exclude 'assets/espiral_arsenal/models/**/*.obj'
+    exclude 'assets/espiral_arsenal/models/**/*.mtl'
+
+    // Existing registry IDs and saved worlds still require the original runtime resource paths.
+    rename { String fileName ->
+        String suffix = ['.mesh.json', '.json', '.png'].find { fileName.endsWith(it) }
+        if (suffix == null) return fileName
+        String baseName = fileName.substring(0, fileName.length() - suffix.length())
+        String legacyName = legacyResourceNames[baseName]
+        return legacyName == null ? fileName : legacyName + suffix
+    }
+
+    filesMatching('fabric.mod.json') {
+        expand(
+                version: expandedModVersion,
+                minecraft_version: expandedMinecraftVersion,
+                loader_version: expandedLoaderVersion
+        )
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xlint:deprecation', '-Xlint:unchecked'])
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+publishing {
+    publications {
+        create('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+}

@@ -1,0 +1,126 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "1": "espiral_arsenal:item/punhal",
+    "layer0": "espiral_arsenal:item/punhal",
+    "particle": "espiral_arsenal:item/punhal"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "translation": [
+        -0.25,
+        5.25,
+        0.5
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        3.77,
+        0,
+        -180
+      ],
+      "translation": [
+        -0.25,
+        -9.25,
+        0.5
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        9.08,
+        7.9,
+        -1.27
+      ],
+      "translation": [
+        0,
+        4.75,
+        0
+      ],
+      "scale": [
+        0.80469,
+        0.80469,
+        0.80469
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -23.74,
+        -8.1,
+        179.43
+      ],
+      "translation": [
+        3.5,
+        2.25,
+        0
+      ],
+      "scale": [
+        0.67383,
+        0.67383,
+        0.67383
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "translation": [
+        -2.5,
+        -3.25,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        75.86,
+        37.84,
+        -51.04
+      ],
+      "translation": [
+        2.25,
+        2,
+        -0.75
+      ],
+      "scale": [
+        1.38477,
+        1.38477,
+        1.38477
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "translation": [
+        -9,
+        -3.75,
+        -7.25
+      ],
+      "scale": [
+        1.25391,
+        1.26172,
+        1.25391
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        90,
+        45,
+        -90
+      ],
+      "translation": [
+        3.5,
+        3.5,
+        -0.75
+      ],
+      "scale": [
+        2.07422,
+        2.07422,
+        2.07422
+      ]
+    }
+  }
+}

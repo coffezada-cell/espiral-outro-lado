@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "espiral_arsenal:block/mud_tile_brick_slab"
+    },
+    "type=double": {
+      "model": "espiral_arsenal:block/mud_tile_bricks"
+    },
+    "type=top": {
+      "model": "espiral_arsenal:block/mud_tile_brick_slab_top"
+    }
+  }
+}

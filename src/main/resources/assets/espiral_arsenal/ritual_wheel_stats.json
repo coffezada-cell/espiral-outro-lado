@@ -1,0 +1,1735 @@
+{
+  "amaldicoar_arma_sangue": {
+    "padrao": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "+2"
+      },
+      {
+        "icon": "efeito",
+        "value": "60s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "+3"
+      },
+      {
+        "icon": "efeito",
+        "value": "50s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "+6"
+      },
+      {
+        "icon": "efeito",
+        "value": "60s"
+      }
+    ]
+  },
+  "amaldicoar_arma_morte": {
+    "padrao": [
+      {
+        "icon": "dano_de_morte",
+        "value": "+2"
+      },
+      {
+        "icon": "efeito",
+        "value": "60s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_morte",
+        "value": "+3"
+      },
+      {
+        "icon": "efeito",
+        "value": "50s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_morte",
+        "value": "+6"
+      },
+      {
+        "icon": "efeito",
+        "value": "60s"
+      }
+    ]
+  },
+  "amaldicoar_arma_energia": {
+    "padrao": [
+      {
+        "icon": "dano_de_energia",
+        "value": "+2"
+      },
+      {
+        "icon": "efeito",
+        "value": "60s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_energia",
+        "value": "+3"
+      },
+      {
+        "icon": "efeito",
+        "value": "50s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_energia",
+        "value": "+6"
+      },
+      {
+        "icon": "efeito",
+        "value": "60s"
+      }
+    ]
+  },
+  "amaldicoar_arma_conhecimento": {
+    "padrao": [
+      {
+        "icon": "dano_de_conhecimento",
+        "value": "+2"
+      },
+      {
+        "icon": "efeito",
+        "value": "60s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_conhecimento",
+        "value": "+3"
+      },
+      {
+        "icon": "efeito",
+        "value": "50s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_conhecimento",
+        "value": "+6"
+      },
+      {
+        "icon": "efeito",
+        "value": "60s"
+      }
+    ]
+  },
+  "lanca_de_sangue_teste": {
+    "padrao": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "16"
+      },
+      {
+        "icon": "vida",
+        "value": "+2"
+      },
+      {
+        "icon": "raio",
+        "value": "2,5 m"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.divided",
+        "args": []
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "24"
+      },
+      {
+        "icon": "vida",
+        "value": "+4"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.debilitated_chance",
+        "args": []
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "40"
+      },
+      {
+        "icon": "vida",
+        "value": "+2/alvo"
+      },
+      {
+        "icon": "raio",
+        "value": "3 m"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.divided",
+        "args": []
+      }
+    ]
+  },
+  "toque_da_morte_teste": {
+    "padrao": [
+      {
+        "icon": "dano_de_morte",
+        "value": "7"
+      },
+      {
+        "icon": "raio",
+        "value": "2,5 m"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.wither",
+        "args": [
+          "2"
+        ]
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_morte",
+        "value": "14"
+      },
+      {
+        "icon": "raio",
+        "value": "2 m"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.wither",
+        "args": [
+          "4"
+        ]
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_morte",
+        "value": "7"
+      },
+      {
+        "icon": "raio",
+        "value": "3 m"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.wither",
+        "args": [
+          "20"
+        ]
+      }
+    ]
+  },
+  "rajada_de_energia_teste": {
+    "padrao": [
+      {
+        "icon": "dano_de_energia",
+        "value": "6–16"
+      },
+      {
+        "icon": "raio",
+        "value": "3 m"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_energia",
+        "value": "10–19"
+      },
+      {
+        "icon": "raio",
+        "value": "3 m"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_energia",
+        "value": "14–28"
+      },
+      {
+        "icon": "raio",
+        "value": "3 m"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.split_blasts",
+        "args": []
+      }
+    ]
+  },
+  "visao_do_oculto": {
+    "padrao": [
+      {
+        "icon": "area",
+        "value": "16×16"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.glow",
+        "args": [
+          "30"
+        ]
+      }
+    ],
+    "discente": [
+      {
+        "icon": "area",
+        "value": "16×16"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.glow",
+        "args": [
+          "30"
+        ]
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.blind_weak",
+        "args": [
+          "10"
+        ]
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "area",
+        "value": "18×18"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.glow",
+        "args": [
+          "40"
+        ]
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.blind_weak",
+        "args": [
+          "30"
+        ]
+      }
+    ]
+  },
+  "desfazer_sinapse": {
+    "padrao": [
+      {
+        "icon": "dano_de_conhecimento",
+        "value": "14"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_conhecimento",
+        "value": "24"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.mental_chance",
+        "args": [
+          "25"
+        ]
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_conhecimento",
+        "value": "34"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.mental_chance",
+        "args": [
+          "50"
+        ]
+      }
+    ]
+  },
+  "descarnar": {
+    "padrao": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "18"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.bleeding",
+        "args": [
+          "3"
+        ]
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "28"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.bleeding",
+        "args": [
+          "3"
+        ]
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "40"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.bleeding",
+        "args": [
+          "7"
+        ]
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.debilitated_chance10",
+        "args": []
+      }
+    ]
+  },
+  "purgatorio": {
+    "padrao": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "8/18 /s"
+      },
+      {
+        "icon": "area",
+        "value": "5×5"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.stationary_moving",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.purgatory0",
+        "args": []
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "10/20 /s"
+      },
+      {
+        "icon": "area",
+        "value": "5×5"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.stationary_moving",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.purgatory1",
+        "args": []
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "12/28 /s"
+      },
+      {
+        "icon": "area",
+        "value": "7×7"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.stationary_moving",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.purgatory2",
+        "args": []
+      }
+    ]
+  },
+  "decadencia": {
+    "padrao": [
+      {
+        "icon": "dano_de_morte",
+        "value": "12"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.decay0",
+        "args": []
+      }
+    ],
+    "discente": [
+      {
+        "icon": "mais_dano",
+        "value": "+20"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.next_hit",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.poison2",
+        "args": []
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_morte",
+        "value": "35"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.decay2",
+        "args": []
+      }
+    ]
+  },
+  "cicatrizacao": {
+    "padrao": [
+      {
+        "icon": "vida",
+        "value": "+8"
+      },
+      {
+        "icon": "dano_de_morte",
+        "key": "hud.espiral_arsenal.ritual_stat.against_blood",
+        "args": [
+          "18"
+        ]
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.cure_target",
+        "args": []
+      }
+    ],
+    "discente": [
+      {
+        "icon": "vida",
+        "value": "+13"
+      },
+      {
+        "icon": "dano_de_morte",
+        "key": "hud.espiral_arsenal.ritual_stat.against_blood",
+        "args": [
+          "14"
+        ]
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.cure_target",
+        "args": []
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "vida",
+        "value": "+20"
+      },
+      {
+        "icon": "dano_de_morte",
+        "key": "hud.espiral_arsenal.ritual_stat.against_blood",
+        "args": [
+          "22"
+        ]
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.cure_target",
+        "args": []
+      }
+    ]
+  },
+  "deflagracao": {
+    "padrao": [
+      {
+        "icon": "dano_de_energia",
+        "value": "5/PE"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_energia",
+        "value": "8/PE"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.cone",
+        "args": []
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_energia",
+        "value": "25–300"
+      },
+      {
+        "icon": "raio",
+        "value": "6 m"
+      }
+    ]
+  },
+  "onda_de_choque": {
+    "padrao": [
+      {
+        "icon": "dano_de_energia",
+        "value": "14–25"
+      },
+      {
+        "icon": "raio",
+        "value": "4 m"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_energia",
+        "value": "2×13–28"
+      },
+      {
+        "icon": "raio",
+        "value": "4 m"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_energia",
+        "value": "3×16–32"
+      },
+      {
+        "icon": "raio",
+        "value": "4 m"
+      }
+    ]
+  },
+  "teletransporte_das_sombras": {
+    "padrao": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.teleport",
+        "args": [
+          "10"
+        ]
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.invisibility",
+        "args": [
+          "2"
+        ]
+      }
+    ],
+    "discente": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.teleport",
+        "args": [
+          "15"
+        ]
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.invisibility",
+        "args": [
+          "3"
+        ]
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.teleport",
+        "args": [
+          "24"
+        ]
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.invisibility",
+        "args": [
+          "5"
+        ]
+      }
+    ]
+  },
+  "salto_fantasma": {
+    "padrao": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.teleport",
+        "args": [
+          "6"
+        ]
+      },
+      {
+        "icon": "dano_de_energia",
+        "value": "12"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.teleport",
+        "args": [
+          "8"
+        ]
+      },
+      {
+        "icon": "dano_de_energia",
+        "value": "16"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.teleport",
+        "args": [
+          "18"
+        ]
+      },
+      {
+        "icon": "dano_de_energia",
+        "value": "28"
+      }
+    ]
+  },
+  "absorver_entropia": {
+    "padrao": [
+      {
+        "icon": "dano_de_morte",
+        "value": "8"
+      },
+      {
+        "icon": "vida",
+        "value": "+5"
+      },
+      {
+        "icon": "raio",
+        "value": "1,5 m"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_morte",
+        "value": "20"
+      },
+      {
+        "icon": "vida",
+        "value": "+10"
+      },
+      {
+        "icon": "raio",
+        "value": "2,5 m"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_morte",
+        "value": "12"
+      },
+      {
+        "icon": "vida",
+        "value": "+6"
+      },
+      {
+        "icon": "raio",
+        "value": "3 m"
+      }
+    ]
+  },
+  "dilacerar": {
+    "padrao": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "6"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.bleeding",
+        "args": [
+          "4"
+        ]
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "18"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.bleeding",
+        "args": [
+          "7"
+        ]
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "12"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.bleeding",
+        "args": [
+          "8"
+        ]
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.level2",
+        "args": []
+      }
+    ]
+  },
+  "odio_incontrolavel": {
+    "padrao": [
+      {
+        "icon": "mais_dano",
+        "value": "+3"
+      },
+      {
+        "icon": "velocidade_ataque",
+        "value": "+0,2"
+      },
+      {
+        "icon": "efeito",
+        "value": "40s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "mais_dano",
+        "value": "+4"
+      },
+      {
+        "icon": "velocidade_ataque",
+        "value": "+0,3"
+      },
+      {
+        "icon": "cadencia",
+        "value": "+7%"
+      },
+      {
+        "icon": "efeito",
+        "value": "60s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "mais_dano",
+        "value": "+6"
+      },
+      {
+        "icon": "velocidade_ataque",
+        "value": "+0,6"
+      },
+      {
+        "icon": "cadencia",
+        "value": "+16%"
+      },
+      {
+        "icon": "efeito",
+        "value": "60s"
+      }
+    ]
+  },
+  "armadura_de_sangue": {
+    "padrao": [
+      {
+        "icon": "armadura",
+        "value": "+4"
+      },
+      {
+        "icon": "efeito",
+        "value": "20s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "armadura",
+        "value": "+6"
+      },
+      {
+        "icon": "efeito",
+        "value": "35s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "armadura",
+        "value": "+10"
+      },
+      {
+        "icon": "efeito",
+        "value": "30s"
+      }
+    ]
+  },
+  "tentaculos_de_lodo": {
+    "padrao": [
+      {
+        "icon": "dano_de_morte",
+        "value": "3/s"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.paralysis",
+        "args": [
+          "4"
+        ]
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_morte",
+        "value": "4/s"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.paralysis",
+        "args": [
+          "7"
+        ]
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_morte",
+        "value": "6/s"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.paralysis",
+        "args": [
+          "10"
+        ]
+      }
+    ]
+  },
+  "velocidade_mortal": {
+    "padrao": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.speed0",
+        "args": []
+      },
+      {
+        "icon": "velocidade_ataque",
+        "value": "+0,2"
+      },
+      {
+        "icon": "cadencia",
+        "value": "+5%"
+      },
+      {
+        "icon": "efeito",
+        "value": "20s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.speed1",
+        "args": []
+      },
+      {
+        "icon": "cadencia",
+        "value": "+15%"
+      },
+      {
+        "icon": "efeito",
+        "value": "25s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.speed2",
+        "args": []
+      },
+      {
+        "icon": "cadencia",
+        "value": "+25%"
+      },
+      {
+        "icon": "efeito",
+        "value": "40s"
+      }
+    ]
+  },
+  "guiado_pelos_sussurros": {
+    "padrao": [
+      {
+        "icon": "area",
+        "value": "16×16×16"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.containers",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "value": "20s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "area",
+        "value": "18×24×18"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.containers",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "value": "50s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "area",
+        "value": "19×26×19"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.containers",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "value": "90s"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.luck",
+        "args": []
+      }
+    ]
+  },
+  "zona_dos_sussurros": {
+    "padrao": [
+      {
+        "icon": "area",
+        "value": "5×5"
+      },
+      {
+        "icon": "chance_critica",
+        "value": "+12%"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.crouch",
+        "args": []
+      }
+    ],
+    "discente": [
+      {
+        "icon": "area",
+        "value": "5×5"
+      },
+      {
+        "icon": "chance_critica",
+        "value": "×2"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.crouch",
+        "args": []
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "area",
+        "value": "5×5"
+      },
+      {
+        "icon": "chance_critica",
+        "value": "×2"
+      },
+      {
+        "icon": "multiplicador_critico",
+        "value": "+1"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.crouch",
+        "args": []
+      }
+    ]
+  },
+  "vomitar_peste": {
+    "padrao": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "28"
+      },
+      {
+        "icon": "area",
+        "value": "3×3"
+      },
+      {
+        "icon": "efeito",
+        "value": "40s"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.first_target",
+        "args": []
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "4/0,5s"
+      },
+      {
+        "icon": "area",
+        "value": "3×3"
+      },
+      {
+        "icon": "efeito",
+        "value": "10s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_sangue",
+        "value": "5/0,5s"
+      },
+      {
+        "icon": "area",
+        "value": "5×5"
+      },
+      {
+        "icon": "efeito",
+        "value": "15s"
+      }
+    ]
+  },
+  "forca_do_outro_lado": {
+    "padrao": [
+      {
+        "icon": "mais_dano",
+        "value": "+2"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.no_miss",
+        "args": [
+          "40"
+        ]
+      }
+    ],
+    "discente": [
+      {
+        "icon": "mais_dano",
+        "value": "+4"
+      },
+      {
+        "icon": "chance_critica",
+        "value": "+10%"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.no_miss",
+        "args": [
+          "60"
+        ]
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "mais_dano",
+        "value": "+4"
+      },
+      {
+        "icon": "chance_critica",
+        "value": "+20%"
+      },
+      {
+        "icon": "multiplicador_critico",
+        "value": "+1"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.no_miss",
+        "args": [
+          "60"
+        ]
+      }
+    ]
+  },
+  "desoladora": {
+    "padrao": [
+      {
+        "icon": "dano_de_conhecimento",
+        "value": "+3"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.desolate",
+        "args": [
+          "30"
+        ]
+      },
+      {
+        "icon": "efeito",
+        "value": "30s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_conhecimento",
+        "value": "+4"
+      },
+      {
+        "icon": "chance_critica",
+        "value": "+10%"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.desolate",
+        "args": [
+          "35"
+        ]
+      },
+      {
+        "icon": "efeito",
+        "value": "30s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_conhecimento",
+        "value": "+7"
+      },
+      {
+        "icon": "chance_critica",
+        "value": "+20%"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.desolate",
+        "args": [
+          "100"
+        ]
+      },
+      {
+        "icon": "efeito",
+        "value": "20s"
+      }
+    ]
+  },
+  "cineraria": {
+    "padrao": [
+      {
+        "icon": "area",
+        "value": "14×14"
+      },
+      {
+        "icon": "mais_dano",
+        "value": "+7"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.cineraria",
+        "args": []
+      }
+    ],
+    "discente": [
+      {
+        "icon": "area",
+        "value": "14×14"
+      },
+      {
+        "icon": "mais_dano",
+        "value": "+7"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.cineraria",
+        "args": []
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "area",
+        "value": "14×14"
+      },
+      {
+        "icon": "mais_dano",
+        "value": "+7"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.cineraria",
+        "args": []
+      }
+    ]
+  },
+  "apavorar": {
+    "padrao": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.fear",
+        "args": [
+          "8"
+        ]
+      }
+    ],
+    "discente": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.fear",
+        "args": [
+          "8"
+        ]
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.fear",
+        "args": [
+          "8"
+        ]
+      }
+    ]
+  },
+  "lamina_do_medo": {
+    "padrao": [
+      {
+        "icon": "dano",
+        "value": "60"
+      },
+      {
+        "icon": "efeito",
+        "value": "20s"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.fear_blade",
+        "args": []
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano",
+        "value": "60"
+      },
+      {
+        "icon": "efeito",
+        "value": "20s"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.fear_blade",
+        "args": []
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano",
+        "value": "60"
+      },
+      {
+        "icon": "efeito",
+        "value": "20s"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.fear_blade",
+        "args": []
+      }
+    ]
+  },
+  "tela_de_ruido": {
+    "padrao": [
+      {
+        "icon": "armadura",
+        "value": "+7"
+      },
+      {
+        "icon": "efeito",
+        "value": "10s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "armadura",
+        "value": "+7"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.regen1",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "value": "15s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "armadura",
+        "value": "+7"
+      },
+      {
+        "icon": "vida",
+        "value": "+6"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.regen2",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "value": "15s"
+      }
+    ]
+  },
+  "amaldicoar_tecnologia": {
+    "padrao": [
+      {
+        "icon": "dano_de_energia",
+        "value": "+1–3"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.technology0",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "value": "30s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_energia",
+        "value": "+2–4"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.technology1",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "value": "20s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_energia",
+        "value": "+2–4"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.technology2",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "value": "30s"
+      }
+    ]
+  },
+  "miasma_entropico": {
+    "padrao": [
+      {
+        "icon": "dano_de_morte",
+        "value": "18"
+      },
+      {
+        "icon": "area",
+        "value": "3,5×3,5"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.miasma0",
+        "args": []
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_morte",
+        "value": "26"
+      },
+      {
+        "icon": "area",
+        "value": "3,5×3,5"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.miasma1",
+        "args": []
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_morte",
+        "value": "34"
+      },
+      {
+        "icon": "area",
+        "value": "3,5×3,5"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.miasma2",
+        "args": []
+      }
+    ]
+  },
+  "arma_atroz": {
+    "padrao": [
+      {
+        "icon": "mais_dano",
+        "value": "+2"
+      },
+      {
+        "icon": "chance_critica",
+        "value": "+5%"
+      },
+      {
+        "icon": "efeito",
+        "value": "20s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "mais_dano",
+        "value": "+2"
+      },
+      {
+        "icon": "chance_critica",
+        "value": "+10%"
+      },
+      {
+        "icon": "multiplicador_critico",
+        "value": "+0,5"
+      },
+      {
+        "icon": "efeito",
+        "value": "30s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "mais_dano",
+        "value": "+4"
+      },
+      {
+        "icon": "chance_critica",
+        "value": "+15%"
+      },
+      {
+        "icon": "multiplicador_critico",
+        "value": "+1"
+      },
+      {
+        "icon": "efeito",
+        "value": "50s"
+      }
+    ]
+  },
+  "perturbacao": {
+    "padrao": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.disturbance0",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.disturbance_times",
+        "args": []
+      }
+    ],
+    "discente": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.disturbance1",
+        "args": []
+      },
+      {
+        "icon": "dano_de_conhecimento",
+        "value": "36"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.random",
+        "args": []
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.disturbance2",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.disturbance_condition",
+        "args": []
+      }
+    ]
+  },
+  "sopros_do_caos": {
+    "padrao": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.knockback",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "value": "20s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_energia",
+        "value": "+2"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.knockback",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "value": "35s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.knockback",
+        "args": []
+      },
+      {
+        "icon": "efeito",
+        "value": "20s"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.levitation",
+        "args": []
+      }
+    ]
+  },
+  "dissipar_espiritos": {
+    "padrao": [
+      {
+        "icon": "dano_de_energia",
+        "value": "26/10"
+      },
+      {
+        "icon": "area",
+        "value": "Ø3 m"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.energy_others",
+        "args": []
+      }
+    ],
+    "discente": [
+      {
+        "icon": "dano_de_energia",
+        "value": "38/10"
+      },
+      {
+        "icon": "area",
+        "value": "Ø4 m"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.energy_others",
+        "args": []
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "dano_de_energia",
+        "value": "45/20"
+      },
+      {
+        "icon": "area",
+        "value": "Ø6 m"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.energy_others",
+        "args": []
+      }
+    ]
+  },
+  "salto_temporal": {
+    "padrao": [
+      {
+        "icon": "area",
+        "value": "3×3"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.accelerate",
+        "args": []
+      }
+    ],
+    "discente": [
+      {
+        "icon": "area",
+        "value": "4×4"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.accelerate",
+        "args": []
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "area",
+        "value": "5×5"
+      },
+      {
+        "icon": "efeito",
+        "key": "hud.espiral_arsenal.ritual_stat.accelerate",
+        "args": []
+      }
+    ]
+  }
+}

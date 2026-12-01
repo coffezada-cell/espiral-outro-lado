@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": { "type": "minecraft:uniform", "min": 1, "max": 4 },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "espiral_arsenal:ganja"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.5 }],
+      "entries": [{ "type": "minecraft:item", "name": "espiral_arsenal:ritual_velocidade_mortal" }]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.5 }],
+      "entries": [{ "type": "minecraft:item", "name": "espiral_arsenal:ritual_amaldicoar_arma_sangue" }]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.5 }],
+      "entries": [{ "type": "minecraft:item", "name": "espiral_arsenal:ritual_amaldicoar_arma_conhecimento" }]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.5 }],
+      "entries": [{ "type": "minecraft:item", "name": "espiral_arsenal:ritual_cicatrizacao" }]
+    }
+  ]
+}
