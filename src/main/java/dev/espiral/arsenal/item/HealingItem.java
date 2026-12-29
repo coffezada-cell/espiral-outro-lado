@@ -6,6 +6,9 @@ import dev.espiral.arsenal.system.AdrenalineManager;
 import dev.espiral.arsenal.system.ModDeathMessages;
 import dev.espiral.arsenal.system.SkillDefinition;
 import dev.espiral.arsenal.system.SkillManager;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -14,9 +17,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 
 public final class HealingItem extends Item {
     public enum Kind { BANDAGE, DIRTY_BANDAGE, MEDICAL_KIT, HEALING_AGENT, ADRENALINE }
@@ -26,6 +32,17 @@ public final class HealingItem extends Item {
     public HealingItem(Kind kind) {
         super(new Properties().stacksTo(64));
         this.kind = kind;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
+        super.appendHoverText(stack, level, lines, flag);
+        if (kind == Kind.HEALING_AGENT) return;
+        String key = BuiltInRegistries.ITEM.getKey(this).toLanguageKey("tooltip");
+        TooltipText.addWrapped(lines, key, ChatFormatting.GRAY);
+        if (kind == Kind.ADRENALINE) {
+            TooltipText.addWrapped(lines, key + ".risk", ChatFormatting.GOLD);
+        }
     }
 
     @Override

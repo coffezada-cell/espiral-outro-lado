@@ -103,8 +103,6 @@ public enum Protection implements ArmorMaterial {
             }
             case CANELEIRAS, CANELEIRA_DOS_5 -> describe(lines, "unarmed");
             case CALCA_CARGO -> describe(lines, "dyeable");
-            case CAPACETE_DE_GUERRA -> describe(lines, "armor", armor);
-            case BOTA_HELLHUNTER -> describe(lines, "toughness", armor, toughness);
         }
         if (this == OCULOS_VISAO_NOTURNA || this == MASCARA_DO_AARON) describe(lines, "night_vision");
         if (this == MASCARA_DE_GAS || this == MASCARA_DO_AARON) describe(lines, "gas");
@@ -115,7 +113,8 @@ public enum Protection implements ArmorMaterial {
     }
 
     public Multimap<Attribute, AttributeModifier> attributes(Multimap<Attribute, AttributeModifier> base) {
-        if (knockback == 0) return base;
+        // Some Fabric setups already add the material's resistance to the armor slot.
+        if (knockback == 0 || base.containsKey(Attributes.KNOCKBACK_RESISTANCE)) return base;
         var id = java.util.UUID.nameUUIDFromBytes(("espiral_knockback_" + type).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         return ImmutableMultimap.<Attribute, AttributeModifier>builder().putAll(base)
                 .put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(id, "Armor knockback resistance",

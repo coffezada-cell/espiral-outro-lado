@@ -85,7 +85,7 @@ public final class WalkQuestScreen extends Screen {
             g.blit(i == hovered ? tab.selected : tab.icon, LEFT + i * SIZE, TOP, SIZE, SIZE,
                     0, 0, 32, 32, 32, 32);
         }
-        label(g, hovered < 0 ? "Escolha 1–3" : TABS.get(hovered).label, 102);
+        if (hovered >= 0) label(g, TABS.get(hovered).label, 102);
         g.pose().popPose();
     }
 

@@ -2,7 +2,7 @@
 
 Minecraft 1.20.1 · Fabric · versão 0.6.3.
 
-Atualização de 29/12/2026 com atalho para ocultar a cruz ao mirar, descrições das proteções, partícula da Uzi corrigida e novos sons para o Zumbi Espinhento.
+Atualização de 29/12/2026 com ajustes no Walk Quest, na seleção do Especialista e nas descrições dos itens de cura e das proteções. Corrigida a resistência à repulsão duplicada.
 
 Para compilar, instale o JDK 21 e execute `./gradlew build` (`gradlew.bat build` no Windows). O JAR sai em `build/libs/`.
 
