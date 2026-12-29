@@ -42,6 +42,8 @@ public final class ArmorCurseSystem {
     public static void tick(ServerPlayer player) {
         int effortPieces = count(player, CurseType.ADDITIONAL_EFFORT);
         int effortBonus = effortPieces == 0 ? 0 : 4 + (effortPieces - 1) * 3;
+        effortBonus += EquipmentBonuses.extraEffort(player);
+        if (player.hasEffect(dev.espiral.arsenal.registry.ModEffects.BROKEN)) effortBonus -= 100;
         Integer previousBonus = LAST_EFFORT_BONUS.put(player.getUUID(), effortBonus);
         if (previousBonus == null || previousBonus != effortBonus) {
             EffortManager.set(player, EffortManager.getCurrent(player), EffortManager.getMax(player));
@@ -99,6 +101,10 @@ public final class ArmorCurseSystem {
 
     public static float adjustIncoming(ServerPlayer defender, DamageSource source, float amount,
                                        boolean ritual) {
+        ElementType incoming = DamageSystem.currentElement();
+        if (incoming == null && source.getEntity() instanceof dev.espiral.arsenal.entity.ElementalCreature creature)
+            incoming = creature.element();
+        if (incoming != null) amount *= elementalMultiplier(defender, incoming);
         if (count(defender, CurseType.PYROMANIAC) > 0) {
             if (source.is(DamageTypeTags.IS_FIRE)) return 0.0F;
             if (defender.isInWaterRainOrBubble()) amount *= 2.0F;
@@ -115,6 +121,36 @@ public final class ArmorCurseSystem {
             if (roll < reflecting * 0.05F) return 0.0F;
         }
         return amount;
+    }
+
+    public static float elementalMultiplier(Player player, ElementType incoming) {
+        int resistance = 0;
+        int vulnerability = 0;
+        for (CurseType curse : CurseType.values()) {
+            if (!curse.unhaunted()) continue;
+            int pieces = count(player, curse) > 0 ? 1 : 0;
+            if (curse.element() == incoming) resistance += pieces;
+            boolean oppressor = switch (curse.element()) {
+                case BLOOD -> incoming == ElementType.DEATH;
+                case DEATH -> incoming == ElementType.ENERGY;
+                case ENERGY -> incoming == ElementType.KNOWLEDGE;
+                case KNOWLEDGE -> incoming == ElementType.BLOOD;
+                case FEAR -> false;
+            };
+            if (oppressor) vulnerability += pieces;
+        }
+        return Math.max(0.0F, 1.0F - 0.25F * resistance) * (1.0F + 0.20F * vulnerability);
+    }
+
+    /** Persist quarter-points so four one-point orbs yield exactly one extra XP per piece. */
+    public static int experienceGain(ServerPlayer player, int amount) {
+        int pieces = count(player, CurseType.INTELLECTUAL);
+        if (amount <= 0 || pieces == 0) return amount;
+        var data = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) player;
+        var remainder = dev.espiral.arsenal.data.ModAttachments.INTELLECTUAL_XP_REMAINDER;
+        long quarters = (long) amount * pieces + Math.floorMod(data.getAttachedOrCreate(remainder), 4);
+        data.setAttached(remainder, (int) (quarters % 4));
+        return (int) Math.min(Integer.MAX_VALUE, amount + quarters / 4);
     }
 
     /** Applies the same deflection odds to rituals that only inflict a status effect. */

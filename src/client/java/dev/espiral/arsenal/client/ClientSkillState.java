@@ -6,6 +6,7 @@ import java.util.List;
 
 public final class ClientSkillState {
     private static List<String> active = List.of();
+    private static List<String> permanent = List.of();
     private static int unlockedSlots = 2;
     private static boolean counterAttackReady;
 
@@ -29,8 +30,13 @@ public final class ClientSkillState {
         return counterAttackReady && has(SkillDefinition.COUNTER_ATTACKER);
     }
 
+    public static void updatePermanent(List<String> ids) {
+        permanent = List.copyOf(ids);
+        if (!has(SkillDefinition.COUNTER_ATTACKER)) counterAttackReady = false;
+    }
+
     public static boolean has(SkillDefinition skill) {
-        return active.contains(skill.id());
+        return active.contains(skill.id()) || permanent.contains(skill.id());
     }
 
     public static List<String> activeIds() {

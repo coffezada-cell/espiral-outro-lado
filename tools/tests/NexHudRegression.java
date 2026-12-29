@@ -23,6 +23,17 @@ public final class NexHudRegression {
         require(state.nex() == 0 && state.filledWidth(182) == 0, "lower bound");
         state.clear();
         require(!state.visible(40_001), "disconnect/death clears the HUD");
+        require(!state.pinned(), "always-on mode defaults off");
+        state.update(60);
+        state.togglePinned();
+        require(state.visible(Long.MAX_VALUE) && state.filledWidth(182) == 109,
+                "pinned NEX stays visible without triggering a kill timer");
+        state.update(61);
+        require(state.nex() == 61, "server sync updates pinned bar");
+        state.clear();
+        require(state.pinned(), "death/disconnect retains the selected session display mode");
+        state.togglePinned();
+        require(!state.visible(50_000), "second press restores XP after transient feedback expires");
         System.out.println("PASS: 10-second timeout, repeated kills, unchanged NEX, 0..99% fill, bounds and cleanup");
     }
 

@@ -21,6 +21,8 @@ public final class ModAttachments {
     public static final AttachmentType<List<String>> CATALYZED_RITUAL_BUFFS = AttachmentRegistry.<List<String>>builder()
             .initializer(List::of).buildAndRegister(EspiralArsenal.id("catalyzed_ritual_buffs"));
 
+    public static final AttachmentType<Integer> INTELLECTUAL_XP_REMAINDER = integer("intellectual_xp_remainder", 0);
+
     public static final AttachmentType<Integer> CORRUPTED_VILLAGER_NEX_KILLS = integer("corrupted_villager_nex_kills", 0);
 
     public static final AttachmentType<Integer> CURRENT_EFFORT = AttachmentRegistry.<Integer>builder()
@@ -61,6 +63,15 @@ public final class ModAttachments {
             .persistent(Codec.LONG.listOf())
             .copyOnDeath()
             .buildAndRegister(EspiralArsenal.id("samuel_villager_kill_times"));
+    public static final AttachmentType<Boolean> MELATONIN_PENDING = AttachmentRegistry.<Boolean>builder()
+            .initializer(() -> false).persistent(Codec.BOOL)
+            .buildAndRegister(EspiralArsenal.id("melatonin_pending"));
+    public static final AttachmentType<List<Long>> LISDEX_RECOVERY = AttachmentRegistry.<List<Long>>builder()
+            .initializer(List::of).persistent(Codec.LONG.listOf())
+            .buildAndRegister(EspiralArsenal.id("lisdex_recovery"));
+    public static final AttachmentType<List<Long>> ANTIEMETIC_RECOVERY = AttachmentRegistry.<List<Long>>builder()
+            .initializer(List::of).persistent(Codec.LONG.listOf())
+            .buildAndRegister(EspiralArsenal.id("antiemetic_recovery"));
     public static final AttachmentType<List<Long>> ADRENALINE_USE_TICKS = AttachmentRegistry.<List<Long>>builder()
             .initializer(List::of)
             .persistent(Codec.LONG.listOf())
@@ -110,6 +121,9 @@ public final class ModAttachments {
     public static final AttachmentType<Long> ESCAPE_DEATH_COOLDOWN = AttachmentRegistry.<Long>builder()
             .initializer(() -> -1L).persistent(Codec.LONG).copyOnDeath()
             .buildAndRegister(EspiralArsenal.id("escape_death_cooldown"));
+    public static final AttachmentType<Long> ESCAPE_DEATH_REGEN_COOLDOWN = AttachmentRegistry.<Long>builder()
+            .initializer(() -> -1L).persistent(Codec.LONG).copyOnDeath()
+            .buildAndRegister(EspiralArsenal.id("escape_death_regen_cooldown"));
     public static final AttachmentType<List<String>> DAILY_QUEST_PROGRESS = stringList("daily_quest_progress");
     public static final AttachmentType<Long> CARNICAL_DEVANEIO_UNTIL = AttachmentRegistry.<Long>builder()
             .initializer(() -> -1L).buildAndRegister(EspiralArsenal.id("carnical_devaneio_until"));
@@ -184,6 +198,12 @@ public final class ModAttachments {
             .persistent(Codec.INT)
             .copyOnDeath()
             .buildAndRegister(EspiralArsenal.id("bomboro_effort"));
+    public static final AttachmentType<Integer> PACOCA_WINDOW_USES = integer("pacoca_window_uses", 0);
+    public static final AttachmentType<Long> PACOCA_WINDOW_END = AttachmentRegistry.<Long>builder()
+            .initializer(() -> -1L)
+            .persistent(Codec.LONG)
+            .copyOnDeath()
+            .buildAndRegister(EspiralArsenal.id("pacoca_window_end"));
     public static final AttachmentType<Integer> GANJA_USES_BEFORE_SLEEP = AttachmentRegistry.<Integer>builder()
             .initializer(() -> 0)
             .persistent(Codec.INT)

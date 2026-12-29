@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "espiral_arsenal:item/dedo_decepado"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "espiral_arsenal:elemento": 0.125
+      },
+      "model": "espiral_arsenal:item/dedo_sangue"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:elemento": 0.25
+      },
+      "model": "espiral_arsenal:item/dedo_morte"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:elemento": 0.375
+      },
+      "model": "espiral_arsenal:item/dedo_energia"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:elemento": 0.5
+      },
+      "model": "espiral_arsenal:item/dedo_conhecimento"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:elemento": 0.625
+      },
+      "model": "espiral_arsenal:item/dedo_medo"
+    }
+  ]
+}

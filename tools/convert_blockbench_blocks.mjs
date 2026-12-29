@@ -14,6 +14,11 @@ const blockIds = {
   habilidades: "bancada_treinamento_teste",
   rituais: "bancada_ritualistica_teste",
   modificador: "bancada_modificadora",
+  modificador_sb: "bancada_modificadora_sb",
+  copo: "copo",
+  ademar: "ademar",
+  galao_cheio: "galao_cheio",
+  galao_vazio: "galao_vazio",
   maldicao: "bancada_amaldicoadora",
   bau_conhecimento: "bau_conhecimento",
   bau_energia: "bau_energia",
@@ -118,6 +123,19 @@ function convert(sourceName, model, circle = false, options = {}) {
   const obj = ["# Gerado do BBModel recebido", `mtllib ${blockId}.mtl`, `o ${blockId}`];
   const mtl = ["# Textura do bloco", "", "newmtl texture_0", "Kd 1.0 1.0 1.0",
     `map_Kd ../../../textures/block/${textureName}.png`];
+  const textureMaterials = new Map();
+  const materialFor = texture => {
+    if (!textureMaterials.has(texture)) {
+      const name = `texture_${textureMaterials.size}`;
+      textureMaterials.set(texture, name);
+      if (texture !== `espiral_arsenal:block/${textureName}`) {
+        const location = texture.replace(/^espiral_arsenal:/, "");
+        mtl.push("", `newmtl ${name}`, "Kd 1.0 1.0 1.0", `map_Kd ../../../textures/${location}.png`);
+      }
+    }
+    return textureMaterials.get(texture);
+  };
+  materialFor(`espiral_arsenal:block/${textureName}`);
   const meshQuads = [];
   let vertexOffset = 0;
   let uvOffset = 0;
@@ -147,10 +165,11 @@ function convert(sourceName, model, circle = false, options = {}) {
         ? [faceCoordinates[0], faceCoordinates[3], faceCoordinates[2], faceCoordinates[1]]
         : faceCoordinates;
       uvs.forEach(([u, v]) => obj.push(`vt ${number(u)} ${number(v)}`));
-      obj.push("usemtl texture_0");
+      const texture = options.textureMap?.[face.texture] ?? `espiral_arsenal:block/${textureName}`;
+      obj.push(`usemtl ${materialFor(texture)}`);
       obj.push(`f ${indices.map((corner, index) => `${vertexOffset + corner + 1}/${uvOffset + index + 1}`).join(" ")}`);
       meshQuads.push({
-        texture: `espiral_arsenal:block/${textureName}`,
+        texture,
         positions: indices.map(corner => corners[corner]),
         uvs
       });
@@ -159,6 +178,16 @@ function convert(sourceName, model, circle = false, options = {}) {
     vertexOffset += 8;
   });
 
+  if (sourceName === "ademar") {
+    const itemDir = path.resolve(modelsDirectory, "../item");
+    fs.writeFileSync(path.join(itemDir, "generated/ademar.mesh.json"),
+      JSON.stringify({model: "espiral_arsenal:item/ademar", quads: meshQuads}) + "\n");
+    fs.writeFileSync(path.join(itemDir, "ademar.json"), JSON.stringify({
+      parent: "minecraft:item/handheld", textures: {layer0: "espiral_arsenal:item/ademar"},
+      display: model.display
+    }, null, 2) + "\n");
+    return;
+  }
   fs.writeFileSync(path.join(generatedDirectory, `${blockId}.obj`), `${obj.join("\n")}\n`);
   fs.writeFileSync(path.join(generatedDirectory, `${blockId}.mtl`), `${mtl.join("\n")}\n`);
   fs.writeFileSync(path.join(generatedDirectory, `${blockId}.mesh.json`), `${JSON.stringify({
@@ -173,7 +202,8 @@ function convert(sourceName, model, circle = false, options = {}) {
     parent: "minecraft:block/cube_all",
     textures: {
       all: `espiral_arsenal:block/${textureName}`,
-      particle: `espiral_arsenal:block/${textureName}`
+      particle: `espiral_arsenal:block/${textureName}`,
+      ...Object.fromEntries(Object.entries(options.textureMap ?? {}).map(([key, value]) => [key.replace(/^#/, ""), value]))
     },
     ...(Object.keys(display).length ? { display } : {})
   };
@@ -195,8 +225,13 @@ for (const file of fs.readdirSync(sourceDirectory).filter(file => file.endsWith(
 
 const exportedDirectory = path.join(sourceDirectory, "exported");
 for (const [file, sourceName, circle] of [
+  ["ademar.json", "ademar", false],
+  ["galao_cheio.json", "galao_cheio", false],
+  ["galao_vazio.json", "galao_vazio", false],
   ["maldicao.json", "maldicao", false],
   ["modificador.json", "modificador", false],
+  ["modificador_sb.json", "modificador_sb", false],
+  ["copo.json", "copo", false],
   ["rituais.json", "rituais", false],
   ["rituais_circle.json", "rituais", true],
   ["cadeira_van.json", "cadeira_van", false],
@@ -241,7 +276,11 @@ for (const [file, sourceName, circle] of [
       height: exported.texture_size?.[1] ?? 16
     },
     display: exported.display }, circle,
-    ["cadeira_van", "cranio_do_carnical", "banco_cafes_pizzaria"].includes(sourceName)
+    ["modificador", "modificador_sb", "maldicao", "copo", "ademar", "galao_cheio", "galao_vazio"].includes(sourceName) ? {
+      keepOrigin: sourceName === "ademar" || sourceName === "copo" || sourceName.startsWith("galao_"),
+      uvSize: [16, 16],
+      textureMap: Object.fromEntries(Object.entries(exported.textures).filter(([key]) => key !== "particle").map(([key, value]) => ["#" + key, value]))
+    } : ["cadeira_van", "cranio_do_carnical", "banco_cafes_pizzaria"].includes(sourceName)
       || sourceName.startsWith("corpo_") || sourceName.startsWith("catalisador_") ? {
         uvSize: [16, 16], textureName: sourceName.replace(/_[12]$/, "").replace(/_parede$/, ""),
         keepOrigin: sourceName.startsWith("catalisador_")

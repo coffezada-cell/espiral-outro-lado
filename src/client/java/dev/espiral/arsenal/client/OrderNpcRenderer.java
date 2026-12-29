@@ -10,7 +10,19 @@ import net.minecraft.resources.ResourceLocation;
 
 public final class OrderNpcRenderer extends HumanoidMobRenderer<OrderNpcEntity, PlayerModel<OrderNpcEntity>> {
     public OrderNpcRenderer(EntityRendererProvider.Context context, boolean slim) {
+        this(context, slim, false);
+    }
+
+    public OrderNpcRenderer(EntityRendererProvider.Context context, boolean slim, boolean aaronOutfit) {
         super(context, new PlayerModel<>(context.bakeLayer(slim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slim), 0.4F);
+        if (aaronOutfit) addLayer(new net.minecraft.client.renderer.entity.layers.RenderLayer<OrderNpcEntity, PlayerModel<OrderNpcEntity>>(this) {
+            private final AaronOutfitRenderer outfit = new AaronOutfitRenderer();
+            @Override public void render(com.mojang.blaze3d.vertex.PoseStack pose,
+                    net.minecraft.client.renderer.MultiBufferSource buffers, int light, OrderNpcEntity npc,
+                    float limbSwing, float limbAmount, float partialTick, float age, float yaw, float pitch) {
+                outfit.renderModel(pose, buffers, light, getParentModel());
+            }
+        });
     }
 
     @Override

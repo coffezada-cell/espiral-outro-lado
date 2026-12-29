@@ -48,6 +48,8 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class ModNetworking {
+    public static final ResourceLocation SYNC_NPC_SHOP_CYCLE = EspiralArsenal.id("npc_shop_cycle");
+    public static final ResourceLocation OPEN_WALK_QUEST = EspiralArsenal.id("open_walk_quest");
     public static final ResourceLocation OPEN_DAILY_QUESTS = EspiralArsenal.id("open_daily_quests");
     public static final ResourceLocation OPEN_SAMUEL_MONITOR = EspiralArsenal.id("open_samuel_monitor");
     public static final ResourceLocation CLAIM_SAMUEL_QUEST = EspiralArsenal.id("claim_samuel_quest");
@@ -67,6 +69,7 @@ public final class ModNetworking {
     public static final ResourceLocation SYNC_RITUALS = EspiralArsenal.id("sync_rituals");
     public static final ResourceLocation SYNC_COUNTER_ATTACK = EspiralArsenal.id("sync_counter_attack");
     public static final ResourceLocation FIRE_GUN = EspiralArsenal.id("fire_gun");
+    public static final ResourceLocation POWDER_RELOAD_INPUT = EspiralArsenal.id("powder_reload_input");
     public static final ResourceLocation RELOAD_GUN = EspiralArsenal.id("reload_gun");
     public static final ResourceLocation GAUNTLET_PUNCH = EspiralArsenal.id("gauntlet_punch");
     public static final ResourceLocation CAMERA_RECOIL = EspiralArsenal.id("camera_recoil");
@@ -153,6 +156,13 @@ public final class ModNetworking {
                 server.execute(() -> RitualManager.castSelected(player)));
         ServerPlayNetworking.registerGlobalReceiver(FIRE_GUN, (server, player, handler, buffer, responseSender) ->
                 server.execute(() -> FirearmController.fireMainHand(player)));
+        ServerPlayNetworking.registerGlobalReceiver(POWDER_RELOAD_INPUT, (server, player, handler, buffer, sender) -> {
+            boolean held = buffer.readBoolean();
+            server.execute(() -> {
+                if (player.getMainHandItem().getItem() instanceof dev.espiral.arsenal.item.BateBuchaItem gun)
+                    gun.reloadInput(player, player.getMainHandItem(), held);
+            });
+        });
         ServerPlayNetworking.registerGlobalReceiver(RELOAD_GUN, (server, player, handler, buffer, responseSender) ->
                 server.execute(() -> FirearmController.reloadMainHand(player)));
         ServerPlayNetworking.registerGlobalReceiver(GAUNTLET_PUNCH, (server, player, handler, buffer, responseSender) -> {
@@ -284,8 +294,30 @@ public final class ModNetworking {
         ServerPlayNetworking.send(player, SHOW_NEX_HUD, buffer);
     }
 
+    public static void syncNpcShopCycle(ServerPlayer player, long nextRefreshTick) {
+        if (!(player.containerMenu instanceof net.minecraft.world.inventory.MerchantMenu)) return;
+        FriendlyByteBuf buffer = PacketByteBufs.create();
+        buffer.writeVarInt(player.containerMenu.containerId);
+        buffer.writeLong(nextRefreshTick);
+        ServerPlayNetworking.send(player, SYNC_NPC_SHOP_CYCLE, buffer);
+    }
+
+    /** One read-only snapshot on item use. No client-supplied NPC or quest identifiers. */
+    public static void openWalkQuest(ServerPlayer player) {
+        FriendlyByteBuf buffer = PacketByteBufs.create();
+        writeDailyQuests(player, buffer);
+        writeSamuelMonitor(player, buffer);
+        dev.espiral.arsenal.system.Campaign.writeProgress(player, buffer);
+        ServerPlayNetworking.send(player, OPEN_WALK_QUEST, buffer);
+    }
+
     public static void openDailyQuests(ServerPlayer player) {
         FriendlyByteBuf buffer = PacketByteBufs.create();
+        writeDailyQuests(player, buffer);
+        ServerPlayNetworking.send(player, OPEN_DAILY_QUESTS, buffer);
+    }
+
+    private static void writeDailyQuests(ServerPlayer player, FriendlyByteBuf buffer) {
         var views = dev.espiral.arsenal.system.DailyQuests.views(player);
         buffer.writeVarInt(views.size());
         for (var view : views) {
@@ -293,11 +325,16 @@ public final class ModNetworking {
             buffer.writeVarInt(view.progress());
             buffer.writeVarInt(view.target());
         }
-        ServerPlayNetworking.send(player, OPEN_DAILY_QUESTS, buffer);
+        buffer.writeLong(dev.espiral.arsenal.system.DailyQuests.millisUntilNextCycle());
     }
 
     public static void openSamuelMonitor(ServerPlayer player) {
         FriendlyByteBuf buffer = PacketByteBufs.create();
+        writeSamuelMonitor(player, buffer);
+        ServerPlayNetworking.send(player, OPEN_SAMUEL_MONITOR, buffer);
+    }
+
+    private static void writeSamuelMonitor(ServerPlayer player, FriendlyByteBuf buffer) {
         var views = dev.espiral.arsenal.system.SamuelQuests.views(player);
         buffer.writeVarInt(views.size());
         for (var view : views) {
@@ -313,7 +350,6 @@ public final class ModNetworking {
             buffer.writeBoolean(view.completed());
             buffer.writeBoolean(view.claimed());
         }
-        ServerPlayNetworking.send(player, OPEN_SAMUEL_MONITOR, buffer);
     }
 
     public static void openNexClassSelection(ServerPlayer player) {
@@ -331,6 +367,7 @@ public final class ModNetworking {
             buffer.writeVarInt(ids.size());
             for (String id : ids) buffer.writeUtf(id, 64);
         }
+        buffer.writeVarInt(dev.espiral.arsenal.system.TranscendProgress.nextPointNex(NexSystem.nex(player)));
         ServerPlayNetworking.send(player, OPEN_NEX_AFFINITY_SELECTION, buffer);
     }
 
@@ -340,12 +377,16 @@ public final class ModNetworking {
         List<String> ids = target.getAttachedOrCreate(dev.espiral.arsenal.data.ModAttachments.PARANORMAL_POWERS);
         buffer.writeVarInt(ids.size());
         for (String id : ids) buffer.writeUtf(id, 64);
+        List<String> skills = target.getAttachedOrCreate(dev.espiral.arsenal.data.ModAttachments.PERMANENT_SKILLS);
+        buffer.writeVarInt(skills.size());
+        for (String id : skills) buffer.writeUtf(id, 64);
         ServerPlayNetworking.send(player, SYNC_POWERS, buffer);
     }
 
     public static void sendMembraneStage(ServerPlayer player, int stage) {
         FriendlyByteBuf buffer = PacketByteBufs.create();
         buffer.writeByte(stage);
+        dev.espiral.arsenal.system.MembraneManager.writeMistZones(player, buffer);
         ServerPlayNetworking.send(player, MEMBRANE_STAGE, buffer);
     }
 
@@ -370,6 +411,16 @@ public final class ModNetworking {
             RitualDefinition ritual = RitualDefinition.byId(id);
             buffer.writeEnum(ritual == null || RitualManager.isItemOnlyRitual(player, ritual)
                     ? RitualVersion.PADRAO : RitualManager.selectedVersion(player, ritual));
+        }
+        var nearbySymbols = new java.util.EnumMap<dev.espiral.arsenal.system.ElementType, Boolean>(
+                dev.espiral.arsenal.system.ElementType.class);
+        buffer.writeVarInt(active.size());
+        for (String id : active) {
+            RitualDefinition ritual = RitualDefinition.byId(id);
+            boolean enhanced = ritual != null && nearbySymbols.computeIfAbsent(ritual.element(),
+                    element -> dev.espiral.arsenal.system.RitualCatalysts.isNearby(player, element));
+            buffer.writeFloat(ritual == null ? 0 : dev.espiral.arsenal.system.RitualDamagePreview.bonus(player, ritual, enhanced));
+            buffer.writeFloat(enhanced ? 2 : 0);
         }
         ServerPlayNetworking.send(player, SYNC_RITUALS, buffer);
         syncCounterAttack(player);

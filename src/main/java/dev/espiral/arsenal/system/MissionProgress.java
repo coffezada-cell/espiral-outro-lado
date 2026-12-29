@@ -7,28 +7,43 @@ package dev.espiral.arsenal.system;
 
 import dev.espiral.arsenal.data.ModAttachments;
 import dev.espiral.arsenal.entity.OrderNpcEntity;
-import dev.espiral.arsenal.item.MissionDocumentItem;
+import dev.espiral.arsenal.block.MissionDocumentBlock;
+import dev.espiral.arsenal.registry.ModBlocks;
 import dev.espiral.arsenal.registry.ModEntities;
 import dev.espiral.arsenal.registry.ModItems;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Tracks numbered mission documents and the Carniçal mission's completion conditions. */
 public final class MissionProgress {
     private MissionProgress() {}
 
     public static void register() {
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, entity) -> {
+            if (state.getBlock() instanceof MissionDocumentBlock && player instanceof ServerPlayer collector)
+                recordDocumentFromWorld(collector, pos, state);
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTickCount() % 20 != 0) return;
-            for (ServerPlayer player : server.getPlayerList().getPlayers()) scanInventory(player);
+            if (server.getTickCount() % 5 != 0) return;
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                syncDocumentHud(player);
+                if (server.getTickCount() % 20 == 0) syncMissionProgress(player);
+            }
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> {
             if (victim.getType() == ModEntities.CARNICAL
@@ -39,9 +54,8 @@ public final class MissionProgress {
         });
     }
 
-    private static void scanInventory(ServerPlayer player) {
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++)
-            recordDocument(player, player.getInventory().getItem(slot));
+    private static void syncMissionProgress(ServerPlayer player) {
+        Campaign.syncPin(player);
         SamuelQuests.syncSanatoriumDocuments(player, countDocuments(player, "sanatorio"));
         if (SamuelQuests.isQuestCompleted(player, "sanatorio")
                 && SamuelQuests.isQuestCompleted(player, "amalgama_lodo"))
@@ -55,29 +69,59 @@ public final class MissionProgress {
             QuestAdvancements.award(player, "verissimo/carnical");
     }
 
-    public static void recordDocument(ServerPlayer player, ItemStack stack) {
-        String mission = stack.is(ModItems.DOCUMENTO_SANATORIO) ? "sanatorio"
-                : stack.is(ModItems.DOCUMENTO_CARNICAL) ? "carnical" : null;
-        if (mission == null) return;
+    static String documentSite(ServerLevel level, String mission, BoundingBox bounds) {
+        long anchor = BlockPos.asLong(bounds.minX(), bounds.minY(), bounds.minZ());
+        return mission + ":" + level.dimension().location() + "/" + anchor + ":";
+    }
+
+    private static void syncDocumentHud(ServerPlayer player) {
+        String site = StructureMobEntries.documentSiteAt(player.serverLevel(), player.blockPosition());
+        int count = -1;
+        if (site != null) {
+            count = 0;
+            for (String page : ((AttachmentTarget) player).getAttachedOrCreate(ModAttachments.MISSION_DOCUMENTS)) {
+                if (page.startsWith(site) && ++count == 4) break;
+            }
+        }
+        Campaign.syncClues(player, count);
+    }
+
+    public static void recordDocumentFromWorld(ServerPlayer player, BlockPos pos, BlockState state) {
+        if (state.getValue(MissionDocumentBlock.PLAYER_PLACED)) return;
+        String mission = state.is(ModBlocks.DOCUMENTO_SANATORIO) ? "sanatorio" : "carnical";
+        var level = player.serverLevel();
+        var piece = MissionStructureRestoration.findMissionPiece(level, pos, mission);
+        if (piece == null) return;
+        String site = documentSite(level, mission, piece.getBoundingBox());
+        int index = state.getValue(MissionDocumentBlock.INDEX);
+        recordDocument(player, mission, site, index);
+        ClanData.forNearbyMembers(player, other -> recordDocument(other, mission, site, index));
+    }
+
+    private static void recordDocument(ServerPlayer player, String mission, String site, int index) {
         AttachmentTarget target = (AttachmentTarget) player;
         List<String> seen = target.getAttachedOrCreate(ModAttachments.MISSION_DOCUMENTS);
-        String document = mission + ":" + MissionDocumentItem.index(stack);
+        String document = site + index;
         if (seen.contains(document)) return;
         List<String> updated = new ArrayList<>(seen);
-        updated.add(document);
+        // Old saves only stored mission:index. Bind those pages to the first site visited after updating.
+        for (int page = 0; page <= 4; page++) {
+            if (updated.remove(mission + ":" + page) && !updated.contains(site + page))
+                updated.add(site + page);
+        }
+        boolean discovered = !updated.contains(document);
+        if (discovered) updated.add(document);
         target.setAttached(ModAttachments.MISSION_DOCUMENTS, List.copyOf(updated));
+        if (discovered) {
+            syncDocumentHud(player);
+            Campaign.syncPin(player);
+        }
         if (mission.equals("sanatorio"))
             SamuelQuests.syncSanatoriumDocuments(player, countDocuments(player, "sanatorio"));
         else {
             SamuelQuests.syncCarnicalDocuments(player);
             tryCompleteCarnical(player);
         }
-    }
-
-    /** Only a newly collected world document is a shareable quest event. Inventory scans stay local. */
-    public static void recordDocumentFromWorld(ServerPlayer player, ItemStack stack) {
-        recordDocument(player, stack);
-        ClanData.forNearbyMembers(player, other -> recordDocument(other, stack));
     }
 
     private static void recordCarnicalKill(ServerPlayer player) {
@@ -87,8 +131,18 @@ public final class MissionProgress {
     }
 
     public static int countDocuments(ServerPlayer player, String mission) {
-        return (int) ((AttachmentTarget) player).getAttachedOrCreate(ModAttachments.MISSION_DOCUMENTS)
-                .stream().filter(value -> value.startsWith(mission + ":")).count();
+        List<String> documents = ((AttachmentTarget) player).getAttachedOrCreate(ModAttachments.MISSION_DOCUMENTS);
+        if (documents.isEmpty()) return 0;
+        Map<String, Integer> counts = new HashMap<>();
+        int best = 0;
+        String prefix = mission + ":";
+        for (String document : documents) {
+            if (document.startsWith(prefix)) {
+                String site = document.substring(0, document.lastIndexOf(':'));
+                best = Math.max(best, counts.merge(site, 1, Integer::sum));
+            }
+        }
+        return best;
     }
 
     /** The first mission requires four completed Samuel quests. Later missions use their own progress. */
@@ -136,7 +190,7 @@ public final class MissionProgress {
         if (mission.equals("carnical")) tryCompleteCarnical(player);
     }
 
-    private static boolean hasFlag(ServerPlayer player, String flag) {
+    static boolean hasFlag(ServerPlayer player, String flag) {
         return ((AttachmentTarget) player).getAttachedOrCreate(ModAttachments.MISSION_FLAGS).contains(flag);
     }
 
@@ -151,6 +205,7 @@ public final class MissionProgress {
 
     /** Administrative reset: mission state and collected documents are both player-local. */
     public static void reset(ServerPlayer player) {
+        Campaign.reset(player);
         AttachmentTarget target = (AttachmentTarget) player;
         target.setAttached(ModAttachments.MISSION_FLAGS, List.of());
         target.setAttached(ModAttachments.MISSION_DOCUMENTS, List.of());
@@ -175,6 +230,7 @@ public final class MissionProgress {
     }
 
     private static void grant(ServerPlayer player, String flag, String mission, Item map) {
+        if (hasFlag(player, flag)) return;
         addFlag(player, flag);
         give(player, new ItemStack(keyFor(mission)));
         give(player, new ItemStack(map));

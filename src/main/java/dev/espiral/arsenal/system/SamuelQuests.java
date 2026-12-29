@@ -79,7 +79,7 @@ public final class SamuelQuests {
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
             if (world instanceof ServerLevel level && player instanceof ServerPlayer serverPlayer
                     && state.getBlock() instanceof DoorBlock
-                    && StructureMobEntries.isInsideModStructure(level, pos))
+                    && StructureMobEntries.isInsideQuestStructure(level, pos))
                 progress(serverPlayer, "joelho_jogador");
         });
     }
@@ -393,7 +393,7 @@ public final class SamuelQuests {
             for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
                 ItemStack stack = player.getInventory().getItem(slot);
                 if (stack.isEmpty()) continue;
-                if (WeaponData.itemRitual(stack) != null) syncProgressShared(player, "ritualistica", 1);
+                if (!stack.is(ModItems.SEVERED_FINGER) && WeaponData.itemRitual(stack) != null) syncProgressShared(player, "ritualistica", 1);
                 if (stack.is(ModBlocks.LODO.asItem())) lodoCount += stack.getCount();
                 String collectible = fiveItemKey(stack);
                 if (collectible != null && !collected.contains(collectible)) {
@@ -568,9 +568,9 @@ public final class SamuelQuests {
                     List.of("Converse com Veríssimo para receber a chave do Sanatório.",
                             "Use a chave no totem do Sanatório para iniciar a missão e derrote Lurdete e Aninha.",
                             "Recompensa: ritual Onda de Choque."), "Lurdete e Aninha"),
-            new Mission("aracnasita", "Arcanista", "Mate uma Aracnazita", 1,
+            new Mission("aracnasita", "Aracnasita", "Mate uma Aracnasita", 1,
                     ModBlocks.ARACNASITA_TOTEM.asItem(), RewardKind.XP_TEN,
-                    List.of("Vá ao ninho de aranhas e ative o totem da Aracnazita com a chave recebida do Veríssimo.",
+                    List.of("Vá ao ninho de aranhas e ative o totem da Aracnasita com a chave recebida do Veríssimo.",
                             "Recompensa: 10 níveis de XP."), "Aranha gigante"),
             new Mission("ritualistica", "Ritualística", "Coloque um ritual em um item com Ritualística", 1,
                     ModItems.ANTENA, RewardKind.XP_THREE,

@@ -89,7 +89,6 @@ public final class NexSystem {
         // Skeletons/rooted still revive; drowned now award their capped progress at normal death.
         if (killed instanceof dev.espiral.arsenal.entity.SludgeSkeletonEntity && !drowned
                 && !(killed instanceof dev.espiral.arsenal.entity.CorruptedVillager)) return;
-        if (killed instanceof dev.espiral.arsenal.entity.DeadSludgeSkeletonEntity remains && remains.isAfogado()) return;
         if (killed.getTags().contains(dev.espiral.arsenal.entity.DesovadaSpiderEntity.ARACNASITA_BROOD_TAG)) return;
         if (killed.getTags().contains(dev.espiral.arsenal.entity.VillagerCorruptionProgress.ORIGIN_TAG)) {
             int count = data(player).getAttachedOrCreate(ModAttachments.CORRUPTED_VILLAGER_NEX_KILLS);
@@ -199,7 +198,7 @@ public final class NexSystem {
     }
 
     public static boolean beginTranscend(ServerPlayer player, OrderNpcEntity npc) {
-        if (!canTranscend(player) || npc.kind() != OrderNpcKind.AGATHA
+        if (!player.isAlive() || npc.kind() != OrderNpcKind.AGATHA
                 || !npc.isAlive() || npc.level() != player.level()
                 || npc.distanceToSqr(player) > 64.0D) return false;
         TRANSCEND_NPCS.put(player.getUUID(), npc.getId());
@@ -269,6 +268,7 @@ public final class NexSystem {
         target.setAttached(ModAttachments.PERMANENT_SKILLS, java.util.List.copyOf(updated));
         EffortManager.sync(player);
         ModNetworking.syncRituals(player);
+        ModNetworking.syncPowers(player);
         player.sendSystemMessage(Component.literal("Habilidade permanente adquirida: " + skill.id()));
         return true;
     }

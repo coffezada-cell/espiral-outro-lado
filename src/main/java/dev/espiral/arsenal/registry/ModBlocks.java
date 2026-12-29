@@ -49,6 +49,11 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 public final class ModBlocks {
+    public static final Block PEANUT_CROP = registerBlockOnly("plantacao_de_amendoim",
+            new dev.espiral.arsenal.block.HarvestCropBlock(BlockBehaviour.Properties.copy(Blocks.CARROTS), () -> ModItems.PEANUT));
+    public static final Block GANJA_CROP = registerBlockOnly("plantacao_de_maconha",
+            new dev.espiral.arsenal.block.HarvestCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT), () -> ModItems.GANJA_SEEDS));
+
     public static final Block TRAINING_BENCH = register("bancada_treinamento_teste",
             new PlayerLinkedBenchBlock(PlayerLinkedContainer.Type.SKILLS,
                     BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F)
@@ -61,8 +66,11 @@ public final class ModBlocks {
             new PlayerLinkedBenchBlock(PlayerLinkedContainer.Type.MODIFICATIONS,
                     BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0F)
                             .sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
+    public static final Block MELEE_MODIFICATION_BENCH = register("bancada_modificadora_sb",
+            new PlayerLinkedBenchBlock(PlayerLinkedContainer.Type.MELEE_MODIFICATIONS,
+                    BlockBehaviour.Properties.copy(MODIFICATION_BENCH)));
     public static final Block CURSE_BENCH = register("bancada_amaldicoadora",
-            new PlayerLinkedBenchBlock(PlayerLinkedContainer.Type.CURSES,
+            new dev.espiral.arsenal.block.CurseBenchBlock(PlayerLinkedContainer.Type.CURSES,
                     BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(4.0F)
                             .sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion()));
     public static final Block MUD_TILE_BRICKS = register("mud_tile_bricks",
@@ -90,6 +98,8 @@ public final class ModBlocks {
     public static final Block REWARD_CHEST_DEATH = rewardChest("bau_morte", ElementType.DEATH);
     public static final Block REWARD_CHEST_ENERGY = rewardChest("bau_energia", ElementType.ENERGY);
     public static final Block REWARD_CHEST_KNOWLEDGE = rewardChest("bau_conhecimento", ElementType.KNOWLEDGE);
+    public static final Block UNIVERSAL_SEAT = register("assento_universal",
+            new dev.espiral.arsenal.block.UniversalSeatBlock(BlockBehaviour.Properties.copy(Blocks.DARK_OAK_SLAB).noOcclusion()));
     public static final Block VAN_CHAIR = register("cadeira_van", new VanChairBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(4.0F)
                     .sound(SoundType.WOOD).noOcclusion()));
@@ -131,6 +141,9 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.0F)
                     .sound(SoundType.BONE_BLOCK).noOcclusion(),
             Block.box(0, 0, 3, 16, 15, 13)));
+    public static final Block CUP = register("copo", new DecorativeHorizontalBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.3F)
+                    .sound(SoundType.GLASS).noOcclusion(), Block.box(6, 0, 6, 10, 6, 10)));
     public static final Block GHOUL_SKULL = register("cranio_do_carnical", new DecorativeHorizontalBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.0F)
                     .sound(SoundType.BONE_BLOCK).noOcclusion(),
@@ -154,7 +167,8 @@ public final class ModBlocks {
                     WALL_PROTECTIVE_TORCH, new Item.Properties(), Direction.DOWN));
     public static final Block MONITOR = register("monitor",
             new MonitorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
-                    .strength(1.5F).sound(SoundType.METAL).noOcclusion()));
+                    .strength(1.5F).sound(SoundType.METAL).noOcclusion()
+                    .lightLevel(state -> state.getValue(MonitorBlock.SCREEN) == 0 ? 0 : 4)));
     public static final Block MUD_WEB = register("teia_de_lodo", new MudWebBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noCollission()
                     .strength(0.2F).sound(SoundType.WOOL)));
@@ -229,7 +243,9 @@ public final class ModBlocks {
         output.accept(TRAINING_BENCH);
         output.accept(RITUAL_BENCH);
         output.accept(MODIFICATION_BENCH);
+        output.accept(MELEE_MODIFICATION_BENCH);
         output.accept(CURSE_BENCH);
+        output.accept(CUP);
         output.accept(MUD_TILE_BRICKS);
         output.accept(LODO);
         output.accept(LODO_TRAIL);
@@ -246,8 +262,9 @@ public final class ModBlocks {
         output.accept(REWARD_CHEST_ENERGY);
         output.accept(REWARD_CHEST_KNOWLEDGE);
         output.accept(VAN_CHAIR);
+        output.accept(UNIVERSAL_SEAT);
         output.accept(CAFES_PIZZERIA_BENCH);
-        MEMBRANE_THINNERS.forEach(output::accept);
+        List.of(CORPO_SANGUE_1, CORPO_MORTE_1, CORPO_CONHECIMENTO_1, CORPO_ENERGIA).forEach(output::accept);
         output.accept(BUFFALO_SKULL);
         output.accept(GHOUL_SKULL);
         output.accept(TOTEM_SANATORIO);

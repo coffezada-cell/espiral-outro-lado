@@ -23,9 +23,10 @@ import dev.espiral.arsenal.registry.ModRecipes;
 import dev.espiral.arsenal.registry.ModStructures;
 import dev.espiral.arsenal.registry.ModSounds;
 import dev.espiral.arsenal.system.GameplayEvents;
+import dev.espiral.arsenal.system.NaturalCrawlerSlots;
 import dev.espiral.arsenal.system.ElementalMapSearch;
 import dev.espiral.arsenal.system.StructureMobEntries;
-import dev.espiral.arsenal.system.OrdoBlockProtection;
+import dev.espiral.arsenal.system.OrdoGameModeRecovery;
 import dev.espiral.arsenal.system.MembraneManager;
 import dev.espiral.arsenal.system.MissionProgress;
 import dev.espiral.arsenal.system.ParanormalPowers;
@@ -53,15 +54,18 @@ public final class EspiralArsenal implements ModInitializer {
     @Override
     public void onInitialize() {
         ModAttachments.register();
+        dev.espiral.arsenal.registry.ModGameRules.register();
         ModEffects.register();
         ModItems.register();
         ModMenus.register();
         ModBlocks.register();
+        dev.espiral.arsenal.block.Gasoline.register();
         VigiliaWood.register();
         ModBlockEntities.register();
         ModPaintings.register();
         ModLoot.register();
         ModEntities.register();
+        NaturalCrawlerSlots.register();
         CarnicalEntity.registerDeathWatcher();
         ModSounds.register();
         ModParticles.register();
@@ -69,7 +73,9 @@ public final class EspiralArsenal implements ModInitializer {
         ModStructures.register();
         ElementalMapSearch.register();
         StructureMobEntries.register();
-        OrdoBlockProtection.register();
+        OrdoGameModeRecovery.register();
+        dev.espiral.arsenal.menu.BackpackMenu.register();
+        dev.espiral.arsenal.system.Campaign.register();
         ModNetworking.register();
         GauntletController.register();
         ClanCommands.register();
@@ -81,6 +87,7 @@ public final class EspiralArsenal implements ModInitializer {
         LanternInteractions.register();
         RitualRedstonePlacement.register();
         ModCommands.register();
+        dev.espiral.arsenal.command.SaturationCommands.register();
         NpcDialogueManager.register();
         SamuelQuests.register();
         dev.espiral.arsenal.system.PacocaVendorSpawning.register();

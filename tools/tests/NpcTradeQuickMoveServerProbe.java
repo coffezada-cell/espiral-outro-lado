@@ -25,6 +25,11 @@ import net.minecraft.world.item.trading.MerchantOffer;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import dev.espiral.arsenal.system.NpcTrades;
+import dev.espiral.arsenal.system.NexSystem;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.registries.BuiltInRegistries;
+import java.util.List;
 import java.util.UUID;
 
 /** Isolated test mod, excluded from the release JAR. */
@@ -90,6 +95,7 @@ public final class NpcTradeQuickMoveServerProbe implements ModInitializer {
                 vanillaMenu.removed(alice);
                 require(count(alice, ModItems.CREDITOS) == 0 && count(alice, ModItems.PACOCA) == 18,
                         "vanilla merchants still complete quick trades");
+                verifyIvete(server, alice, bob);
                 verifyVerissimo(server, alice);
                 Files.writeString(Path.of("result.txt"), "TRADE_REFUND_PASS");
                 System.out.println("TRADE_REFUND_PASS");
@@ -103,14 +109,63 @@ public final class NpcTradeQuickMoveServerProbe implements ModInitializer {
         });
     }
 
+    private static void verifyIvete(MinecraftServer server, ServerPlayer player, ServerPlayer veteran) {
+        var ivete = ModEntities.IVETE.create(server.overworld());
+        ivete.moveTo(player.getX(), player.getY(), player.getZ(), 0, 0);
+        for (var buyer : List.of(player, veteran)) {
+            ((AttachmentTarget) buyer).setAttached(ModAttachments.COMPLETED_NPC_INTRODUCTIONS,
+                    List.of("ivete"));
+        }
+        // Emulate an NPC saved with a catalog that offered sniper rifles to everyone.
+        var saved = new CompoundTag();
+        ivete.addAdditionalSaveData(saved);
+        saved.put("EspiralShop1", NpcTrades.iveteWeapons(35).createTag());
+        ivete.readAdditionalSaveData(saved);
+        NexSystem.setNex(veteran, 35);
+        require(ivete.select(veteran, 1), "veteran opens Ivete");
+        var veteranMenu = (MerchantMenu) veteran.containerMenu;
+
+        String[] expected = ("canivete/2/1 machete/2/1 facao/2/1 soco_ingles/2/1 marreta/4/1 revolver/5/1 "
+                + "municao_curta/1/6 cartucho/1/5 municao_longa/1/4 katana_xeno/4/1 espada/4/1 machado/4/1 "
+                + "espingarda_cano_duplo/6/1 pistola/5/1 punhal/4/1 machado_comum/4/1 glaive/4/1 massa/4/1 "
+                + "espingarda/6/1 rifle/6/1 1911/5/1 ak47/8/1 fuzil/8/1 uzi/6/1 sniper/12/1").split(" ");
+        for (int nex : new int[]{0, 9, 10, 19, 20, 34, 35, 99}) {
+            NexSystem.setNex(player, nex);
+            require(ivete.select(player, 1), "opens armory at " + nex);
+            var menu = (MerchantMenu) player.containerMenu;
+            var offers = menu.getOffers();
+            require(offers.size() == (nex < 10 ? 9 : nex < 20 ? 15 : nex < 35 ? 21 : 25), "tier at " + nex);
+            for (int i = 0; i < offers.size(); i++) {
+                var offer = offers.get(i);
+                var result = offer.getResult();
+                var item = BuiltInRegistries.ITEM.getKey(result.getItem());
+                String actual = item.getPath() + "/" + offer.getCostA().getCount() + "/" + result.getCount();
+                require(offer.getCostA().is(ModItems.CREDITOS) && offer.getCostB().isEmpty()
+                        && expected[i].equals(actual), "offer at " + nex + " expected " + expected[i] + " got " + actual);
+            }
+            player.closeContainer();
+            require(veteranMenu.stillValid(veteran) && veteranMenu.getOffers().size() == 25, "isolated veteran session");
+        }
+        veteran.getInventory().clearContent();
+        veteran.getInventory().setItem(0, new ItemStack(ModItems.CREDITOS, 12));
+        veteranMenu.setSelectionHint(24);
+        veteranMenu.tryMoveItems(24);
+        veteranMenu.clicked(2, 0, ClickType.QUICK_MOVE, veteran);
+        require(count(veteran, ModItems.SNIPER) == 1 && count(veteran, ModItems.CREDITOS) == 0, "paid sniper");
+        NexSystem.setNex(veteran, 0);
+        require(!veteranMenu.stillValid(veteran), "NEX reset invalidates open veteran catalog");
+        veteran.closeContainer();
+        System.out.println("IVETE_NEX_PASS all prices, ammo counts, eight NEX values, legacy NPC, concurrent buyers and Shift trade");
+    }
+
     private static void verifyVerissimo(MinecraftServer server, ServerPlayer player) {
         var verissimo = ModEntities.VERISSIMO.create(server.overworld());
         verissimo.moveTo(player.getX(), player.getY(), player.getZ(), 0, 0);
         ((AttachmentTarget) player).setAttached(ModAttachments.COMPLETED_NPC_INTRODUCTIONS,
-                java.util.List.of("verissimo"));
+                List.of("verissimo"));
         var payments = new java.util.ArrayList<Item>();
         payments.add(ModItems.RELATORIO_DE_MISSAO);
-        for (var element : java.util.List.of(ElementType.KNOWLEDGE, ElementType.ENERGY,
+        for (var element : List.of(ElementType.KNOWLEDGE, ElementType.ENERGY,
                 ElementType.DEATH, ElementType.BLOOD)) payments.add(ModItems.elementalFlask(element));
         for (int offerIndex = 0; offerIndex < payments.size(); offerIndex++) {
             Item payment = payments.get(offerIndex);

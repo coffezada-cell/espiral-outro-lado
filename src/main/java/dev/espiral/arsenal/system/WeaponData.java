@@ -40,6 +40,14 @@ import java.util.Map;
 import java.util.Set;
 
 public final class WeaponData {
+    private static final net.minecraft.tags.TagKey<Item> VANILLA_SWORDS = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM, dev.espiral.arsenal.EspiralArsenal.id("espadas_vanilla"));
+
+    public static int baseCriticalPercent(ItemStack weapon) {
+        if (weapon.is(Items.NETHERITE_SWORD)) return 20;
+        return weapon.is(VANILLA_SWORDS) ? 10 : 5;
+    }
+
     private static final String MODIFICATIONS_TAG = "EspiralModifications";
     private static final String CURSES_TAG = "EspiralCurses";
     private static final String RITUAL_ELEMENT_TAG = "EspiralTemporaryRitualElement";
@@ -73,6 +81,12 @@ public final class WeaponData {
         ).contains(id);
     }
 
+    public static boolean isMeleeWeapon(ItemStack stack) {
+        // Mod melee weapons, including throwable axes, extend SwordItem.
+        return !stack.isEmpty() && (stack.getItem() instanceof SwordItem
+                || stack.getItem() instanceof AxeItem || stack.getItem() instanceof TridentItem);
+    }
+
     public static boolean isRangedWeapon(ItemStack stack) {
         if (stack.isEmpty()) return false;
         String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
@@ -90,11 +104,11 @@ public final class WeaponData {
         if (!itemId.getNamespace().equals("espiral_arsenal")) return null;
         String id = itemId.getPath();
         if (id.equals("lamina_do_medo")) return ElementType.FEAR;
-        if (Set.of("machado", "katana_xeno", "1911", "pistola", "revolver", "sniper", "rifle", "fuzil",
+        if (Set.of("machado", "katana_xeno", "1911", "pistola", "revolver", "sniper", "traje_aaron", "rifle", "fuzil",
                 "espingarda", "punhal", "punhal_x", "espada", "lanca", "machado_comum",
                 "massa", "marreta", "antena", "ereshkigal", "escudoskate",
                 "leonora", "pistoladara", "taco", "machete", "soco_ingles", "facao", "canivete", "ak47", "uzi",
-                "espingarda_cano_duplo", "espingarda_serrada", "glaive").contains(id)) return null;
+                "espingarda_cano_duplo", "espingarda_serrada", "glaive", "garrafa_quebrada", "bate_bucha", "sinalizador").contains(id)) return null;
         if (id.equals("kemi")) return ElementType.DEATH;
         if (Set.of("ademar", "machado_de_sangue", "machado_demonio", "figora", "doze_boris",
                 "doze_sangue", "aguiar", "aguiar_com_corda", "bestial_contida", "bestial_descontrolada").contains(id)) {
@@ -118,10 +132,12 @@ public final class WeaponData {
     }
 
     public static int baseCategory(ItemStack stack) {
+        var protection = dev.espiral.arsenal.item.Protection.of(stack);
+        if (protection != null) return protection.category;
         var itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (!itemId.getNamespace().equals("espiral_arsenal")) return vanillaCategory(stack.getItem());
         String id = itemId.getPath();
-        if (Set.of("machete", "soco_ingles", "facao", "canivete").contains(id)) return 0;
+        if (Set.of("machete", "soco_ingles", "facao", "canivete", "traje_aaron", "garrafa_quebrada", "bate_bucha", "sinalizador").contains(id)) return 0;
         if (Set.of("ak47", "uzi", "espingarda_cano_duplo", "espingarda_serrada", "glaive").contains(id)) return 2;
         if (Set.of("kemi", "labirinto").contains(id)) return 4;
         if (Set.of("sniper", "antena", "ereshkigal").contains(id)) return 3;
@@ -184,6 +200,19 @@ public final class WeaponData {
                 || readStrings(stack, TEMPORARY_CURSES_TAG).contains(type.id());
     }
 
+    public static boolean acceptsRitualPaper(ItemStack stack) {
+        return stack.is(ModItems.SEVERED_FINGER) || has(stack, CurseType.RITUALISTIC);
+    }
+
+    public static int fingerBonus(ServerPlayer player, RitualDefinition ritual) {
+        if (ritual == null) return 0;
+        for (var hand : net.minecraft.world.InteractionHand.values()) {
+            ItemStack held = player.getItemInHand(hand);
+            if (held.is(ModItems.SEVERED_FINGER) && itemRitual(held) == ritual) return 4;
+        }
+        return 0;
+    }
+
     public static void setItemRitual(ItemStack stack, RitualDefinition ritual) {
         if (ritual == null) stack.getOrCreateTag().remove(ITEM_RITUAL_TAG);
         else stack.getOrCreateTag().putString(ITEM_RITUAL_TAG, ritual.id());
@@ -191,15 +220,26 @@ public final class WeaponData {
 
     @Nullable
     public static RitualDefinition itemRitual(ItemStack stack) {
-        if (!has(stack, CurseType.RITUALISTIC) || stack.getTag() == null) return null;
+        if (stack.getTag() == null || !acceptsRitualPaper(stack)) return null;
         return RitualDefinition.byId(stack.getTag().getString(ITEM_RITUAL_TAG));
     }
 
     public static boolean isModificationTarget(ItemStack stack, ModificationType type) {
+        var ammo = dev.espiral.arsenal.item.AmmoModification.from(type);
+        if (dev.espiral.arsenal.item.AmmoModification.isAmmo(stack))
+            return ammo != null && ammo.supports(stack);
+        if (ammo != null) return false;
         return switch (type) {
+            case LONG_STEP, FIRM_STEP -> stack.getItem() instanceof ArmorItem armor && armor.getType() == ArmorItem.Type.BOOTS;
+            case MARINE, RESILIENT, SPIKED, SPACIOUS -> stack.getItem() instanceof ArmorItem;
+            case RESISTANT -> stack.isDamageableItem();
+            case DUCKBILL -> stack.getItem() instanceof CommonFirearmItem gun && gun.shotgun();
             case ARMORED -> stack.getItem() instanceof ArmorItem || stack.is(ModItems.SKATE);
             case AUTOMATIC_BOLT -> dev.espiral.arsenal.item.FirearmController.isFirearm(stack);
-            case EXTENDED_MAGAZINE -> stack.getItem() instanceof CommonFirearmItem;
+            case EXTENDED_MAGAZINE -> stack.getItem() instanceof CommonFirearmItem
+                    && !(stack.getItem() instanceof dev.espiral.arsenal.item.DoubleBarrelShotgunItem)
+                    && !stack.is(ModItems.SIGNAL_FLARE) && !stack.is(ModItems.BATE_BUCHA);
+            case SAW_BARREL -> stack.is(ModItems.DOUBLE_BARREL_SHOTGUN);
             case LAPIDARY, LUCKY, FURNACE -> stack.getItem() instanceof DiggerItem;
             case BALANCED -> isWeapon(stack) && !isRangedWeapon(stack);
             default -> isWeapon(stack);
@@ -207,7 +247,14 @@ public final class WeaponData {
     }
 
     public static boolean canAddModification(ItemStack stack, ModificationType type) {
-        return isModificationTarget(stack, type) && !has(stack, type) && rawCategory(stack) + 1 <= 4;
+        if (dev.espiral.arsenal.item.AmmoModification.isAmmo(stack))
+            return isModificationTarget(stack, type) && stack.getCount() >= 4
+                    && dev.espiral.arsenal.item.AmmoModification.get(stack) == null;
+        return isModificationTarget(stack, type) && !has(stack, type) && hasRoomForModification(stack, type);
+    }
+
+    private static boolean hasRoomForModification(ItemStack stack, ModificationType type) {
+        return type == ModificationType.SAW_BARREL || rawCategory(stack) < 4;
     }
 
     public static boolean canAddCurse(ItemStack stack, CurseType type) {
@@ -219,17 +266,11 @@ public final class WeaponData {
         return rawCategory(stack) + categoryIncrease <= 4;
     }
 
-    public static boolean applyModification(ServerPlayer player, ItemStack stack, ModificationType type) {
-        return applyModification(player, stack, type, player.getInventory());
-    }
-
-    public static boolean applyModificationFromBench(ServerPlayer player, ItemStack stack,
-                                                       ModificationType type, Container ingredients) {
-        return applyModification(player, stack, type, ingredients);
-    }
-
-    private static boolean applyModification(ServerPlayer player, ItemStack stack,
-                                               ModificationType type, Container ingredients) {
+    public static boolean applyModification(ServerPlayer player, Container ingredients, int weaponSlot,
+                                            ModificationType type) {
+        ItemStack stack = ingredients.getItem(weaponSlot);
+        if (dev.espiral.arsenal.item.AmmoModification.isAmmo(stack))
+            return dev.espiral.arsenal.item.AmmoModification.modify(player, ingredients, weaponSlot, type);
         if (stack.isEmpty()) {
             player.displayClientMessage(Component.translatable("message.espiral_arsenal.invalid_weapon"), true);
             return false;
@@ -242,23 +283,34 @@ public final class WeaponData {
             player.displayClientMessage(Component.translatable("message.espiral_arsenal.item_already_has_upgrade"), true);
             return false;
         }
-        if (rawCategory(stack) + 1 > 4) {
+        if (!hasRoomForModification(stack, type)) {
             player.displayClientMessage(Component.translatable("message.espiral_arsenal.category_limit"), true);
             return false;
         }
-        if (player.experienceLevel < 10 || count(ingredients, Items.DIAMOND) < 8) {
+        if (player.experienceLevel < 10 || count(ingredients, ModItems.METAL_PLATE) < 1) {
             player.displayClientMessage(Component.translatable("message.espiral_arsenal.modification_cost"), true);
             return false;
         }
         player.giveExperienceLevels(-10);
-        consume(ingredients, Items.DIAMOND, 8);
-        addString(stack, MODIFICATIONS_TAG, type.id());
+        consume(ingredients, ModItems.METAL_PLATE, 1);
+        if (type == ModificationType.SAW_BARREL) {
+            ItemStack sawn = new ItemStack(ModItems.SAWED_OFF_SHOTGUN);
+            if (stack.hasTag()) sawn.setTag(stack.getTag().copy());
+            ingredients.setItem(weaponSlot, sawn);
+        } else {
+            addString(stack, MODIFICATIONS_TAG, type.id());
+        }
+        ingredients.setChanged();
         player.displayClientMessage(Component.translatable("message.espiral_arsenal.modification_applied",
                 Component.translatable(type.translationKey())), false);
         return true;
     }
 
     public static boolean removeModification(ServerPlayer player, ItemStack stack, ModificationType type) {
+        if (type == ModificationType.SPACIOUS && stack.getTagElement(dev.espiral.arsenal.menu.BackpackMenu.KEY) != null) {
+            player.displayClientMessage(Component.literal("Esvazie os bolsos desta armadura antes de remover Espaçosa."), true);
+            return false;
+        }
         boolean changed = removeString(stack, MODIFICATIONS_TAG, type.id());
         if (changed) player.displayClientMessage(Component.translatable("message.espiral_arsenal.modification_removed",
                 Component.translatable(type.translationKey())), false);
@@ -297,14 +349,14 @@ public final class WeaponData {
             return false;
         }
         Item vial = ModItems.elementalFlask(type.element());
-        if (player.experienceLevel < 15 || count(ingredients, Items.NETHERITE_INGOT) < 1
+        if (player.experienceLevel < 15 || count(ingredients, ModItems.CURSED_PLATE) < 1
                 || count(ingredients, vial) < 1) {
             player.displayClientMessage(Component.translatable("message.espiral_arsenal.curse_cost",
                     Component.translatable(type.element().translationKey())), true);
             return false;
         }
         player.giveExperienceLevels(-15);
-        consume(ingredients, Items.NETHERITE_INGOT, 1);
+        consume(ingredients, ModItems.CURSED_PLATE, 1);
         consume(ingredients, vial, 1);
         addString(stack, CURSES_TAG, type.id());
         player.displayClientMessage(Component.translatable("message.espiral_arsenal.curse_applied",
@@ -326,6 +378,7 @@ public final class WeaponData {
 
     public static int adjustedCooldown(ServerPlayer player, ItemStack stack, int baseTicks) {
         double multiplier = 1.0D;
+        if (dev.espiral.arsenal.item.Protection.TENIS_LEPIDOS.worn(player) && FirearmController.isFirearm(stack)) multiplier /= 1.05D;
         if (has(stack, ModificationType.BALANCED)) multiplier *= 0.85D;
         if (stack.getItem() instanceof CommonFirearmItem
                 && has(stack, ModificationType.AUTOMATIC_BOLT)) multiplier *= 0.70D;
@@ -586,8 +639,7 @@ public final class WeaponData {
                     .append(Component.translatable(type.translationKey()).withStyle(ChatFormatting.GREEN)));
         }
         for (CurseType type : curses(stack)) {
-            tooltip.add(Component.literal("☠ ").withStyle(type.element().color())
-                    .append(Component.translatable(type.translationKey()).withStyle(type.element().color())));
+            tooltip.add(type.tooltipName());
         }
         for (String id : readStrings(stack, TEMPORARY_MODIFICATIONS_TAG)) {
             ModificationType type = ModificationType.byId(id);
@@ -598,8 +650,7 @@ public final class WeaponData {
         }
         for (String id : readStrings(stack, TEMPORARY_CURSES_TAG)) {
             CurseType type = CurseType.byId(id);
-            if (type != null) tooltip.add(Component.literal("☠ ").withStyle(type.element().color())
-                    .append(Component.translatable(type.translationKey()).withStyle(type.element().color()))
+            if (type != null) tooltip.add(type.tooltipName()
                     .append(Component.translatable("tooltip.espiral_arsenal.temporary_suffix")
                             .withStyle(ChatFormatting.DARK_GRAY)));
         }

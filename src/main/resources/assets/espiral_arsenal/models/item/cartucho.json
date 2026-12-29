@@ -1,4 +1,50 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "espiral_arsenal:item/cartucho" }
+  "textures": {
+    "layer0": "espiral_arsenal:item/cartucho"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.125
+      },
+      "model": "espiral_arsenal:item/cartucho_incendiaria"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.1875
+      },
+      "model": "espiral_arsenal:item/cartucho_balote"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.25
+      },
+      "model": "espiral_arsenal:item/cartucho_borracha"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.3125
+      },
+      "model": "espiral_arsenal:item/cartucho_sinalizadora"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.4375
+      },
+      "model": "espiral_arsenal:item/cartucho_ponta_oca"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.5
+      },
+      "model": "espiral_arsenal:item/cartucho_festim"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.5625
+      },
+      "model": "espiral_arsenal:item/cartucho_birdshot"
+    }
+  ]
 }

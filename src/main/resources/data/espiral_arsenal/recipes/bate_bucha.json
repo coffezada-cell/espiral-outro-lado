@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    " HT"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "H": {
+      "item": "minecraft:tripwire_hook"
+    },
+    "T": {
+      "tag": "minecraft:logs"
+    }
+  },
+  "result": {
+    "item": "espiral_arsenal:bate_bucha"
+  }
+}

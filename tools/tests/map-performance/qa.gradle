@@ -1,0 +1,56 @@
+// Usage: ./gradlew --offline -PquestSmokeTest -I tools/tests/map-performance/qa.gradle runServer
+// Add -PmapPerfMission for a separate saved-mansion/cold-template test world.
+allprojects {
+    afterEvaluate {
+        boolean mission = project.hasProperty('mapPerfMission')
+        String mode = mission ? 'map-performance-mission' : 'map-performance'
+        String runPath = "work/qa/${mode}/run"
+        String outputPath = "outputs/testes-desempenho-mapas${mission ? '-missao' : ''}"
+        sourceSets {
+            mapPerfQa {
+                java.srcDirs = ['tools/tests']
+                java.include 'MapPerformanceServerProbe.java', 'MapPerformanceTickMixin.java'
+                resources.srcDirs = ['tools/tests/map-performance']
+                resources.include '*.json'
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += compileClasspath
+            }
+        }
+        loom {
+            mods { map_perf_qa { sourceSet sourceSets.mapPerfQa } }
+            runs { server { runDir runPath; programArgs 'nogui' } }
+        }
+        tasks.register('prepareMapPerformanceWorld') {
+            doLast {
+                File run = file(runPath)
+                run.mkdirs()
+                File eula = new File(run, 'eula.txt')
+                if (!eula.exists()) eula.text = 'eula=true\n'
+                File properties = new File(run, 'server.properties')
+                if (!properties.exists()) {
+                    String structureSet = mission ? 'missoes' : 'marcos_elementais_extra'
+                    String generator = groovy.json.JsonOutput.toJson([
+                        biome: 'minecraft:plains',
+                        layers: [[block:'minecraft:bedrock',height:1], [block:'minecraft:dirt',height:60], [block:'minecraft:grass_block',height:1]],
+                        structure_overrides: ["espiral_arsenal:${structureSet}".toString()]
+                    ])
+                    properties.text = "online-mode=false\nserver-port=0\nview-distance=2\nsimulation-distance=2\n" +
+                        "level-name=world_with_spread\nlevel-type=minecraft:flat\nlevel-seed=7821001\n" +
+                        "generator-settings=${generator}\nspawn-protection=0\n"
+                }
+            }
+        }
+        tasks.named('runServer') {
+            dependsOn tasks.named('mapPerfQaClasses'), tasks.named('prepareMapPerformanceWorld')
+            classpath += sourceSets.mapPerfQa.output
+            systemProperty 'fabric.addMods', sourceSets.mapPerfQa.output.files.collect { it.absolutePath }.join(File.pathSeparator)
+            systemProperty 'espiral.mapPerfMission', mission.toString()
+            systemProperty 'espiral.mapPerfOutput', file(outputPath).absolutePath
+            jvmArgs '-Xms1G', '-Xmx2G'
+            if (project.hasProperty('mapPerfJfr')) {
+                doFirst { file(outputPath).mkdirs() }
+                jvmArgs "-XX:StartFlightRecording=filename=${file(outputPath).absolutePath}/perfil.jfr,settings=profile,dumponexit=true,maxsize=64m"
+            }
+        }
+    }
+}

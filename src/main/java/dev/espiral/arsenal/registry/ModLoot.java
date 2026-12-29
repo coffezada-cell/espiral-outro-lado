@@ -18,6 +18,17 @@ public final class ModLoot {
 
     public static void register() {
         LootTableEvents.MODIFY.register((resourceManager, lootManager, id, tableBuilder, source) -> {
+            if (source.isBuiltin() && id.getNamespace().equals("minecraft")) {
+                if (id.getPath().equals("chests/village/village_plains_house")) {
+                    tableBuilder.withPool(LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.25F))
+                            .add(LootItem.lootTableItem(ModItems.PEANUT))
+                            .add(LootItem.lootTableItem(ModItems.GANJA_SEEDS)));
+                } else if (id.getPath().equals("chests/simple_dungeon")) {
+                    tableBuilder.withPool(LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.08F))
+                            .add(LootItem.lootTableItem(ModItems.FURY_LARVA))
+                            .add(LootItem.lootTableItem(ModItems.SEVERED_FINGER)));
+                }
+            }
             if (!id.getNamespace().equals(EspiralArsenal.MOD_ID)
                     || !id.getPath().matches("chests/(sangue|morte|energia|conhecimento)_nivel_[1-3]")) return;
             String elementId = id.getPath().substring("chests/".length()).split("_nivel_")[0];

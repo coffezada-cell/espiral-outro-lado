@@ -1,10 +1,16 @@
 package dev.espiral.arsenal.mixin;
 
 import dev.espiral.arsenal.item.WeaponAbility;
+import dev.espiral.arsenal.system.ImprovisedBottle;
+import dev.espiral.arsenal.entity.AracnasitaHurtbox;
+import dev.espiral.arsenal.entity.CarnicalHeadHurtbox;
+import org.spongepowered.asm.mixin.Unique;
 import dev.espiral.arsenal.system.RitualManager;
 import dev.espiral.arsenal.system.DamageSystem;
 import dev.espiral.arsenal.item.GauntletController;
 import dev.espiral.arsenal.registry.ModItems;
+import dev.espiral.arsenal.effect.BleedingEffect;
+import net.minecraft.world.damagesource.DamageSource;
 import dev.espiral.arsenal.network.ModNetworking;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -23,6 +29,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Player.class)
 public abstract class PlayerAttackMixin {
+    @Unique private ItemStack espiral$attackBottle = ItemStack.EMPTY;
+    @Unique private boolean espiral$bottleHit;
+    @Inject(method = "actuallyHurt", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/player/Player;setHealth(F)V"))
+    private void espiral$showBleedingOnDamage(DamageSource source, float amount, CallbackInfo callback) {
+        BleedingEffect.showOnDamage((Player) (Object) this);
+    }
+
     @Inject(method = "hurtCurrentlyUsedShield", at = @At("HEAD"))
     private void espiral$wearSkateOnBlock(float blockedDamage, CallbackInfo callback) {
         Player player = (Player) (Object) this;
@@ -35,9 +49,13 @@ public abstract class PlayerAttackMixin {
             target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
     private boolean espiral$applyMeleeAbility(Entity target, net.minecraft.world.damagesource.DamageSource source,
                                              float damage) {
-        return (Object) this instanceof ServerPlayer player
+        boolean successful = (Object) this instanceof ServerPlayer player
                 ? WeaponAbility.meleeHit(player, target, source, damage)
                 : target.hurt(source, damage);
+        if (successful && !espiral$attackBottle.isEmpty()
+                && (target instanceof LivingEntity || target instanceof AracnasitaHurtbox
+                    || target instanceof CarnicalHeadHurtbox)) espiral$bottleHit = true;
+        return successful;
     }
 
     @ModifyArg(method = "attack", at = @At(value = "INVOKE",
@@ -63,7 +81,10 @@ public abstract class PlayerAttackMixin {
 
     @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
     private void espiral$recordHatredAttack(Entity target, CallbackInfo callback) {
+        espiral$attackBottle = ItemStack.EMPTY;
+        espiral$bottleHit = false;
         if (!((Object) this instanceof ServerPlayer player)) return;
+        if (player.getMainHandItem().is(ModItems.DESERTICA)) espiral$attackBottle = player.getMainHandItem();
         if (ModNetworking.isBestialChanneling(player)) {
             callback.cancel();
             return;
@@ -73,4 +94,14 @@ public abstract class PlayerAttackMixin {
             RitualManager.recordAttack(player);
         }
     }
+    @Inject(method = "attack", at = @At("RETURN"))
+    private void espiral$finishBottleStrike(Entity target, CallbackInfo callback) {
+        ItemStack used = espiral$attackBottle;
+        boolean hit = espiral$bottleHit;
+        espiral$attackBottle = ItemStack.EMPTY;
+        espiral$bottleHit = false;
+        if (hit && (Object) this instanceof ServerPlayer player)
+            ImprovisedBottle.breakHeldBottle(player, used);
+    }
+
 }

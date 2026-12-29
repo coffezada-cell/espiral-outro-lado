@@ -51,7 +51,8 @@ public final class RitualisticWeaponRecipe extends CustomRecipe {
             if (stack.isEmpty()) continue;
             if (stack.getItem() instanceof RitualPaperItem ritualPaper && paper == null) {
                 paper = ritualPaper;
-            } else if (WeaponData.isWeapon(stack) && WeaponData.has(stack, CurseType.RITUALISTIC)
+            } else if ((stack.is(dev.espiral.arsenal.registry.ModItems.SEVERED_FINGER)
+                    || WeaponData.isWeapon(stack) && WeaponData.has(stack, CurseType.RITUALISTIC))
                     && weapon.isEmpty()) {
                 weapon = stack;
             } else {

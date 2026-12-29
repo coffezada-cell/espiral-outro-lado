@@ -15,7 +15,9 @@ public final class ModDeathMessages {
         BOMBORO("bomboro"),
         COROTINHO_SDOL("corotinho_sdol"),
         MAISER("maiser"),
+        OVERDOSE("overdose"),
         ADRENALINE_OVERDOSE("adrenaline_overdose"),
+        MEDICATION_OVERDOSE("medication_overdose"),
         DIRTY_BANDAGE("dirty_bandage");
 
         private final String id;
@@ -39,7 +41,7 @@ public final class ModDeathMessages {
         return source instanceof NamedDamageSource named && named.cause == Cause.FIREARM;
     }
 
-    public static DamageSource selfInflicted(ServerPlayer player, Cause cause) {
+    public static DamageSource selfInflicted(LivingEntity player, Cause cause) {
         return withMessage(player.damageSources().magic(), cause);
     }
 

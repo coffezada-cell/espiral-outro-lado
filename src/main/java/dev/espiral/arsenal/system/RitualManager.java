@@ -8,6 +8,7 @@ package dev.espiral.arsenal.system;
 import dev.espiral.arsenal.combat.CombatHelper;
 import dev.espiral.arsenal.data.ModAttachments;
 import dev.espiral.arsenal.network.ModNetworking;
+import dev.espiral.arsenal.network.RitualAnimationEvents;
 import dev.espiral.arsenal.entity.MudTentacleEntity;
 import dev.espiral.arsenal.entity.ElementalCreature;
 import dev.espiral.arsenal.registry.ModBlockEntities;
@@ -363,6 +364,7 @@ public final class RitualManager {
     }
 
     public static void castSelected(ServerPlayer player) {
+        if (RitualCastPreparation.isPreparing(player) || !player.isAlive()) return;
         List<String> active = activeIds(player);
         if (active.isEmpty()) {
             player.displayClientMessage(Component.translatable(
@@ -378,6 +380,7 @@ public final class RitualManager {
         }
         RitualVersion version = isItemOnlyRitual(player, ritual)
                 ? RitualVersion.PADRAO : selectedVersion(player, ritual);
+        if (!RitualCastPreparation.matches(ritual, version)) return;
         if (version.circle(ritual) > NexSystem.availableCircle(player)) {
             player.displayClientMessage(Component.translatable(
                     "message.espiral_arsenal.ritual_circle_locked", version.circle(ritual),
@@ -429,6 +432,12 @@ public final class RitualManager {
                     "message.espiral_arsenal.not_enough_effort", 1), true);
             return;
         }
+        if (budget.paidEffort() > 0
+                && EffortManager.getCurrent(player) < EffortManager.effectiveCost(player, budget.paidEffort())) {
+            EffortManager.consume(player, budget.paidEffort());
+            return;
+        }
+        if (RitualCastPreparation.prepare(player, ritual, version)) return;
         if (budget.paidEffort() > 0 && !EffortManager.consume(player, budget.paidEffort())) return;
 
         boolean success;
@@ -475,6 +484,7 @@ public final class RitualManager {
             case DISTURBANCE -> castDisturbance(player, ritual);
             case CHAOS_BREATHS -> castChaosBreaths(player, ritual);
             case DISPEL_SPIRITS -> castDispelSpirits(player, ritual);
+            case MUD_WEBS -> castMudWebs(player);
             case TEMPORAL_LEAP -> castTemporalLeap(player, ritual);
         };
         } finally {
@@ -488,6 +498,8 @@ public final class RitualManager {
                     "message.espiral_arsenal.no_ritual_target"), true);
             return;
         }
+        if (!RitualCastPreparation.isExecuting())
+            RitualAnimationEvents.cast(player, ritual, player.isShiftKeyDown());
         if (requiredBag != null && !player.isCreative()
                 && !NexSystem.hasAffinity(player, ritual.element())
                 && !ParanormalPowers.skipRitualComponent(player)) {
@@ -558,6 +570,23 @@ public final class RitualManager {
             case ENTROPIC_MIASMA -> 60;
             default -> 20;
         };
+    }
+
+    public static boolean castMudWebs(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        var hit = player.pick(TARGET_RANGE, 0, false);
+        if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) return false;
+        BlockPos center = blockHit.getBlockPos().relative(blockHit.getDirection());
+        boolean placed = false;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-1, 0, -1), center.offset(1, 2, 1))) {
+            if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)
+                    || !level.getWorldBorder().isWithinBounds(pos)
+                    || !level.mayInteract(player, pos) || !level.getBlockState(pos).isAir()) continue;
+            level.setBlock(pos, dev.espiral.arsenal.registry.ModBlocks.MUD_WEB.defaultBlockState(), 3);
+            level.scheduleTick(pos.immutable(), dev.espiral.arsenal.registry.ModBlocks.MUD_WEB, 60);
+            placed = true;
+        }
+        return placed;
     }
 
     private static boolean castTemporalLeap(ServerPlayer player, RitualDefinition ritual) {
@@ -645,7 +674,7 @@ public final class RitualManager {
             // The second wave is logical damage area; a few particles convey it without 16 packets.
             for (int index = 0; index < secondWave.size(); index += 4) {
                 Vec3 blast = secondWave.get(index);
-                player.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                player.serverLevel().sendParticles(dev.espiral.arsenal.registry.ModParticles.ENERGY_RAY,
                         blast.x, blast.y, blast.z, 5, 0.45D, 0.45D, 0.45D, 0.02D);
             }
             return true;
@@ -680,9 +709,8 @@ public final class RitualManager {
     private static boolean castBloodLance(ServerPlayer player) {
         RitualVersion version = variant();
         LivingEntity aimed = version == RitualVersion.DISCENTE ? aimedLiving(player, TARGET_RANGE) : null;
-        if (version == RitualVersion.DISCENTE && aimed == null) return false;
         Vec3 center = aimed != null ? hitPosition(aimed) : aimedImpact(player, TARGET_RANGE, true);
-        List<LivingEntity> targets = aimed != null ? List.of(aimed)
+        List<LivingEntity> targets = aimed != null ? List.of(aimed) : version == RitualVersion.DISCENTE ? List.of()
                 : livingInSphere(player, center, version == RitualVersion.VERDADEIRO ? 3.0D : 2.5D, false);
         float totalDamage = version == RitualVersion.VERDADEIRO ? 40.0F
                 : version == RitualVersion.DISCENTE ? 24.0F : 16.0F;
@@ -691,6 +719,7 @@ public final class RitualManager {
         for (LivingEntity target : targets) {
             if (damage(player, target, RitualDefinition.BLOOD_LANCE, dividedDamage)) {
                 positions.add(hitPosition(target));
+                RitualAnimationEvents.effect(player.serverLevel(), "lance_effect", target.position());
                 if (version == RitualVersion.DISCENTE && player.getRandom().nextFloat() < 0.15F) {
                     target.addEffect(ritualEffect(ModEffects.DEBILITATED, 100, 0));
                 }
@@ -702,6 +731,7 @@ public final class RitualManager {
             player.heal(healing + (SkillManager.has(player, SkillDefinition.POTENT_RITUAL) ? 2.0F : 0.0F)
                     + NexSystem.ritualHealingBonus(player));
         }
+        if (positions.isEmpty()) RitualAnimationEvents.effect(player.serverLevel(), "lance_effect", center);
         visualAndSound(player, RitualDefinition.BLOOD_LANCE,
                 ritualOrigin(player), center, positions);
         return true;
@@ -886,6 +916,10 @@ public final class RitualManager {
                     ? ModEffects.FRIGHTENED : ModEffects.DESOLATED, 200, 0));
         }
         Vec3 center = hitPosition(target);
+        if (ritual == RitualDefinition.FLAY) {
+            var wool = new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.RED_WOOL.defaultBlockState());
+            player.serverLevel().sendParticles(wool, center.x, center.y, center.z, 20, 0.35, 0.5, 0.35, 0.08);
+        }
         visualAndSound(player, ritual, ritualOrigin(player), center, List.of(center));
         return true;
     }
@@ -940,7 +974,7 @@ public final class RitualManager {
                 + (SkillManager.has(player, SkillDefinition.POTENT_RITUAL) ? 2.0F : 0.0F)
                 + NexSystem.ritualHealingBonus(player);
         LivingEntity target;
-        if (player.isShiftKeyDown()) {
+        if (RitualCastPreparation.self(player)) {
             target = player;
             player.heal(healing);
         } else {
@@ -952,7 +986,13 @@ public final class RitualManager {
                             : variant() == RitualVersion.DISCENTE ? 14.0F : 18.0F);
             else target.heal(healing);
         }
+        int seconds = variant() == RitualVersion.VERDADEIRO ? 4 : variant() == RitualVersion.DISCENTE ? 8 : 10;
+        if (target.isAlive()) target.addEffect(new MobEffectInstance(ModEffects.BROKEN, 20 * seconds, 0));
         Vec3 center = hitPosition(target);
+        player.serverLevel().sendParticles(ParticleTypes.HEART, center.x, center.y, center.z, 6, 0.3, 0.4, 0.3, 0.02);
+        player.serverLevel().sendParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, 4, 0.3, 0.4, 0.3, 0.02);
+        player.serverLevel().sendParticles(dev.espiral.arsenal.registry.ModParticles.DEATH_SMOKE,
+                center.x, center.y, center.z, 4, 0.3, 0.4, 0.3, 0.02);
         visualAndSound(player, ritual, ritualOrigin(player), center, List.of(center));
         return true;
     }
@@ -1077,6 +1117,15 @@ public final class RitualManager {
         }
         visualAndSound(player, ritual, ritualOrigin(player), center, positions);
         return true;
+    }
+
+    public static void applyLarvaHatred(ServerPlayer player) {
+        long now = player.level().getGameTime();
+        var data = data(player);
+        if (!isHatredActive(player)) data.setAttached(ModAttachments.HATE_RITUAL_TIER, 0);
+        data.setAttached(ModAttachments.HATE_UNTIL_TICK, Math.max(now + 1000, data.getAttachedOrCreate(ModAttachments.HATE_UNTIL_TICK)));
+        data.setAttached(ModAttachments.HATE_LAST_ATTACK_TICK, now);
+        data.setAttached(ModAttachments.HATE_NEXT_DRAIN_TICK, now + hateGraceTicks(player));
     }
 
     private static boolean castUncontrollableHate(ServerPlayer player, RitualDefinition ritual) {
@@ -1344,7 +1393,7 @@ public final class RitualManager {
         }
         List<ModificationType> modifications = new ArrayList<>(Arrays.stream(ModificationType.values())
                 .filter(type -> WeaponData.isModificationTarget(weapon, type))
-                .filter(type -> type != ModificationType.ARMORED)
+                .filter(type -> type != ModificationType.ARMORED && type != ModificationType.SAW_BARREL)
                 .toList());
         Collections.shuffle(modifications, new java.util.Random(player.getRandom().nextLong()));
         List<CurseType> energyCurses = Arrays.stream(CurseType.values())
@@ -1394,6 +1443,7 @@ public final class RitualManager {
         float amount = variant() == RitualVersion.VERDADEIRO ? 34.0F
                 : variant() == RitualVersion.DISCENTE ? 26.0F : 18.0F;
         for (LivingEntity target : livingInBox(player.level(), player, center, radius, 1.75D)) {
+            if (dev.espiral.arsenal.item.Protection.gasMask(target)) continue;
             if (!damage(player, target, ritual, amount)) continue;
             if (variant() == RitualVersion.VERDADEIRO) {
                 target.addEffect(ritualEffect(ModEffects.DEBILITATED, 80, 0,
@@ -1409,6 +1459,7 @@ public final class RitualManager {
     }
 
     public static void tick(MinecraftServer server) {
+        RitualCastPreparation.tick(server);
         tickPhantomLeaps(server);
         tickShockwaves(server);
         tickPurgatory(server);
@@ -1447,6 +1498,7 @@ public final class RitualManager {
     }
 
     public static void clearRuntimeState() {
+        RitualCastPreparation.clear();
         PENDING_PHANTOM_LEAPS.clear();
         PENDING_SHOCKWAVES.clear();
         PURGATORY_ZONES.clear();
@@ -1683,7 +1735,8 @@ public final class RitualManager {
                 ServerPlayer owner = server.getPlayerList().getPlayer(mark.ownerId);
                 for (LivingEntity target : mark.tier == 0 ? List.of(targets.get(0)) : targets) {
                     if (owner != null) {
-                        float strengthenedDamage = RitualCatalysts.damageBonus() + (mark.tier >= 2 ? 5.0F
+                        float strengthenedDamage = RitualCatalysts.damageBonus()
+                                + WeaponData.fingerBonus(owner, RitualDefinition.VOMIT_PLAGUE) + (mark.tier >= 2 ? 5.0F
                                 : mark.tier == 1 ? 4.0F : 28.0F)
                                 + (otherSideStrengthTier(owner) >= 1 ? 4.0F
                                         : isOtherSideStrengthActive(owner) ? 2.0F : 0.0F)
@@ -1845,7 +1898,7 @@ public final class RitualManager {
     private static boolean damage(ServerPlayer player, LivingEntity target,
                                   RitualDefinition ritual, float amount) {
         boolean hit = DamageSystem.withRitual(ritual.element(),
-                () -> target.hurt(ModDeathMessages.ritual(player), amount));
+                () -> target.hurt(ModDeathMessages.ritual(player), amount + WeaponData.fingerBonus(player, ritual)));
         if (hit && !target.isAlive() && target instanceof Enemy) {
             ProgressionManager.recordRitualHostileKill(player);
         }
@@ -1853,6 +1906,7 @@ public final class RitualManager {
     }
 
     private static LivingEntity aimedLiving(ServerPlayer player, double range) {
+        if (RitualCastPreparation.hasCapturedTarget()) return RitualCastPreparation.target(player);
         Entity entity = CombatHelper.aim(player, range).entity();
         return entity instanceof LivingEntity living && living.isAlive() ? living : null;
     }
@@ -1921,6 +1975,7 @@ public final class RitualManager {
     }
 
     private static boolean isBloodCreature(LivingEntity target) {
+        if (target instanceof ElementalCreature creature && creature.element() == ElementType.BLOOD) return true;
         for (String tag : BLOOD_CREATURE_TAGS) if (target.getTags().contains(tag)) return true;
         return false;
     }

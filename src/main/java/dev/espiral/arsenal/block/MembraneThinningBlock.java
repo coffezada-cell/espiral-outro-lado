@@ -44,6 +44,29 @@ public final class MembraneThinningBlock extends HorizontalDirectionalBlock {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
+    @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state,
+            net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
+        if (level.isClientSide) return;
+        var blocks = variants();
+        Block selected = blocks.get(level.random.nextInt(blocks.size()));
+        level.setBlock(pos, selected.defaultBlockState().setValue(FACING, state.getValue(FACING)), 3);
+    }
+
+    @Override public net.minecraft.world.item.ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        return new net.minecraft.world.item.ItemStack(variants().get(0));
+    }
+
+    private java.util.List<Block> variants() {
+        var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this).getPath();
+        if (id.startsWith("corpo_sangue")) return java.util.List.of(
+                dev.espiral.arsenal.registry.ModBlocks.CORPO_SANGUE_1, dev.espiral.arsenal.registry.ModBlocks.CORPO_SANGUE_2);
+        if (id.startsWith("corpo_morte")) return java.util.List.of(
+                dev.espiral.arsenal.registry.ModBlocks.CORPO_MORTE_1, dev.espiral.arsenal.registry.ModBlocks.CORPO_MORTE_2);
+        if (id.startsWith("corpo_conhecimento")) return java.util.List.of(
+                dev.espiral.arsenal.registry.ModBlocks.CORPO_CONHECIMENTO_1, dev.espiral.arsenal.registry.ModBlocks.CORPO_CONHECIMENTO_2);
+        return java.util.List.of(this);
+    }
+
     @Override public BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }

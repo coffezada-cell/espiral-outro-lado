@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-/** Vanilla compass artwork/needle, with a server-selected target from the world's four Ordo sites. */
+/** Eight directional compass frames, with a server-verified, physically generated Ordo target. */
 public final class OrdoCompassItem extends Item {
     public OrdoCompassItem() { super(new Properties().stacksTo(1)); }
 

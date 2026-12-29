@@ -8,13 +8,11 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Arrays;
 import java.util.List;
 
-/** The same loot is awarded at the final death of sludge remains or a drowned. */
+/** Shared elemental loot awarded at the final death of sludge remains or a drowned. */
 public final class SludgeDeathLoot {
     private SludgeDeathLoot() {}
 
     public static void drop(Mob mob, boolean rooted, int looting) {
-        mob.spawnAtLocation(ModItems.CHAVE_MORTE);
-        mob.spawnAtLocation(ModItems.RELATORIO_DE_MISSAO);
         int level = Mth.clamp(looting, 0, 3);
         float[] componentChance = {0.80F, 0.90F, 0.95F, 1.0F};
         int[] componentMin = {1, 2, 3, 5};

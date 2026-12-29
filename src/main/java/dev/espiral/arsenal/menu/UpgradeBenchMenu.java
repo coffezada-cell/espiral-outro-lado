@@ -18,7 +18,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import dev.espiral.arsenal.registry.ModItems;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
@@ -27,13 +27,14 @@ import java.util.Arrays;
 import java.util.List;
 
 public final class UpgradeBenchMenu extends AbstractContainerMenu {
-    public enum Kind { MODIFICATION, CURSE }
+    public enum Kind { MODIFICATION, MELEE_MODIFICATION, CURSE }
 
     public static final int WEAPON_SLOT = 0;
     public static final int CATALYST_SLOT = 1;
     public static final int FLASK_SLOT = 2;
 
     private final Kind kind;
+    private boolean persistent;
     private final SimpleContainer inputs;
     private final int inputSlotCount;
     private final ContainerLevelAccess access;
@@ -43,7 +44,21 @@ public final class UpgradeBenchMenu extends AbstractContainerMenu {
     }
 
     public UpgradeBenchMenu(int id, Inventory inventory, Kind kind, Level level, BlockPos pos) {
-        this(id, inventory, kind, new SimpleContainer(3), ContainerLevelAccess.create(level, pos));
+        this(id, inventory, kind, storage(kind, level, pos), ContainerLevelAccess.create(level, pos));
+        persistent = kind == Kind.CURSE && !level.isClientSide
+                && level.getBlockEntity(pos) instanceof dev.espiral.arsenal.block.CurseBenchEntity;
+    }
+
+    private static SimpleContainer storage(Kind kind, Level level, BlockPos pos) {
+        if (kind == Kind.CURSE && !level.isClientSide) {
+            if (level.getBlockEntity(pos) instanceof dev.espiral.arsenal.block.CurseBenchEntity bench) return bench.items;
+            if (level.getBlockState(pos).is(ModBlocks.CURSE_BENCH)) {
+                var bench = new dev.espiral.arsenal.block.CurseBenchEntity(pos,level.getBlockState(pos));
+                level.setBlockEntity(bench);
+                return bench.items;
+            }
+        }
+        return new SimpleContainer(3);
     }
 
     public UpgradeBenchMenu(int id, Inventory inventory, Kind kind, SimpleContainer inputs,
@@ -61,6 +76,7 @@ public final class UpgradeBenchMenu extends AbstractContainerMenu {
         addSlot(new Slot(inputs, WEAPON_SLOT, weaponX, weaponY) {
             @Override
             public boolean mayPlace(ItemStack stack) {
+                if (kind == Kind.MELEE_MODIFICATION) return WeaponData.isMeleeWeapon(stack);
                 if (UpgradeBenchMenu.this.kind == Kind.CURSE)
                     return WeaponData.isWeapon(stack)
                             || stack.getItem() instanceof net.minecraft.world.item.ArmorItem;
@@ -68,15 +84,21 @@ public final class UpgradeBenchMenu extends AbstractContainerMenu {
                         .anyMatch(type -> WeaponData.isModificationTarget(stack, type));
             }
 
-            @Override public int getMaxStackSize() { return 1; }
+            @Override public int getMaxStackSize() { return 64; }
+            @Override public int getMaxStackSize(ItemStack stack) {
+                return dev.espiral.arsenal.item.AmmoModification.isAmmo(stack) ? 64 : 1;
+            }
         });
 
         addSlot(new Slot(inputs, CATALYST_SLOT, kind == Kind.CURSE ? 34 : 34,
                 kind == Kind.CURSE ? 47 : 46) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return UpgradeBenchMenu.this.kind == Kind.CURSE
-                        ? stack.is(Items.NETHERITE_INGOT) : stack.is(Items.DIAMOND);
+                return switch (kind) {
+                    case CURSE -> stack.is(ModItems.CURSED_PLATE);
+                    case MELEE_MODIFICATION -> stack.is(ModItems.METAL_PLATE);
+                    case MODIFICATION -> stack.is(ModItems.METAL_PLATE);
+                };
             }
         });
 
@@ -102,10 +124,16 @@ public final class UpgradeBenchMenu extends AbstractContainerMenu {
     }
 
     private static MenuType<?> menuType(Kind kind) {
-        return kind == Kind.MODIFICATION ? ModMenus.MODIFICATION_BENCH : ModMenus.CURSE_BENCH;
+        return switch (kind) {
+            case MODIFICATION -> ModMenus.MODIFICATION_BENCH;
+            case MELEE_MODIFICATION -> ModMenus.MELEE_MODIFICATION_BENCH;
+            case CURSE -> ModMenus.CURSE_BENCH;
+        };
     }
 
     public Kind kind() { return kind; }
+
+    public boolean isModificationBench() { return kind != Kind.CURSE; }
 
     public ItemStack weapon() { return inputs.getItem(WEAPON_SLOT); }
 
@@ -132,12 +160,14 @@ public final class UpgradeBenchMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (!(player instanceof ServerPlayer serverPlayer)) return false;
+        if (!(player instanceof ServerPlayer serverPlayer) || !stillValid(player)) return false;
         boolean applied;
-        if (kind == Kind.MODIFICATION) {
+        if (isModificationBench()) {
             if (id < 0 || id >= ModificationType.values().length) return false;
-            applied = WeaponData.applyModificationFromBench(
-                    serverPlayer, weapon(), ModificationType.values()[id], inputs);
+            if (kind == Kind.MELEE_MODIFICATION && (!stillValid(player) || !WeaponData.isMeleeWeapon(weapon())))
+                return false;
+            applied = WeaponData.applyModification(
+                    serverPlayer, inputs, WEAPON_SLOT, ModificationType.values()[id]);
         } else {
             if (id < 0 || id >= CurseType.values().length) return false;
             CurseType curse = CurseType.values()[id];
@@ -175,17 +205,22 @@ public final class UpgradeBenchMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, expectedBlock(kind));
+        return stillValid(access, player, expectedBlock(kind)) && (!persistent || access.evaluate((level,pos) ->
+                level.getBlockEntity(pos) instanceof dev.espiral.arsenal.block.CurseBenchEntity bench && bench.items == inputs, false));
     }
 
     private static Block expectedBlock(Kind kind) {
-        return kind == Kind.MODIFICATION ? ModBlocks.MODIFICATION_BENCH : ModBlocks.CURSE_BENCH;
+        return switch (kind) {
+            case MODIFICATION -> ModBlocks.MODIFICATION_BENCH;
+            case MELEE_MODIFICATION -> ModBlocks.MELEE_MODIFICATION_BENCH;
+            case CURSE -> ModBlocks.CURSE_BENCH;
+        };
     }
 
     @Override
     public void removed(Player player) {
         super.removed(player);
         inputs.stopOpen(player);
-        clearContainer(player, inputs);
+        if (!persistent) clearContainer(player, inputs);
     }
 }

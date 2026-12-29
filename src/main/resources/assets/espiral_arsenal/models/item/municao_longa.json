@@ -1,4 +1,50 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "espiral_arsenal:item/municao_longa" }
+  "textures": {
+    "layer0": "espiral_arsenal:item/municao_longa"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.0625
+      },
+      "model": "espiral_arsenal:item/municao_longa_explosiva"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.125
+      },
+      "model": "espiral_arsenal:item/municao_longa_incendiaria"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.25
+      },
+      "model": "espiral_arsenal:item/municao_longa_borracha"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.375
+      },
+      "model": "espiral_arsenal:item/municao_longa_perfurante"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.4375
+      },
+      "model": "espiral_arsenal:item/municao_longa_ponta_oca"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.5
+      },
+      "model": "espiral_arsenal:item/municao_longa_festim"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.625
+      },
+      "model": "espiral_arsenal:item/municao_longa_sangue"
+    }
+  ]
 }

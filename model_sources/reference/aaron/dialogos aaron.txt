@@ -1,0 +1,47 @@
+Dialogo inicial, fazer nome do aaron aparecer vermelho claro (#c)
+
+<[Player]> opa
+<Aaron> ...
+<[Player]> Bom dia?
+<Aaron> ...
+<[Player]> tá bom
+
+1° tirar opção da Ivete de "comprar habilidades", passar pro Aaron
+
+fazer com que cada missão diária completa diminua o preço de todas as habilidades em 1, caso tenha completo todas as missões diárias a troca n precisa do item extra (desconto reseta junto com as missões diárias em si)
+
+fazer as trocas permanecerem com mesmo créditos, além disso cada habilidade vai pedir um item:
+Alta velocidade: poção de velocidade 1
+Armadura Pesada: peitoral de ferro
+Artista marcial: poção de força
+Ataque rápido: espada de ferro
+balística aplicada: 2 munição longa
+bloqueador: escudo
+cartucheiro: 3 cartucho
+contra atacante: espada de ferro
+cozinheiro: maça dourada encantada
+esquivante: 4 fruta do coro
+golpe opressor: picareta de ouro
+golpe pesada: espada de diamante
+Investigador perspicaz: 16 pepitas de ouro
+membro da ordem: ar
+primeira impressão: 16 esmeralda
+segurar gatilho: 10 flechas
+paramédico: kit medico
+duro de cair: maça dourada
+papo dez: 18 esmeraldas
+
+
+2° tirar opção do veríssimo de "missão diária", passar pro Aaron
+
+3° "equipar habilidades" leva vc até o hud da bancada de treinamentos
+
+4° "Conversar com Aaron" (igual dos outros npcs, aparece aleatório)
+<Aaron> ....
+<Aaron> ...
+<Aaron> ..
+<Aaron> .
+<Aaron> 
+
+
+

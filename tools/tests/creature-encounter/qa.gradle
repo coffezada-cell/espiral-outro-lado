@@ -1,0 +1,10 @@
+allprojects { afterEvaluate {
+ sourceSets { encounterQa {
+  java.srcDirs=['tools/tests']; java.include 'CreatureEncounterServerProbe.java'
+  resources.srcDirs=['tools/tests/creature-encounter/resources']
+  compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+  runtimeClasspath += compileClasspath
+ }}
+ loom { mods {encounter_qa {sourceSet sourceSets.encounterQa}}; runs {server {runDir 'work/qa/creature-encounter/run'; programArgs 'nogui'}} }
+ tasks.named('runServer'){dependsOn tasks.named('encounterQaClasses');classpath+=sourceSets.encounterQa.output;systemProperty 'fabric.addMods',sourceSets.encounterQa.output.files.collect{it.absolutePath}.join(File.pathSeparator);jvmArgs '-Xms1G','-Xmx3G'}
+} }

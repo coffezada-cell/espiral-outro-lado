@@ -56,6 +56,7 @@ public final class NpcDialogueData {
                     "<Ivete> Tu é novo né, bem vindo a ordem, eu sou a Ivete, eu cuido daqui das armas e também lá no bar",
                     "<Ivete> Se precisar de armamento tático, leve ou pesado tem tudo aqui, só vir e comprar!",
                     "<Ivete> Se tiver qualquer duvida sobre as armas, modificações ou habilidades é só me perguntar");
+            case AARON -> List.of("<[Player]> opa", "<Aaron> ...", "<[Player]> Bom dia?", "<Aaron> ...", "<[Player]> tá bom");
             case IVETE_BARISTA -> List.of();
             case VERISSIMO -> List.of(
                     "<Sr.Verissimo> Bem vindo a Ordo Realitas",
@@ -100,7 +101,7 @@ public final class NpcDialogueData {
                         "<Agatha> Com esse símbolo ativo você vai poder selecionar os rituais da sua biblioteca, desde que tenha acesso ao círculo do ritual",
                         "<Agatha> Os rituais selecionados aparecem na sua roda de rituais ao segurar ALT",
                         "<Agatha> Para conjurá-los você precisa de uma bolsa de componente do elemento do ritual");
-                case 2 -> List.of("<Agatha> Dentro da bancada amaldiçoadora, coloque sua arma ou armadura, uma netherita e um frasco elemental",
+                case 2 -> List.of("<Agatha> Dentro da bancada amaldiçoadora, coloque sua arma ou armadura, uma chapa de sucata amaldiçoada e um frasco elemental",
                         "<Agatha> A primeira maldição aumenta a categoria em 2 e as seguintes em 1, até o limite de categoria 4");
                 default -> List.of();
             };
@@ -108,7 +109,7 @@ public final class NpcDialogueData {
                 case 0 -> List.of("<Ivete> Você consegue créditos trocando relatórios de missão com o Veríssimo ou dentro de baús de recompensa",
                         "<Ivete> De ambas formas você precisa matar criaturas para conseguir o relatório ou a chave dos baús");
                 case 1 -> List.of("<Ivete> Para melhorar as armas, use a bancada Modificadora",
-                        "<Ivete> Por 8 diamantes você adiciona uma característica especial na sua arma",
+                        "<Ivete> Por uma chapa de sucata e 10 níveis de XP você adiciona uma característica especial na sua arma",
                         "<Ivete> A arma não pode ultrapassar a categoria 4");
                 case 2 -> List.of("<Ivete> Explorando você vai achar papéis de habilidades",
                         "<Ivete> Coloque esses papéis na bancada de treinamento para ver o que cada habilidade faz",
@@ -143,6 +144,7 @@ public final class NpcDialogueData {
                     "<Ivete> Tá com uma goteira lá em casa que, santo Deus, tá acabando com meu sono",
                     "<Ivete> Eu já trabalhei em outro bar antes, também era um sovaco seco",
                     "<Ivete> Não vai se machucar viu");
+            case AARON -> List.of("<Aaron> ....", "<Aaron> ...", "<Aaron> ..", "<Aaron> .", "<Aaron> ");
             case IVETE_BARISTA -> List.of();
             case VERISSIMO -> List.of("<Sr.Verissimo> Olhos sempre abertos",
                     "<Sr.Verissimo> O outro lado não tá vivo, ele só rouba vidas",

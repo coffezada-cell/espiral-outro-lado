@@ -2,7 +2,7 @@
 
 Minecraft 1.20.1 · Fabric · versão 0.6.3.
 
-Última atualização com ajustes nas miras em primeira e terceira pessoa e na geração do Pântano da Vigília.
+Atualização de 28/12/2026 com Walk Quest, contador de documentos, ajustes na mira e nos ícones 2D e novos sons do Zumbi de Sangue.
 
 Para compilar, instale o JDK 21 e execute `./gradlew build` (`gradlew.bat build` no Windows). O JAR sai em `build/libs/`.
 

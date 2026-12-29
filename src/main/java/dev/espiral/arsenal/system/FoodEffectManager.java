@@ -19,6 +19,14 @@ public final class FoodEffectManager {
     private FoodEffectManager() {
     }
 
+    public static int nexRecoveryBonus(int nex) {
+        return Math.max(0, Math.min(5, nex / 15));
+    }
+
+    public static int nexRecoveryBonus(ServerPlayer player) {
+        return nexRecoveryBonus(NexSystem.nex(player));
+    }
+
     public static boolean consumeSpecialFood(ServerPlayer player, ItemStack stack) {
         if (player.getAbilities().instabuild) return false;
 
@@ -54,10 +62,37 @@ public final class FoodEffectManager {
                     ModAttachments.MANTEIGA_AFTEREFFECTS));
             aftereffects.add(player.server.overworld().getGameTime() + 5L * 60L * TICKS_PER_SECOND);
             data.setAttached(ModAttachments.MANTEIGA_AFTEREFFECTS, List.copyOf(aftereffects));
+        } else if (stack.is(ModItems.PEANUT)) {
+            EffortManager.restore(player, 1);
+        } else if (stack.is(ModItems.COFFEE)) {
+            EffortManager.restore(player, 1);
+            for (var effect : List.of(MobEffects.MOVEMENT_SPEED, MobEffects.NIGHT_VISION, MobEffects.DIG_SPEED))
+                player.addEffect(new MobEffectInstance(effect, 200));
+        } else if (stack.is(ModItems.FURY_LARVA)) {
+            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 1000, 1));
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 1000));
+            RitualManager.applyLarvaHatred(player);
+        } else if (stack.is(ModItems.BRIZADEIRO) || stack.is(ModItems.THC_LOLLIPOP)) {
+            EffortManager.restore(player, 4);
+            player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100));
+        } else if (stack.is(ModItems.PIZZA_FOUR_CHEESE) || stack.is(ModItems.PIZZA_CALABRESA)
+                || stack.is(ModItems.PIZZA_CHICKEN) || stack.is(ModItems.PIZZA_MOZZARELLA)
+                || stack.is(ModItems.PIZZA_ARUGULA)) {
+            EffortManager.restore(player, 4);
         } else if (stack.is(ModItems.PACOCA)) {
             SamuelQuests.recordFoodConsumed(player, stack);
-            EffortManager.restore(player, 8);
+            AttachmentTarget data = (AttachmentTarget) player;
+            long now = player.server.overworld().getGameTime();
+            long end = data.getAttachedOrCreate(ModAttachments.PACOCA_WINDOW_END);
+            int uses = Math.max(0, Math.min(5, data.getAttachedOrCreate(ModAttachments.PACOCA_WINDOW_USES)));
+            if (end < 0L || now >= end) {
+                uses = 0;
+                data.setAttached(ModAttachments.PACOCA_WINDOW_END, now + 5L * 60L * TICKS_PER_SECOND);
+            }
+            EffortManager.restore(player, uses == 0 ? 8 : Math.max(0, 5 - uses));
+            data.setAttached(ModAttachments.PACOCA_WINDOW_USES, Math.min(5, uses + 1));
         } else if (stack.is(ModItems.COXINHA) || stack.is(ModItems.PASTEL)
+                || stack.is(ModItems.HOT_DOG) || stack.is(ModItems.BRIGADEIRO)
                 || stack.is(ModItems.ENROLADINHO) || stack.is(ModItems.ENROLADINHO_DE_SALCICHA)
                 || stack.is(ModItems.PAO_DE_QUEIJO)) {
             EffortManager.restore(player, 6);
@@ -102,6 +137,7 @@ public final class FoodEffectManager {
 
     public static void tick(MinecraftServer server, ServerPlayer player) {
         AdrenalineManager.tick(player);
+        MedicationManager.tick(player);
         AttachmentTarget data = (AttachmentTarget) player;
         long worldTick = player.level().getGameTime();
         long nextDrain = data.getAttachedOrCreate(ModAttachments.DEPENDENCE_NEXT_DRAIN_TICK);

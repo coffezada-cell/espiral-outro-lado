@@ -24,6 +24,7 @@ import java.util.List;
 /** Bounded client visuals: no ticking entities or far-away block searches on the server. */
 public final class ClientAmmoProjectiles {
     private static final ResourceLocation TEXTURE = EspiralArsenal.id("textures/entity/projetil.png");
+    private static final net.minecraft.world.item.ItemStack FLARE = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FIREWORK_ROCKET);
     private static final int MAX_ACTIVE = 256;
     private static final float CROSS_SECTION_SCALE = 0.4F;
     private static final AmmoProjectileVisuals.Style[] STYLES = AmmoProjectileVisuals.Style.values();
@@ -62,6 +63,14 @@ public final class ClientAmmoProjectiles {
             if (client.level != null) {
                 double now = CLOCK.now(client.isPaused());
                 FLIGHTS.removeIf(flight -> now - flight.started > flight.duration + 0.05D);
+                if (!client.isPaused()) for (var flight : FLIGHTS) {
+                    double age = now - flight.started;
+                    if (flight.style == AmmoProjectileVisuals.Style.FLARE && age >= 0 && age < flight.duration) {
+                        var point = flight.position(age);
+                        client.level.addParticle(net.minecraft.core.particles.ParticleTypes.FIREWORK,
+                                point.x, point.y, point.z, 0, .01, 0);
+                    }
+                }
             }
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ClientAmmoProjectiles::clear));
@@ -86,6 +95,14 @@ public final class ClientAmmoProjectiles {
         if (flightLevel != level) clear();
         flightLevel = level;
         double now = CLOCK.now(Minecraft.getInstance().isPaused());
+        if (!paths.isEmpty() && style != AmmoProjectileVisuals.Style.FLARE && style != AmmoProjectileVisuals.Style.POWDER) {
+            var muzzle = paths.get(0).start();
+            var direction = paths.get(0).join().subtract(muzzle).normalize().scale(0.035D);
+            var particle = style == AmmoProjectileVisuals.Style.HANDGUN
+                    ? dev.espiral.arsenal.registry.ModParticles.SHORT_AMMO_MUZZLE
+                    : dev.espiral.arsenal.registry.ModParticles.LONG_AMMO_MUZZLE;
+            level.addParticle(particle, muzzle.x, muzzle.y, muzzle.z, direction.x, direction.y, direction.z);
+        }
         for (var path : paths) {
             if (path.start().distanceToSqr(path.join()) + path.join().distanceToSqr(path.end()) < 0.0001D) continue;
             while (FLIGHTS.size() >= MAX_ACTIVE) FLIGHTS.removeFirst();
@@ -97,7 +114,7 @@ public final class ClientAmmoProjectiles {
         if (flightLevel != context.world() || FLIGHTS.isEmpty() || context.consumers() == null) return;
         if (model == null) model = new AmmoProjectileModel();
         var poses = context.matrixStack();
-        var vertices = context.consumers().getBuffer(RenderType.entityTranslucentEmissive(TEXTURE));
+
         Vec3 camera = context.camera().getPosition();
         double time = CLOCK.now(Minecraft.getInstance().isPaused());
         for (var flight : FLIGHTS) {
@@ -109,11 +126,21 @@ public final class ClientAmmoProjectiles {
             poses.pushPose();
             poses.translate(position.x - camera.x, position.y - camera.y, position.z - camera.z);
             poses.mulPose(flight.rotation(age, ROTATION));
+            if (flight.style == AmmoProjectileVisuals.Style.FLARE) {
+                poses.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90));
+                poses.scale(.5F, .5F, .5F);
+                Minecraft.getInstance().getItemRenderer().renderStatic(FLARE,
+                        net.minecraft.world.item.ItemDisplayContext.FIXED, LightTexture.FULL_BRIGHT,
+                        OverlayTexture.NO_OVERLAY, poses, context.consumers(), context.world(), 0);
+                poses.popPose();
+                continue;
+            }
             float scale = flight.style.scale;
             poses.scale(scale * CROSS_SECTION_SCALE, -scale * CROSS_SECTION_SCALE, scale);
             // Anchor the authored model at its tip, with the original animation and texture intact.
             poses.translate(0.0D, -17.0D / 16.0D, 0.5D);
             model.animateFlight((float) age);
+            var vertices = context.consumers().getBuffer(RenderType.entityTranslucentEmissive(TEXTURE));
             model.renderToBuffer(poses, vertices, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                     1, 1, 1, flight.alpha(age));
             poses.popPose();

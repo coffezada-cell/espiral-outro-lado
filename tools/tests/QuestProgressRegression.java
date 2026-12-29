@@ -22,6 +22,8 @@ public final class QuestProgressRegression {
         assertEquals(null, VerissimoMissionGate.available(6, true, true, false, true, true, false));
         assertEquals("carnical", VerissimoMissionGate.available(7, true, true, true, true, true, false));
         assertEquals(null, VerissimoMissionGate.available(7, true, true, true, true, true, true));
+        assertEquals(null, VerissimoMissionGate.available(0, true, true, true, false, false, false));
+        assertEquals(null, VerissimoMissionGate.available(4, false, false, true, true, false, false));
         List<String> playerB = List.of();
         assertEquals(0, QuestLedger.progress(playerB, "sanatorio"));
         assertEquals(playerB, QuestLedger.claim(playerB, "sanatorio", 4));

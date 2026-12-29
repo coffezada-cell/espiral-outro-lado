@@ -1,7 +1,7 @@
 package dev.espiral.arsenal.registry;
 
 import dev.espiral.arsenal.EspiralArsenal;
-import dev.espiral.arsenal.block.VigiliaPropagule;
+import dev.espiral.arsenal.worldgen.VigiliaTreeGrower;
 import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
 import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
@@ -25,7 +25,8 @@ public final class VigiliaWood {
     public static final Block PLANKS = block("vigilia_planks", new Block(copy(Blocks.MANGROVE_PLANKS)));
     public static final Block ROOTS = block("vigilia_roots", new MangroveRootsBlock(copy(Blocks.MANGROVE_ROOTS)) {});
     public static final Block MUDDY_ROOTS = block("muddy_vigilia_roots", new RotatedPillarBlock(copy(Blocks.MUDDY_MANGROVE_ROOTS)));
-    public static final Block PROPAGULE = block("vigilia_propagule", new VigiliaPropagule(copy(Blocks.MANGROVE_PROPAGULE)));
+    public static final Block SAPLING = block("vigilia_propagule",
+            new SaplingBlock(new VigiliaTreeGrower(), copy(Blocks.OAK_SAPLING)) {});
     public static final Block LEAVES = block("vigilia_leaves", new LeavesBlock(copy(Blocks.OAK_LEAVES)));
     public static final Block STAIRS = block("vigilia_stairs", new StairBlock(PLANKS.defaultBlockState(), copy(Blocks.MANGROVE_STAIRS)) {});
     public static final Block SLAB = block("vigilia_slab", new SlabBlock(copy(Blocks.MANGROVE_SLAB)));
@@ -54,11 +55,11 @@ public final class VigiliaWood {
         fire.add(ROOTS, 5, 20);
         fire.add(LEAVES, 30, 60);
         CompostingChanceRegistry.INSTANCE.add(LEAVES, .3F);
-        CompostingChanceRegistry.INSTANCE.add(PROPAGULE, .3F);
+        CompostingChanceRegistry.INSTANCE.add(SAPLING, .3F);
         CompostingChanceRegistry.INSTANCE.add(ROOTS, .3F);
     }
     public static void addToCreativeTab(CreativeModeTab.Output output) {
-        List.of(LOG, WOOD, STRIPPED_LOG, STRIPPED_WOOD, ROOTS, MUDDY_ROOTS, LEAVES, PROPAGULE, PLANKS,
+        List.of(LOG, WOOD, STRIPPED_LOG, STRIPPED_WOOD, ROOTS, MUDDY_ROOTS, LEAVES, SAPLING, PLANKS,
                 STAIRS, SLAB, FENCE, GATE, BUTTON, PLATE, DOOR, TRAPDOOR, SIGN, HANGING_SIGN).forEach(output::accept);
     }
     private static Properties copy(Block vanilla) { return Properties.copy(vanilla); }

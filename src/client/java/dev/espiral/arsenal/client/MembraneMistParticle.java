@@ -20,8 +20,8 @@ public final class MembraneMistParticle extends TextureSheetParticle {
         windZ = dz;
         ritualMist = dy >= 1.0D;
         lifetime = 96 + random.nextInt(32);
-        quadSize = 1.1F + random.nextFloat() * 0.45F;
-        maximumAlpha = 0.48F + random.nextFloat() * 0.16F;
+        quadSize = ritualMist ? 1.1F + random.nextFloat() * 0.45F : 1.7F + random.nextFloat() * 0.8F;
+        maximumAlpha = ritualMist ? 0.48F + random.nextFloat() * 0.16F : 0.44F + random.nextFloat() * 0.18F;
         gravity = 0.0F;
         hasPhysics = false;
         xd = dx;

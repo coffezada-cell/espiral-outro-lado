@@ -1,4 +1,50 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "espiral_arsenal:item/municao_curta" }
+  "textures": {
+    "layer0": "espiral_arsenal:item/municao_curta"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.0625
+      },
+      "model": "espiral_arsenal:item/municao_curta_explosiva"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.125
+      },
+      "model": "espiral_arsenal:item/municao_curta_incendiaria"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.25
+      },
+      "model": "espiral_arsenal:item/municao_curta_borracha"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.375
+      },
+      "model": "espiral_arsenal:item/municao_curta_perfurante"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.4375
+      },
+      "model": "espiral_arsenal:item/municao_curta_ponta_oca"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.5
+      },
+      "model": "espiral_arsenal:item/municao_curta_festim"
+    },
+    {
+      "predicate": {
+        "espiral_arsenal:municao_modificada": 0.625
+      },
+      "model": "espiral_arsenal:item/municao_curta_sangue"
+    }
+  ]
 }

@@ -69,6 +69,9 @@ public final class MeshModelLoader {
     }
 
     private static MeshData findMesh(Map<ResourceLocation, MeshData> meshes, ResourceLocation bakedId) {
+        if (bakedId.getPath().startsWith("item/corpo_")
+                || bakedId instanceof ModelResourceLocation itemVariant
+                && itemVariant.getVariant().equals("inventory") && bakedId.getPath().startsWith("corpo_")) return null;
         MeshData direct = meshes.get(bakedId);
         if (direct != null || !bakedId.getNamespace().equals(EspiralArsenal.MOD_ID)) return direct;
         if (bakedId.getPath().equals("aguiar_com_corda")
@@ -85,10 +88,8 @@ public final class MeshModelLoader {
                 return meshes.get(EspiralArsenal.id("block/bancada_ritualistica_teste_circle"));
             }
             if (bakedId.getPath().equals("monitor")) {
-                for (String property : variant.getVariant().split(",")) {
-                    if (property.startsWith("tilt="))
-                        return meshes.get(EspiralArsenal.id("block/monitor_rot" + property.substring(5)));
-                }
+                // Each blockstate references a baked mesh with its own tilt, screen and Y rotation.
+                return null;
             }
             if (bakedId.getPath().startsWith("bau_")
                     && List.of(variant.getVariant().split(",")).contains("open=true")) {
@@ -129,6 +130,8 @@ public final class MeshModelLoader {
         if (!(bakedId instanceof ModelResourceLocation variant)) return null;
         boolean reverseEastWest = bakedId.getNamespace().equals(EspiralArsenal.MOD_ID)
                 && (bakedId.getPath().equals("bancada_modificadora")
+                || bakedId.getPath().equals("bancada_modificadora_sb")
+                || bakedId.getPath().equals("bancada_amaldicoadora")
                 || bakedId.getPath().equals("bancada_ritualistica_teste")
                 || bakedId.getPath().equals("cadeira_van")
                 || bakedId.getPath().equals("banco_cafes_pizzaria")
@@ -137,17 +140,18 @@ public final class MeshModelLoader {
                 || bakedId.getPath().equals("cranio_de_bufalo")
                 || bakedId.getPath().equals("totem_sanatorio")
                 || bakedId.getPath().equals("totem_carnical")
-                || bakedId.getPath().equals("monitor")
                 || bakedId.getPath().equals("cranio_do_carnical"));
-        for (String property : variant.getVariant().split(",")) {
+        List<String> properties = List.of(variant.getVariant().split(","));
+        for (String property : properties) {
             if (!property.startsWith("facing=")) continue;
-            return switch (property.substring("facing=".length())) {
+            Integer rotation = switch (property.substring("facing=".length())) {
                 case "north" -> 0;
                 case "east" -> reverseEastWest ? 270 : 90;
                 case "south" -> 180;
                 case "west" -> reverseEastWest ? 90 : 270;
                 default -> null;
             };
+            return rotation;
         }
         return null;
     }

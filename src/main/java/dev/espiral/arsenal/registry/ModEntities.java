@@ -33,6 +33,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 import dev.espiral.arsenal.entity.BloodVillagerEntity;
 import dev.espiral.arsenal.entity.SludgeVillagerEntity;
@@ -62,6 +64,7 @@ public final class ModEntities {
     public static final EntityType<OrderNpcEntity> VERISSIMO = npc("verissimo");
     public static final EntityType<OrderNpcEntity> MARCELA = npc("marcela");
     public static final EntityType<OrderNpcEntity> SAMUEL = npc("samuel");
+    public static final EntityType<OrderNpcEntity> AARON = npc("aaron");
     public static final EntityType<PacocaVendorEntity> PACOCA_VENDOR = Registry.register(
             BuiltInRegistries.ENTITY_TYPE, EspiralArsenal.id("vendedor_de_pacocas"),
             FabricEntityTypeBuilder.<PacocaVendorEntity>create(MobCategory.CREATURE, PacocaVendorEntity::new)
@@ -106,7 +109,7 @@ public final class ModEntities {
     public static final EntityType<AracnasitaEntity> ARACNASITA = Registry.register(
             BuiltInRegistries.ENTITY_TYPE, EspiralArsenal.id("aracnasita"),
             FabricEntityTypeBuilder.<AracnasitaEntity>create(MobCategory.MONSTER, AracnasitaEntity::new)
-                    .dimensions(EntityDimensions.fixed(2.0F, 2.0F)).trackRangeChunks(10).build());
+                    .dimensions(EntityDimensions.fixed(1.5F, 1.5F)).trackRangeChunks(10).build());
     public static final EntityType<dev.espiral.arsenal.entity.CarnicalHeadHurtbox> CARNICAL_HEAD = Registry.register(
             BuiltInRegistries.ENTITY_TYPE, EspiralArsenal.id("carnical_head"),
             EntityType.Builder.<dev.espiral.arsenal.entity.CarnicalHeadHurtbox>of(
@@ -117,7 +120,7 @@ public final class ModEntities {
     public static final EntityType<AracnasitaHurtbox> ARACNASITA_HURTBOX = Registry.register(
             BuiltInRegistries.ENTITY_TYPE, EspiralArsenal.id("aracnasita_hurtbox"),
             EntityType.Builder.<AracnasitaHurtbox>of(AracnasitaHurtbox::new, MobCategory.MISC)
-                    .sized(4.0F, 2.0F).noSave().clientTrackingRange(10).updateInterval(1)
+                    .sized(3.0F, 1.5F).noSave().clientTrackingRange(10).updateInterval(1)
                     .build("aracnasita_hurtbox"));
     public static final EntityType<DesovadaSpiderEntity> DESOVADA_SPIDER = Registry.register(
             BuiltInRegistries.ENTITY_TYPE, EspiralArsenal.id("aranha_desovada"),
@@ -126,9 +129,6 @@ public final class ModEntities {
                     .dimensions(EntityDimensions.fixed(0.63F, 0.45F)).trackRangeChunks(8).build());
     public static final EntityType<DeadSludgeSkeletonEntity> DEAD_SLUDGE_SKELETON = deadSludgeSkeleton("esqueleto_de_lodo_morto");
     public static final EntityType<DeadSludgeSkeletonEntity> DEAD_ROOTED = deadSludgeSkeleton("enraizado_morto");
-    public static final EntityType<DeadSludgeSkeletonEntity> DEAD_AFOGADO = deadSludgeSkeleton("afogado_morto");
-    public static final EntityType<DeadSludgeSkeletonEntity> DEAD_CRAWLING_AFOGADO =
-            deadSludgeSkeleton("afogado_rastejante_morto");
     public static final EntityType<MudTentacleEntity> MUD_TENTACLE = Registry.register(
             BuiltInRegistries.ENTITY_TYPE, EspiralArsenal.id("tentaculo_de_lodo"),
             EntityType.Builder.<MudTentacleEntity>of(MudTentacleEntity::new, MobCategory.MISC)
@@ -193,12 +193,15 @@ public final class ModEntities {
     public static final EntityType<AguiarProjectile> AGUIAR_PROJECTILE = Registry.register(
             BuiltInRegistries.ENTITY_TYPE,
             EspiralArsenal.id("aguiar_projectile"),
-            EntityType.Builder.<AguiarProjectile>of(AguiarProjectile::new, MobCategory.MISC)
-                    .sized(0.45F, 0.45F)
-                    .clientTrackingRange(8)
-                    .updateInterval(10)
-                    .build("aguiar_projectile")
+            FabricEntityTypeBuilder.<AguiarProjectile>create(MobCategory.MISC, AguiarProjectile::new)
+                    .dimensions(EntityDimensions.fixed(.45F, .45F)).trackRangeChunks(8).trackedUpdateRate(10).build()
     );
+
+    public static final EntityType<dev.espiral.arsenal.entity.GrenadeProjectile> GRENADE = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE, EspiralArsenal.id("granada"),
+            FabricEntityTypeBuilder.<dev.espiral.arsenal.entity.GrenadeProjectile>create(
+                    MobCategory.MISC, dev.espiral.arsenal.entity.GrenadeProjectile::new)
+                    .dimensions(EntityDimensions.fixed(.25F,.25F)).trackRangeChunks(6).trackedUpdateRate(2).build());
 
     private ModEntities() {
     }
@@ -215,6 +218,7 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(VERISSIMO, OrderNpcEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(MARCELA, OrderNpcEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SAMUEL, OrderNpcEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(AARON, OrderNpcEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(PACOCA_VENDOR, PacocaVendorEntity.createVendorAttributes());
         FabricDefaultAttributeRegistry.register(BLOOD_ZOMBIE, BloodZombieEntity.createBloodAttributes());
         FabricDefaultAttributeRegistry.register(SPINY_BLOOD_ZOMBIE, BloodZombieEntity.createSpinyAttributes());
@@ -234,8 +238,10 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(DEAD_ROOTED, DeadSludgeSkeletonEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(AFOGADO, AfogadoEntity.createAttributes(false));
         FabricDefaultAttributeRegistry.register(CRAWLING_AFOGADO, AfogadoEntity.createAttributes(true));
-        FabricDefaultAttributeRegistry.register(DEAD_AFOGADO, DeadSludgeSkeletonEntity.createAttributes());
-        FabricDefaultAttributeRegistry.register(DEAD_CRAWLING_AFOGADO, DeadSludgeSkeletonEntity.createAttributes());
+        SpawnPlacements.register(AFOGADO, SpawnPlacements.Type.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, AfogadoEntity::checkWaterSpawnRules);
+        SpawnPlacements.register(CRAWLING_AFOGADO, SpawnPlacements.Type.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, AfogadoEntity::checkWaterSpawnRules);
         FabricDefaultAttributeRegistry.register(EXISTIDO, ExistidoEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(LEMBRADO, ExistidoEntity.createRememberedAttributes());
         FabricDefaultAttributeRegistry.register(ARACNASITA, AracnasitaEntity.createAttributes());

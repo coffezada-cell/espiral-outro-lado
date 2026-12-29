@@ -110,7 +110,7 @@ public final class NpcDialogueManager {
 
     private static void sendNext(ServerPlayer player, Conversation conversation, int tick) {
         if (conversation.line < conversation.lines.size()) {
-            String line = conversation.lines.get(conversation.line++);
+            String line = conversation.lines.get(conversation.line++).replace("<[Player]>", "<" + player.getGameProfile().getName() + ">");
             player.sendSystemMessage(styledLine(conversation.npc.kind(), line));
             conversation.nextTick = tick + lineDelayTicks(line);
         }
@@ -126,6 +126,7 @@ public final class NpcDialogueManager {
             case MARCELA -> ChatFormatting.YELLOW;
             case SAMUEL -> ChatFormatting.GREEN;
             case VERISSIMO -> ChatFormatting.GRAY;
+            case AARON -> line.startsWith("<Aaron>") ? ChatFormatting.RED : ChatFormatting.WHITE;
         };
         String rest = line.substring(end + 1).replaceFirst("^:?\\s*", "");
         return Component.empty()
@@ -164,7 +165,7 @@ public final class NpcDialogueManager {
                 dropGift(player, new ItemStack(ModItems.skillPaper(SkillDefinition.ORDER_MEMBER)));
             }
             case MARCELA -> { }
-            case SAMUEL -> { }
+            case SAMUEL, AARON -> { }
         }
         player.sendSystemMessage(Component.translatable("message.espiral_arsenal.npc_introduction_complete", kind.displayName()));
     }

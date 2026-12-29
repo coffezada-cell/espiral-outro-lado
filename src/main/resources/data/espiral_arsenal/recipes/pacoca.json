@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "espiral_arsenal:amendoim"
+    },
+    {
+      "item": "espiral_arsenal:amendoim"
+    },
+    {
+      "item": "espiral_arsenal:amendoim"
+    },
+    {
+      "item": "espiral_arsenal:amendoim"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "item": "espiral_arsenal:pacoca"
+  }
+}

@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class PlayerLinkedContainer extends SimpleContainer {
-    public enum Type { SKILLS, RITUALS, MODIFICATIONS, CURSES }
+    public enum Type { SKILLS, RITUALS, MODIFICATIONS, MELEE_MODIFICATIONS, CURSES }
 
     private final ServerPlayer player;
     private final Type type;

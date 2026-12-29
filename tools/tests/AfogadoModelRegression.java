@@ -43,8 +43,7 @@ public final class AfogadoModelRegression {
         require(awarded == 10 && count == 10, "only the first ten finalizations grant NEX");
         require(AfogadoNexBudget.canAward(0), "each new player has a separate budget");
         require(AfogadoNexBudget.nextCount(Integer.MAX_VALUE) == 10, "overflow safety");
-        new DeadAfogadoModel(AfogadoModel.createBodyLayer(true).bakeRoot());
-        System.out.println("PASS: both 16-cube models, ten animations sampled, health/armor/speed, remains model and ten-kill NEX limit");
+        System.out.println("PASS: both 16-cube models, ten animations sampled, health/armor/speed, and ten-kill NEX limit");
     }
     private static void require(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);

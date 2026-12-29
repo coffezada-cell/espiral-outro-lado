@@ -2,6 +2,8 @@ package dev.espiral.arsenal.mixin.client;
 
 import dev.espiral.arsenal.client.EspiralArsenalClient;
 import dev.espiral.arsenal.client.ClientNexHud;
+import dev.espiral.arsenal.client.firearm.FirearmAnimations;
+import dev.espiral.arsenal.item.FirearmController;
 import dev.espiral.arsenal.client.ClientAffinityHearts;
 import dev.espiral.arsenal.client.NexClassSelectionScreen;
 import net.minecraft.client.Minecraft;
@@ -41,7 +43,11 @@ public abstract class GuiMixin {
 
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
     private void espiral$hideCrosshairWhileScoping(GuiGraphics graphics, CallbackInfo callback) {
-        if (EspiralArsenalClient.isAimingSniper(Minecraft.getInstance())) callback.cancel();
+        Minecraft client = Minecraft.getInstance();
+        if (client.player != null && (FirearmController.isAiming(client.player)
+                || FirearmAnimations.aimProgress(client.player, client.getFrameTime()) > 0.01F)) {
+            callback.cancel();
+        }
     }
 
     @Inject(method = "renderHotbar", at = @At("HEAD"))

@@ -107,8 +107,10 @@ public final class SkillManager {
         return initialized;
     }
 
-    public static int weaponEffortDiscount(ServerPlayer player) {
-        return has(player, SkillDefinition.PARANORMAL_TOOL) ? 2 : 0;
+    public static int weaponSkillCost(ServerPlayer player, int baseCost) {
+        if (baseCost <= 0) return 0;
+        return has(player, SkillDefinition.PARANORMAL_TOOL)
+                ? Math.max(1, (int) Math.ceil(baseCost * 0.5D)) : baseCost;
     }
 
     public static int ritualCost(ServerPlayer player, RitualDefinition ritual) {

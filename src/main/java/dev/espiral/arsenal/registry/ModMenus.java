@@ -39,6 +39,13 @@ public final class ModMenus {
                     new UpgradeBenchMenu(syncId, inventory, UpgradeBenchMenu.Kind.MODIFICATION,
                             inventory.player.level(), buffer.readBlockPos())));
 
+    public static final MenuType<UpgradeBenchMenu> MELEE_MODIFICATION_BENCH = Registry.register(
+            BuiltInRegistries.MENU,
+            EspiralArsenal.id("melee_modification_bench"),
+            new ExtendedScreenHandlerType<>((syncId, inventory, buffer) ->
+                    new UpgradeBenchMenu(syncId, inventory, UpgradeBenchMenu.Kind.MELEE_MODIFICATION,
+                            inventory.player.level(), buffer.readBlockPos())));
+
     public static final MenuType<UpgradeBenchMenu> CURSE_BENCH = Registry.register(
             BuiltInRegistries.MENU,
             EspiralArsenal.id("curse_bench"),

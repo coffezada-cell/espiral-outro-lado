@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class DeathWrappedWebClientMixin {
     @Inject(method = "makeStuckInBlock", at = @At("HEAD"), cancellable = true)
     private void espiral$ignoreCobweb(BlockState state, Vec3 multiplier, CallbackInfo callback) {
-        if (state.is(Blocks.COBWEB) && (Object) this instanceof LocalPlayer
-                && ClientPowerState.has("death_wrapped")) callback.cancel();
+        if (state.is(Blocks.COBWEB) && (Object) this instanceof LocalPlayer player
+                && (ClientPowerState.has("death_wrapped") || dev.espiral.arsenal.item.Protection.SAPATO_CONSUMIDOR.worn(player))) callback.cancel();
     }
 }

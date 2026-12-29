@@ -9,6 +9,8 @@ public final class ClientRitualState {
     private static List<String> active = List.of();
     private static List<String> effortCosts = List.of();
     private static List<RitualVersion> versions = List.of();
+    private static List<Float> damageBonuses = List.of();
+    private static List<Float> weaponBonuses = List.of();
     private static int selected;
     private static boolean whisperZone;
     private static boolean otherSideStrength;
@@ -28,6 +30,17 @@ public final class ClientRitualState {
         if (!Objects.equals(previousRitual, selectedId())) showSelectedHud();
     }
 
+    public static void updateDamage(List<Float> bonuses, List<Float> weapons) {
+        damageBonuses = List.copyOf(bonuses);
+        weaponBonuses = List.copyOf(weapons);
+    }
+
+    public static float damageBonus(String id, boolean weapon) {
+        int index = active.indexOf(id);
+        var bonuses = weapon ? weaponBonuses : damageBonuses;
+        return index >= 0 && index < bonuses.size() ? bonuses.get(index) : 0;
+    }
+
     public static void select(int selectedIndex) {
         selected = active.isEmpty() ? 0 : Math.floorMod(selectedIndex, active.size());
         showSelectedHud();
@@ -43,6 +56,8 @@ public final class ClientRitualState {
 
     public static void clear() {
         active = List.of();
+        damageBonuses = List.of();
+        weaponBonuses = List.of();
         effortCosts = List.of();
         versions = List.of();
         selected = 0;

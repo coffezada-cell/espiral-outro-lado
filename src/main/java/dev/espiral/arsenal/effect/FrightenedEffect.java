@@ -31,6 +31,8 @@ public final class FrightenedEffect extends MobEffect {
                     entity.getBbHeight() * 0.4D, entity.getBbWidth() * 0.45D + 0.1D, 0.012D);
         }
         if (!(entity instanceof PathfinderMob mob) || entity.level().isClientSide) return;
+        // The crawler already has a path away from the specific flame that frightened it.
+        if (mob instanceof dev.espiral.arsenal.entity.ShadowCrawlerEntity crawler && crawler.isFleeingFlame()) return;
         AABB search = entity.getBoundingBox().inflate(10.0D);
         LivingEntity threat = entity.level().getEntitiesOfClass(LivingEntity.class, search,
                         candidate -> candidate != entity && candidate.isAlive()

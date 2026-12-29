@@ -1,6 +1,167 @@
 {
-  "parent": "minecraft:block/template_torch_wall",
+  "credit": "Made with Blockbench",
   "textures": {
-    "torch": "espiral_arsenal:block/tocha_de_protecao"
-  }
+    "0": "espiral_arsenal:block/tocha_de_protecao",
+    "particle": "espiral_arsenal:block/tocha_de_protecao"
+  },
+  "elements": [
+    {
+      "from": [
+        -1.5,
+        11.0,
+        6.5
+      ],
+      "to": [
+        1.5,
+        14.0,
+        9.5
+      ],
+      "rotation": {
+        "origin": [
+          0,
+          3.5,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            4,
+            9,
+            6
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            7,
+            4,
+            9,
+            6
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            7,
+            4,
+            9,
+            6
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7,
+            4,
+            9,
+            6
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            7,
+            4,
+            9,
+            6
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7,
+            4,
+            9,
+            6
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        -1,
+        3.5,
+        7
+      ],
+      "to": [
+        1,
+        13.5,
+        9
+      ],
+      "rotation": {
+        "origin": [
+          0,
+          3.5,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            6,
+            9,
+            16
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            7,
+            6,
+            9,
+            16
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            7,
+            6,
+            9,
+            16
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7,
+            6,
+            9,
+            16
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            7,
+            6,
+            9,
+            8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7,
+            14,
+            9,
+            16
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    }
+  ],
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false
 }

@@ -3,6 +3,7 @@ package dev.espiral.arsenal.entity;
 import dev.espiral.arsenal.network.ModNetworking;
 import dev.espiral.arsenal.registry.ModEntities;
 import dev.espiral.arsenal.registry.ModItems;
+import dev.espiral.arsenal.registry.ModParticles;
 import dev.espiral.arsenal.registry.ModSounds;
 import dev.espiral.arsenal.system.ElementType;
 import dev.espiral.arsenal.system.DamageSystem;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
@@ -50,7 +52,8 @@ public class AnarchicEntity extends ElementalMonsterEntity {
     private static final int[][] UNCONTROLLED_DEFLAGRATION = {{7, 28}, {12, 35}, {28, 42}};
     private static final int[][] STANDARD_SHOCKWAVE = {{10, 26}, {16, 28}, {24, 46}};
     private static final int[][] UNCONTROLLED_SHOCKWAVE = {{16, 28}, {24, 46}, {32, 54}};
-    private static final int RITUAL_WINDUP_TICKS = 10;
+    private static final int RITUAL_WINDUP_TICKS = 20;
+    private static final double DEFLAGRATION_SIZE = 3.0D;
     private static final double SPELL_RANGE = 12.0D;
     private static final double SHOCKWAVE_RADIUS = 3.5D;
     private static final double AGGRO_RADIUS = 10.0D;
@@ -63,6 +66,7 @@ public class AnarchicEntity extends ElementalMonsterEntity {
     private int nextRitualTick = -1;
     private int ritualWindupTicks;
     private RitualDefinition pendingRitual;
+    private Vec3 ritualTargetPosition;
     private boolean deathExplosionTriggered;
     private final Set<UUID> nearbyPotentialTargets = new HashSet<>();
     private final Set<UUID> hostilePotentialTargets = new HashSet<>();
@@ -85,6 +89,7 @@ public class AnarchicEntity extends ElementalMonsterEntity {
     public boolean isRunning() { return entityData.get(RUNNING); }
     public int actionVariant() { return actionVariant; }
     public int actionAnimationTicks() { return actionAnimationTicks; }
+    public int actionAnimationDuration() { return actionVariant >= 2 ? 38 : 25; }
 
     public static AttributeSupplier.Builder createStandardAttributes() {
         return createMonsterAttributes()
@@ -144,7 +149,7 @@ public class AnarchicEntity extends ElementalMonsterEntity {
             nextRitualTick = -1;
             return;
         }
-        if (nextRitualTick < 0) nextRitualTick = tickCount + 40 + random.nextInt(41);
+        if (nextRitualTick < 0) nextRitualTick = tickCount + 60 + random.nextInt(61);
         if (!getSensing().hasLineOfSight(target)
                 || distanceToSqr(target) > SPELL_RANGE * SPELL_RANGE || tickCount < nextRitualTick) return;
         RitualDefinition ritual = distanceToSqr(target) <= SHOCKWAVE_RADIUS * SHOCKWAVE_RADIUS
@@ -203,11 +208,29 @@ public class AnarchicEntity extends ElementalMonsterEntity {
     private void startRitual(RitualDefinition ritual) {
         pendingRitual = ritual;
         ritualWindupTicks = RITUAL_WINDUP_TICKS;
+        LivingEntity target = getTarget();
+        ritualTargetPosition = target == null ? null
+                : target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
         actionVariant = ritual == RitualDefinition.DEFLAGRATION ? 2 : 3;
-        actionAnimationTicks = 25;
+        actionAnimationTicks = actionAnimationDuration();
         level().broadcastEntityEvent(this, (byte) (65 + actionVariant));
         getNavigation().stop();
         playSound(SoundEvents.EVOKER_PREPARE_ATTACK, 0.8F, ritual == RitualDefinition.DEFLAGRATION ? 1.4F : 0.9F);
+        if (ritual == RitualDefinition.DEFLAGRATION && ritualTargetPosition != null
+                && level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ModParticles.ENERGY_RAY,
+                    ritualTargetPosition.x, ritualTargetPosition.y, ritualTargetPosition.z,
+                    12, 0.4D, 0.2D, 0.4D, 0.01D);
+            // Mark the corners and edge midpoints of the same square used at impact.
+            double half = DEFLAGRATION_SIZE / 2;
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    if (x == 0 && z == 0) continue;
+                    serverLevel.sendParticles(ModParticles.ENERGY_RAY, ritualTargetPosition.x + x * half,
+                            target.getY() + 0.15D, ritualTargetPosition.z + z * half, 1, 0, 0, 0, 0);
+                }
+            }
+        }
         if (ritual == RitualDefinition.SHOCKWAVE && level() instanceof ServerLevel serverLevel) {
             Vec3 center = position().add(0.0D, 0.15D, 0.0D);
             ModNetworking.sendRitualVisual(serverLevel, ritual, getEyePosition(), center, List.of());
@@ -217,18 +240,27 @@ public class AnarchicEntity extends ElementalMonsterEntity {
     private void finishRitual() {
         RitualDefinition ritual = pendingRitual;
         pendingRitual = null;
-        nextRitualTick = tickCount + (ritual == RitualDefinition.DEFLAGRATION ? 8 * 20 : 14 * 20);
+        Vec3 impact = ritualTargetPosition;
+        ritualTargetPosition = null;
+        nextRitualTick = tickCount + (ritual == RitualDefinition.DEFLAGRATION ? 12 * 20 : 21 * 20);
+        if (hasEffect(dev.espiral.arsenal.registry.ModEffects.BROKEN)) return;
         if (!(level() instanceof ServerLevel serverLevel)) return;
         int difficulty = difficultyIndex();
         if (difficulty < 0) return;
         if (ritual == RitualDefinition.DEFLAGRATION) {
-            LivingEntity target = getTarget();
-            if (target == null || !target.isAlive() || distanceToSqr(target) > SPELL_RANGE * SPELL_RANGE
-                    || !getSensing().hasLineOfSight(target)) return;
-            Vec3 center = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
-            ModNetworking.sendRitualVisual(serverLevel, ritual, getEyePosition(), center, List.of(center));
-            damageWithRitual(target, rollDamage(isUncontrolled() ? UNCONTROLLED_DEFLAGRATION[difficulty]
-                    : STANDARD_DEFLAGRATION[difficulty]));
+            if (impact == null) return;
+            ModNetworking.sendRitualVisual(serverLevel, ritual, getEyePosition(), impact, List.of(impact));
+            int[] range = isUncontrolled() ? UNCONTROLLED_DEFLAGRATION[difficulty]
+                    : STANDARD_DEFLAGRATION[difficulty];
+            AABB area = AABB.ofSize(impact, DEFLAGRATION_SIZE, 3.0D, DEFLAGRATION_SIZE);
+            for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, area,
+                    living -> living != this && living.isAlive()
+                            && area.contains(living.getX(), impact.y, living.getZ())
+                            && ElementalRelations.mayAttack(this, living)
+                            && !(living instanceof Player player && (player.isCreative() || player.isSpectator()))
+                            && getSensing().hasLineOfSight(living))) {
+                damageWithRitual(victim, rollDamage(range));
+            }
         } else {
             Vec3 center = position().add(0.0D, 0.15D, 0.0D);
             int[] range = isUncontrolled() ? UNCONTROLLED_SHOCKWAVE[difficulty]
@@ -251,7 +283,7 @@ public class AnarchicEntity extends ElementalMonsterEntity {
     private boolean damageWithRitual(LivingEntity target, float damage) {
         if (!ElementalRelations.mayAttack(this, target)) return false;
         boolean hit = DamageSystem.withRitual(ElementType.ENERGY,
-                () -> target.hurt(damageSources().mobAttack(this), scaledCreatureDamage(adjustedDamage(damage))));
+                () -> target.hurt(damageSources().mobAttack(this), scaledCreatureDamage(adjustedDamage(damage) * 0.70F)));
         if (hit && isUncontrolled() && target instanceof Player) target.setSecondsOnFire(4);
         return hit;
     }
@@ -260,7 +292,7 @@ public class AnarchicEntity extends ElementalMonsterEntity {
         if (pendingRitual != null) return false;
         if (target instanceof LivingEntity living && !ElementalRelations.mayAttack(this, living)) return false;
         actionVariant = random.nextBoolean() ? 0 : 1;
-        actionAnimationTicks = 25;
+        actionAnimationTicks = actionAnimationDuration();
         level().broadcastEntityEvent(this, (byte) (65 + actionVariant));
         int difficulty = difficultyIndex();
         if (difficulty < 0) return false;
@@ -288,7 +320,7 @@ public class AnarchicEntity extends ElementalMonsterEntity {
     @Override public void handleEntityEvent(byte id) {
         if (id >= 65 && id <= 68) {
             actionVariant = id - 65;
-            actionAnimationTicks = 25;
+            actionAnimationTicks = actionAnimationDuration();
             return;
         }
         super.handleEntityEvent(id);

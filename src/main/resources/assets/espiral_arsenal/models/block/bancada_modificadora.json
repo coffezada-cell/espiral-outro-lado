@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
+    "2": "espiral_arsenal:block/modificador",
     "all": "espiral_arsenal:block/modificador",
     "particle": "espiral_arsenal:block/modificador"
   },

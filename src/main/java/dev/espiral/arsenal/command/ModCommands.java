@@ -13,8 +13,10 @@ import dev.espiral.arsenal.system.RitualVersion;
 import dev.espiral.arsenal.system.WeaponData;
 import dev.espiral.arsenal.system.MissionProgress;
 import dev.espiral.arsenal.system.SamuelQuests;
+import dev.espiral.arsenal.system.StructureRespawnSettings;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +30,7 @@ public final class ModCommands {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
                 Commands.literal("espiral")
                         .requires(source -> source.hasPermission(2))
+                        .then(respawnCommands())
                         .then(Commands.literal("nex")
                                 .then(Commands.literal("set")
                                         .then(Commands.argument("percentual", IntegerArgumentType.integer(0, 99))
@@ -86,6 +89,38 @@ public final class ModCommands {
                                         context.getSource().getPlayerOrException(), RitualVersion.VERDADEIRO))))
                         .then(itemCommands())
         ));
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> respawnCommands() {
+        return Commands.literal("respawn")
+                .executes(context -> respawnStatus(context.getSource()))
+                .then(Commands.literal("time")
+                        .then(Commands.argument("minutos", IntegerArgumentType.integer(1))
+                                .executes(context -> {
+                                    var source = context.getSource();
+                                    int minutes = IntegerArgumentType.getInteger(context, "minutos");
+                                    StructureRespawnSettings.setIntervalMinutes(source.getServer(), minutes);
+                                    source.sendSuccess(() -> Component.literal("Intervalo de respawn das estruturas definido para "
+                                            + minutes + " minuto(s)."), true);
+                                    return 1;
+                                })))
+                .then(Commands.literal("on").executes(context -> setRespawn(context.getSource(), true)))
+                .then(Commands.literal("off").executes(context -> setRespawn(context.getSource(), false)));
+    }
+
+    private static int respawnStatus(CommandSourceStack source) {
+        boolean enabled = StructureRespawnSettings.enabled(source.getServer());
+        int minutes = StructureRespawnSettings.intervalMinutes(source.getServer());
+        source.sendSuccess(() -> Component.literal("Respawn das estruturas " + (enabled ? "ativado" : "desativado")
+                + ". Intervalo de " + minutes + " minuto(s)."), false);
+        return 1;
+    }
+
+    private static int setRespawn(CommandSourceStack source, boolean enabled) {
+        StructureRespawnSettings.setEnabled(source.getServer(), enabled);
+        source.sendSuccess(() -> Component.literal("Respawn das estruturas "
+                + (enabled ? "ativado." : "desativado.")), true);
+        return 1;
     }
 
     private static int fillEffort(ServerPlayer player) {
@@ -233,6 +268,7 @@ public final class ModCommands {
         for (ModificationType type : ModificationType.values()) {
             modify.then(Commands.literal(type.id()).executes(context -> modify(
                     context.getSource().getPlayerOrException(), type, false)));
+            if (type == ModificationType.SAW_BARREL) continue;
             removeModification.then(Commands.literal(type.id()).executes(context -> modify(
                     context.getSource().getPlayerOrException(), type, true)));
         }
@@ -252,7 +288,7 @@ public final class ModCommands {
     private static int modify(ServerPlayer player, ModificationType type, boolean remove) {
         ItemStack stack = player.getMainHandItem();
         return (remove ? WeaponData.removeModification(player, stack, type)
-                : WeaponData.applyModification(player, stack, type)) ? 1 : 0;
+                : WeaponData.applyModification(player, player.getInventory(), player.getInventory().selected, type)) ? 1 : 0;
     }
 
     private static int curse(ServerPlayer player, CurseType type, boolean remove) {

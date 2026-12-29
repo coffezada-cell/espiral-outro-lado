@@ -33,7 +33,8 @@ public final class EffortManager {
 
     public static int getMax(ServerPlayer player) {
         int base = Math.max(2, data(player).getAttachedOrCreate(ModAttachments.MAX_EFFORT));
-        return Math.max(2, base + bonusMaximum(player) - ParanormalPowers.effortPenalty(player));
+        int full = Math.max(2, base + bonusMaximum(player) - ParanormalPowers.effortPenalty(player));
+        return player.hasEffect(ModEffects.BROKEN) ? Math.max(1, full * 7 / 10) : full;
     }
 
     public static void sync(ServerPlayer player) {
@@ -41,11 +42,17 @@ public final class EffortManager {
     }
 
     public static void set(ServerPlayer player, int current, int maximum) {
-        int bonus = bonusMaximum(player) - ParanormalPowers.effortPenalty(player);
-        int safeMaximum = Math.max(2 + bonus, maximum);
-        data(player).setAttached(ModAttachments.MAX_EFFORT,
-                safeMaximum <= 2 ? 2 : Math.max(2, safeMaximum - bonus));
-        data(player).setAttached(ModAttachments.CURRENT_EFFORT, Math.max(0, Math.min(current, safeMaximum)));
+        // A temporary cap or a helmet penalty can clamp the visible value to the minimum.
+        // Never reverse that clamped value into the persistent capacity on a routine update.
+        int previous = getMax(player);
+        if (previous != maximum) {
+            int base = data(player).getAttachedOrCreate(ModAttachments.MAX_EFFORT);
+            int adjusted = player.hasEffect(ModEffects.BROKEN) || (previous == 2 && maximum > previous)
+                    ? base + maximum - previous
+                    : maximum - bonusMaximum(player) + ParanormalPowers.effortPenalty(player);
+            data(player).setAttached(ModAttachments.MAX_EFFORT, Math.max(2, adjusted));
+        }
+        data(player).setAttached(ModAttachments.CURRENT_EFFORT, Math.max(0, Math.min(current, getMax(player))));
         sync(player);
     }
 
@@ -55,7 +62,7 @@ public final class EffortManager {
         int classBonus = chosen == NexClass.ESPECIALISTA ? 4
                 : chosen == NexClass.OCULTISTA ? NexSystem.nex(player) / 3 : 0;
         return (SkillManager.has(player, SkillDefinition.ORDER_MEMBER) ? 5 : 0)
-                + classBonus
+                + classBonus + EquipmentBonuses.extraEffort(player)
                 + (pieces == 0 ? 0 : 4 + (pieces - 1) * 3);
     }
 
@@ -81,7 +88,7 @@ public final class EffortManager {
     }
 
     public static boolean consumeWeaponSkill(ServerPlayer player, int baseAmount) {
-        return consume(player, Math.max(0, baseAmount - SkillManager.weaponEffortDiscount(player)));
+        return consume(player, SkillManager.weaponSkillCost(player, baseAmount));
     }
 
     public static void restore(ServerPlayer player, int amount) {
@@ -92,6 +99,8 @@ public final class EffortManager {
 
     public static void restoreSleep(ServerPlayer player) {
         double fraction = NexSystem.playerClass(player) == NexClass.OCULTISTA ? 0.5D : 0.25D;
+        fraction += MedicationManager.consumeSleepBonus(player);
+        if (player.getInventory().countItem(dev.espiral.arsenal.registry.ModItems.SEVERED_FINGER) > 0) fraction = 0.10D;
         int amount = Math.max(1, (int) Math.ceil(getMax(player) * fraction));
         restore(player, amount);
     }

@@ -7,9 +7,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -19,11 +21,48 @@ import java.util.List;
 
 @Mixin(InventoryScreen.class)
 public abstract class InventoryScreenSkillsMixin {
+    @Unique private static final int ESPIRAL_SLOT_SIZE = 18;
+    @Unique private static final int ESPIRAL_BACKPACK_X = 76;
+    @Unique private static final int ESPIRAL_BACKPACK_Y = 61 - ESPIRAL_SLOT_SIZE;
+    @Unique private static final ResourceLocation ESPIRAL_INVENTORY = new ResourceLocation("minecraft", "textures/gui/container/inventory.png");
+    @Unique private static final ResourceLocation ESPIRAL_BACKPACK = dev.espiral.arsenal.EspiralArsenal.id("textures/gui/mochilaicon.png");
+
+    @Unique
+    private static boolean espiral$overBackpack(ContainerScreenPositionAccessor pos, double x, double y) {
+        int left = pos.espiral$getLeftPos() + ESPIRAL_BACKPACK_X;
+        int top = pos.espiral$getTopPos() + ESPIRAL_BACKPACK_Y;
+        return x >= left && x < left + ESPIRAL_SLOT_SIZE && y >= top && y < top + ESPIRAL_SLOT_SIZE;
+    }
+
+    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+    private void espiral$backpack(double x, double y, int button,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> result) {
+        InventoryScreen screen = (InventoryScreen)(Object)this;
+        var pos = (ContainerScreenPositionAccessor)screen;
+        if (button == 0 && !screen.getRecipeBookComponent().isVisible() && espiral$overBackpack(pos, x, y)) {
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                    dev.espiral.arsenal.EspiralArsenal.id("mochila"), net.fabricmc.fabric.api.networking.v1.PacketByteBufs.empty());
+            result.setReturnValue(true);
+        }
+    }
+
     @Inject(method = "render", at = @At("TAIL"))
     private void espiral$renderActiveSkills(GuiGraphics graphics, int mouseX, int mouseY,
                                             float partialTick, CallbackInfo callback) {
         InventoryScreen screen = (InventoryScreen) (Object) this;
+        // The recipe book occupies this same left-side area, including its narrow-screen overlay.
+        if (screen.getRecipeBookComponent().isVisible()) return;
         ContainerScreenPositionAccessor position = (ContainerScreenPositionAccessor) screen;
+        int bx = position.espiral$getLeftPos() + ESPIRAL_BACKPACK_X;
+        int by = position.espiral$getTopPos() + ESPIRAL_BACKPACK_Y;
+        boolean over = espiral$overBackpack(position, mouseX, mouseY);
+        // Use the inventory's bevel so the seam above the offhand matches the armor column.
+        graphics.blit(ESPIRAL_INVENTORY, bx, by, 7, 83, ESPIRAL_SLOT_SIZE, ESPIRAL_SLOT_SIZE);
+        graphics.blit(ESPIRAL_BACKPACK, bx + 1, by + 1, 2, 2, 16, 16, 20, 20);
+        if (over) {
+            graphics.fill(bx + 1, by + 1, bx + 17, by + 17, 0x80FFFFFF);
+            graphics.renderTooltip(Minecraft.getInstance().font, Component.literal("Mochila"), mouseX, mouseY);
+        }
         List<String> ids = ClientSkillState.activeIds();
         int x = position.espiral$getLeftPos() - 56;
         int y = position.espiral$getTopPos() + 4;

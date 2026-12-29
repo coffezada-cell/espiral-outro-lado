@@ -2,16 +2,29 @@ package dev.espiral.arsenal.effect;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
+import java.util.UUID;
+
 public final class BloodArmorEffect extends MobEffect {
-    private static final String ARMOR_MODIFIER_ID = "a2d4ea4b-b375-47a1-92e6-8bfcbbca16e4";
+    public interface Visibility {
+        boolean espiral$bloodArmorVisible();
+    }
+
+    private static final UUID ARMOR_MODIFIER_ID = UUID.fromString("a2d4ea4b-b375-47a1-92e6-8bfcbbca16e4");
 
     public BloodArmorEffect() {
         super(MobEffectCategory.BENEFICIAL, 0x97151E);
-        addAttributeModifier(Attributes.ARMOR, ARMOR_MODIFIER_ID, 4.0D,
+        addAttributeModifier(Attributes.ARMOR, ARMOR_MODIFIER_ID.toString(), 4.0D,
                 AttributeModifier.Operation.ADDITION);
+    }
+
+    // Tracking clients receive armor modifiers even when they lack the player's effect list.
+    public static boolean hasSyncedArmor(LivingEntity entity) {
+        var armor = entity.getAttribute(Attributes.ARMOR);
+        return armor != null && armor.getModifier(ARMOR_MODIFIER_ID) != null;
     }
 
     @Override

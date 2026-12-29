@@ -42,10 +42,15 @@ abstract class FullscreenTranscendScreen extends Screen {
     protected final int screenY(int y) { return Math.round(layoutY + y * layoutScale); }
 
     protected final void centeredText(GuiGraphics graphics, Component text, int designY, int color) {
+        centeredText(graphics, text, designY, color, 1.0F);
+    }
+
+    protected final void centeredText(GuiGraphics graphics, Component text, int designY, int color,
+                                      float textScale) {
         graphics.pose().pushPose();
-        graphics.pose().translate(layoutX, layoutY, 0);
-        graphics.pose().scale(layoutScale, layoutScale, 1);
-        graphics.drawCenteredString(font, text, 160, designY, color);
+        graphics.pose().translate(layoutX + 160 * layoutScale, layoutY + designY * layoutScale, 0);
+        graphics.pose().scale(layoutScale * textScale, layoutScale * textScale, 1);
+        graphics.drawCenteredString(font, text, 0, 0, color);
         graphics.pose().popPose();
     }
 

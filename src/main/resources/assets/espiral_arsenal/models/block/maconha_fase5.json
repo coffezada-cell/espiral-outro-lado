@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "espiral_arsenal:block/maconha_fase5"
+  }
+}

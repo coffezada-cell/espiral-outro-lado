@@ -1,9 +1,12 @@
 package dev.espiral.arsenal.combat;
 
+import net.minecraft.world.entity.Mob;
 import dev.espiral.arsenal.registry.ModItems;
 import dev.espiral.arsenal.system.DamageSystem;
 import dev.espiral.arsenal.data.ModAttachments;
 import dev.espiral.arsenal.entity.CarnicalEntity;
+import dev.espiral.arsenal.entity.AracnasitaEntity;
+import dev.espiral.arsenal.entity.AracnasitaHurtbox;
 import dev.espiral.arsenal.entity.BloodZombieEntity;
 import dev.espiral.arsenal.network.AmmoProjectileVisuals;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
@@ -55,10 +58,13 @@ public final class CombatHelper {
 
         AABB searchBox = player.getBoundingBox().expandTowards(end.subtract(start)).inflate(1.0D);
         EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(level, player, start, end, searchBox,
-                entity -> entity instanceof LivingEntity && entity.isAlive() && entity.isPickable() && entity != player);
+                entity -> (entity instanceof LivingEntity || entity instanceof AracnasitaHurtbox)
+                        && entity.isAlive() && entity.isPickable() && entity != player);
 
         if (entityHit != null) {
-            return new AimResult(entityHit.getEntity(), entityHit.getLocation());
+            Entity target = entityHit.getEntity();
+            if (target instanceof AracnasitaHurtbox hurtbox) target = hurtbox.owner();
+            return new AimResult(target, entityHit.getLocation());
         }
         return new AimResult(null, end);
     }
@@ -81,8 +87,7 @@ public final class CombatHelper {
         LivingEntity nearest = null;
         Vec3 impact = ray.end();
         double distance = Double.MAX_VALUE;
-        for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class, search,
-                candidate -> candidate != player && candidate.isAlive() && candidate.isPickable())) {
+        for (LivingEntity target : combatTargets(player.level(), player, search)) {
             Optional<Vec3> hit = firearmImpact(target, start, ray.end(), 0.3D);
             if (hit.isPresent() && start.distanceToSqr(hit.get()) < distance) {
                 nearest = target;
@@ -127,6 +132,8 @@ public final class CombatHelper {
                         1, 0.0D, 0.0D, 0.0D, 0.0D);
             }
         }
+        dev.espiral.arsenal.block.Gasoline.shot(player,result.location());
+        AmmoShotEffects.impactEvent(player, result.location(), result.entity() == null);
         if (hit) {
             successfulHit.accept((LivingEntity) result.entity());
             level.sendParticles(ParticleTypes.CRIT, result.location().x, result.location().y,
@@ -190,8 +197,7 @@ public final class CombatHelper {
 
         AABB area = new AABB(start, start.add(direction.scale(range))).inflate(hitRadius + 0.5D)
                 .inflate(0.0D, CarnicalCombatGeometry.HEAD_HEIGHT, 0.0D);
-        List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, area,
-                target -> target != player && target.isAlive() && target.isPickable());
+        List<LivingEntity> targets = combatTargets(level, player, area);
         List<LivingEntity> hitTargets;
         if (piercing) {
             hitTargets = new ArrayList<>();
@@ -203,6 +209,7 @@ public final class CombatHelper {
             rays = stopped.rays();
             hitTargets = List.copyOf(stopped.hits().keySet());
         }
+        for (ShotRay ray : rays) dev.espiral.arsenal.block.Gasoline.shot(player,ray.end());
         int hits = 0;
         for (LivingEntity target : hitTargets) {
             if (!firearmHitsHead(target, rays)) continue;
@@ -237,8 +244,7 @@ public final class CombatHelper {
         List<ShotRay> rays = coneRays(level, player, start, direction, range, halfAngleDegrees, pelletCount);
         AABB area = player.getBoundingBox().inflate(range)
                 .inflate(0.0D, CarnicalCombatGeometry.HEAD_HEIGHT, 0.0D);
-        List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, area,
-                target -> target != player && target.isAlive() && target.isPickable());
+        List<LivingEntity> targets = combatTargets(level, player, area);
         StoppedShot stopped = stopAtFirstTargets(rays, targets, 0.18D);
         rays = stopped.rays();
 
@@ -254,6 +260,8 @@ public final class CombatHelper {
             }
         }
 
+        for (ShotRay ray : rays) dev.espiral.arsenal.block.Gasoline.shot(player,ray.end());
+        for (ShotRay ray : rays) AmmoShotEffects.impactEvent(player, ray.end(), ray.hitBlock());
         if (AmmoProjectileVisuals.usesModel(weapon)) {
             AmmoProjectileVisuals.send(player, rays.stream()
                     .map(ray -> new AmmoProjectileVisuals.Shot(ray.start(), ray.end())).toList());
@@ -295,11 +303,16 @@ public final class CombatHelper {
             rays.add(clippedRay(level, player, start, direction, range));
             double phase = player.getRandom().nextDouble() * Math.PI * 2;
             for (int i = 0; i < pelletCount - 1; i++) {
-                double angle = phase + (pelletCount == 7 ? i * Math.PI / 3 : i * Math.PI * (3 - Math.sqrt(5)));
-                double radius = pelletCount == 7 ? spread
-                        : spread * Math.sqrt((i + 1.0D) / (pelletCount - 1));
-                Vec3 ray = direction.add(axes[0].scale(radius * Math.cos(angle)))
-                        .add(axes[1].scale(radius * Math.sin(angle))).normalize();
+                // Keep the normal shotgun pattern for every shell count: center plus outer ring.
+                double angle = phase + i * (2.0D * Math.PI / (pelletCount - 1));
+                if (dev.espiral.arsenal.system.WeaponData.has(player.getMainHandItem(),
+                        dev.espiral.arsenal.system.ModificationType.DUCKBILL)) {
+                    double offset = (i / 2 + 1) * 2.0 / pelletCount * (i % 2 == 0 ? 1 : -1);
+                    rays.add(clippedRay(level, player, start, direction.add(axes[0].scale(spread * offset)).normalize(), range));
+                    continue;
+                }
+                Vec3 ray = direction.add(axes[0].scale(spread * Math.cos(angle)))
+                        .add(axes[1].scale(spread * Math.sin(angle))).normalize();
                 rays.add(clippedRay(level, player, start, ray, range));
             }
             return rays;
@@ -334,9 +347,17 @@ public final class CombatHelper {
     }
 
     private static boolean hurtWithFirearm(ServerPlayer player, LivingEntity target, float damage) {
-        return target instanceof CarnicalEntity boss
+        if (AmmoShotEffects.is(dev.espiral.arsenal.item.AmmoModification.BLANK)) return false;
+        if (AmmoShotEffects.is(dev.espiral.arsenal.item.AmmoModification.RUBBER)) damage = Math.max(0, damage - 3);
+        int previousCooldown = target.invulnerableTime;
+        boolean mob = target instanceof Mob;
+        if (mob) target.invulnerableTime = 0;
+        boolean hit = target instanceof CarnicalEntity boss
                 ? boss.hurtHead(ModDeathMessages.firearm(player), damage)
                 : target.hurt(ModDeathMessages.firearm(player), damage);
+        if (hit) AmmoShotEffects.hit(target);
+        if (mob) target.invulnerableTime = hit ? 0 : previousCooldown;
+        return hit;
     }
 
     private static boolean firearmHitsHead(LivingEntity target, List<ShotRay> rays) {
@@ -364,11 +385,23 @@ public final class CombatHelper {
         return false;
     }
 
+    private static List<LivingEntity> combatTargets(Level level, Entity attacker, AABB area) {
+        List<LivingEntity> targets = new ArrayList<>();
+        for (Entity entity : level.getEntities(attacker, area,
+                candidate -> candidate.isAlive() && candidate.isPickable()
+                        && (candidate instanceof LivingEntity || candidate instanceof AracnasitaHurtbox))) {
+            LivingEntity target = entity instanceof AracnasitaHurtbox hurtbox ? hurtbox.owner() : (LivingEntity) entity;
+            if (target != null && target != attacker && !targets.contains(target)) targets.add(target);
+        }
+        return targets;
+    }
+
     private static Optional<Vec3> firearmImpact(LivingEntity target, Vec3 start, Vec3 end, double tolerance) {
         if (target instanceof CarnicalEntity)
             return CarnicalCombatGeometry.clip(target.getBoundingBox(), start, end)
                     .map(CarnicalCombatGeometry.Hit::position);
-        AABB bounds = target.getBoundingBox().inflate(tolerance);
+        AABB bounds = (target instanceof AracnasitaEntity boss ? boss.damageBounds() : target.getBoundingBox())
+                .inflate(tolerance);
         return bounds.contains(start) ? Optional.of(start) : bounds.clip(start, end);
     }
 

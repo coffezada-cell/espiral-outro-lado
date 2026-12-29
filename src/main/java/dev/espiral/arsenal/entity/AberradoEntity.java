@@ -139,6 +139,7 @@ public final class AberradoEntity extends ElementalMonsterEntity {
             return;
         }
         if (nextRitualTick < 0) nextRitualTick = tickCount + RITUAL_COOLDOWN_TICKS;
+        if (hasEffect(dev.espiral.arsenal.registry.ModEffects.BROKEN)) return;
         if (tickCount >= nextRitualTick && distanceToSqr(target) <= RITUAL_LENGTH * RITUAL_LENGTH
                 && getSensing().hasLineOfSight(target)) startShockwave(target);
     }
@@ -159,6 +160,7 @@ public final class AberradoEntity extends ElementalMonsterEntity {
 
     private void finishShockwave() {
         nextRitualTick = tickCount + RITUAL_COOLDOWN_TICKS;
+        if (hasEffect(dev.espiral.arsenal.registry.ModEffects.BROKEN)) return;
         if (!(level() instanceof ServerLevel serverLevel)) return;
         int difficulty = difficultyIndex();
         if (difficulty < 0) return;
@@ -169,7 +171,7 @@ public final class AberradoEntity extends ElementalMonsterEntity {
         Vec3 visualOrigin = getEyePosition();
         for (int step = 1; step <= 10; step++) {
             Vec3 point = visualOrigin.add(direction.scale(step * 0.5D));
-            serverLevel.sendParticles(ParticleTypes.SONIC_BOOM,
+            serverLevel.sendParticles(dev.espiral.arsenal.registry.ModParticles.ENERGY_RAY,
                     point.x, point.y, point.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
         }
         playSound(SoundEvents.GENERIC_EXPLODE, 0.7F, 1.35F);

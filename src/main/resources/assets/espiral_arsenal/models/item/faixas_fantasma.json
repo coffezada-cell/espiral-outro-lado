@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "espiral_arsenal:item/faixas_fantasma"
+    "layer0": "espiral_arsenal:item/gui/faixas_fantasma"
   },
   "overrides": [
     {

@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "CPC",
+    "CCC"
+  ],
+  "key": {
+    "P": {
+      "item": "espiral_arsenal:chapa_de_metal"
+    },
+    "C": [
+      {
+        "tag": "espiral_arsenal:ritual_components_sangue"
+      },
+      {
+        "tag": "espiral_arsenal:ritual_components_morte"
+      },
+      {
+        "tag": "espiral_arsenal:ritual_components_energia"
+      },
+      {
+        "tag": "espiral_arsenal:ritual_components_conhecimento"
+      }
+    ]
+  },
+  "result": {
+    "item": "espiral_arsenal:placa_de_sucata_amaldicoada"
+  }
+}

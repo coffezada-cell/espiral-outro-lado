@@ -7,10 +7,15 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,6 +30,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public final class ArcadeBlock extends HorizontalDirectionalBlock {
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     // False is the default so arcades placed in existing worlds remain intact.
@@ -35,7 +41,7 @@ public final class ArcadeBlock extends HorizontalDirectionalBlock {
     public ArcadeBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH)
-                .setValue(HALF, DoubleBlockHalf.LOWER).setValue(ASSEMBLED, false));
+                .setValue(HALF, DoubleBlockHalf.LOWER).setValue(ASSEMBLED, false).setValue(LIT, false));
     }
 
     @Override
@@ -53,6 +59,35 @@ public final class ArcadeBlock extends HorizontalDirectionalBlock {
         if (state.getValue(HALF) == DoubleBlockHalf.LOWER && state.getValue(ASSEMBLED)) {
             level.setBlock(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER), 3);
         }
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                  InteractionHand hand, BlockHitResult hit) {
+        BlockPos basePos = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+        BlockState base = level.getBlockState(basePos);
+        if (!base.is(this) || base.getValue(HALF) != DoubleBlockHalf.LOWER) return InteractionResult.PASS;
+        if (!level.isClientSide) {
+            boolean lit = !base.getValue(LIT);
+            level.setBlock(basePos, base.setValue(LIT, lit), Block.UPDATE_ALL);
+            BlockState upper = level.getBlockState(basePos.above());
+            if (upper.is(this) && upper.getValue(HALF) == DoubleBlockHalf.UPPER)
+                level.setBlock(basePos.above(), upper.setValue(LIT, lit), Block.UPDATE_ALL);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && player.isCreative() && state.getValue(HALF) == DoubleBlockHalf.UPPER) {
+            BlockPos below = pos.below();
+            BlockState lower = level.getBlockState(below);
+            if (lower.is(this) && lower.getValue(HALF) == DoubleBlockHalf.LOWER) {
+                // The neighbor update removes the base too. Creative must never loot that base.
+                level.setBlock(below, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+            }
+        }
+        super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
@@ -102,7 +137,7 @@ public final class ArcadeBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, HALF, ASSEMBLED);
+        builder.add(FACING, HALF, ASSEMBLED, LIT);
     }
 
     @Override

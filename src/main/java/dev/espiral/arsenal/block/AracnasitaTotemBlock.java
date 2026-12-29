@@ -52,6 +52,9 @@ public final class AracnasitaTotemBlock extends HorizontalDirectionalBlock {
         boss.moveTo(pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5,
                 server.random.nextFloat() * 360, 0);
         if (!server.noCollision(boss)) return InteractionResult.CONSUME;
+        if (player instanceof ServerPlayer serverPlayer)
+            dev.espiral.arsenal.system.StructureMobScaling.applyMission(boss,
+                    dev.espiral.arsenal.system.NexSystem.nex(serverPlayer));
         if (!server.addFreshEntity(boss)) return InteractionResult.CONSUME;
         if (player instanceof ServerPlayer serverPlayer)
             MissionProgress.markActivated(serverPlayer, "aracnasita");

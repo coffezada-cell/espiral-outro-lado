@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public final class PlayerLinkedMenu extends AbstractContainerMenu {
+    private dev.espiral.arsenal.entity.OrderNpcEntity npc;
     private final Container container;
     private final PlayerLinkedContainer linkedContainer;
     private final ContainerLevelAccess access;
@@ -35,6 +36,13 @@ public final class PlayerLinkedMenu extends AbstractContainerMenu {
                             Level level, BlockPos pos) {
         this(id, inventory, container, container, container.unlockedSlots(),
                 ContainerLevelAccess.create(level, pos));
+    }
+
+    public static PlayerLinkedMenu forNpc(int id, Inventory inventory, PlayerLinkedContainer container,
+                                          dev.espiral.arsenal.entity.OrderNpcEntity npc) {
+        PlayerLinkedMenu menu = new PlayerLinkedMenu(id, inventory, container, container, container.unlockedSlots(), ContainerLevelAccess.NULL);
+        menu.npc = npc;
+        return menu;
     }
 
     private PlayerLinkedMenu(int id, Inventory inventory, Container container,
@@ -99,6 +107,8 @@ public final class PlayerLinkedMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
+        if (npc != null) return player.isAlive() && npc.isAlive() && npc.level() == player.level()
+                && npc.kind() == dev.espiral.arsenal.entity.OrderNpcKind.AARON && player.distanceToSqr(npc) <= 64;
         return stillValid(access, player, ModBlocks.TRAINING_BENCH);
     }
 

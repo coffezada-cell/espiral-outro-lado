@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "espiral_arsenal:item/corpo_morteicon"
-  }
-}
+{"parent": "minecraft:item/generated", "textures": {"layer0": "espiral_arsenal:item/corpo_morte_icon"}}

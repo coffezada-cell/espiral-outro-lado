@@ -36,6 +36,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import dev.espiral.arsenal.system.NaturalCrawlerSlots;
+import net.minecraft.world.level.LevelAccessor;
+import java.util.UUID;
 import java.util.List;
 import java.util.EnumSet;
 
@@ -60,9 +63,37 @@ public final class ShadowCrawlerEntity extends ElementalMonsterEntity {
             SynchedEntityData.defineId(ShadowCrawlerEntity.class, EntityDataSerializers.INT);
     private float disguiseDamage;
     private int nextTeleportTick;
+    private BlockPos fearedFlame;
+    private int fleeUntil;
+    private int nextEscapeSearch;
+    private static final float[] ESCAPE_ANGLES = {0, 0.79F, -0.79F, 1.57F, -1.57F};
+    private static final int[] ESCAPE_HEIGHTS = {0, 1, -1, 2, -2};
     private int attackAnimationTicks;
     private int attackVariant;
     private boolean naturallySpawned;
+    @Nullable private UUID spawnPlayer;
+
+    @Override public boolean checkSpawnRules(LevelAccessor world, MobSpawnType reason) {
+        if (!super.checkSpawnRules(world, reason)) return false;
+        if (reason != MobSpawnType.NATURAL || !(world instanceof ServerLevel server)) return true;
+        spawnPlayer = NaturalCrawlerSlots.get(server).availablePlayer(server, this);
+        return spawnPlayer != null;
+    }
+
+    public void registerNaturalSpawn(ServerLevel level) {
+        if (!naturallySpawned) return;
+        var slots = NaturalCrawlerSlots.get(level);
+        if (spawnPlayer == null) spawnPlayer = slots.availablePlayer(level, this);
+        if (spawnPlayer != null && !slots.claim(spawnPlayer, getUUID())) spawnPlayer = null;
+    }
+
+    @Override public void remove(RemovalReason reason) {
+        if (spawnPlayer != null && reason.shouldDestroy() && level() instanceof ServerLevel server) {
+            NaturalCrawlerSlots.get(server).release(spawnPlayer, getUUID());
+        }
+        super.remove(reason);
+    }
+
 
     public ShadowCrawlerEntity(EntityType<? extends ShadowCrawlerEntity> type, Level level) {
         super(type, level);
@@ -97,6 +128,16 @@ public final class ShadowCrawlerEntity extends ElementalMonsterEntity {
     }
 
     @Override protected void registerGoals() {
+        goalSelector.addGoal(-1, new Goal() {
+            { setFlags(EnumSet.of(Flag.MOVE)); }
+            @Override public boolean canUse() { return isFleeingFlame(); }
+            @Override public boolean canContinueToUse() { return isFleeingFlame(); }
+            @Override public void start() { runFromFlame(); }
+            @Override public void tick() {
+                if (getNavigation().isDone()) runFromFlame();
+            }
+            @Override public void stop() { getNavigation().stop(); }
+        });
         goalSelector.addGoal(0, new FleeBrightLightGoal());
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0D, true));
         goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 1.0D));
@@ -132,9 +173,12 @@ public final class ShadowCrawlerEntity extends ElementalMonsterEntity {
         super.aiStep();
         if (attackAnimationTicks > 0) attackAnimationTicks--;
         if (level().isClientSide || !(level() instanceof ServerLevel server)) return;
+        // Old saves have natural crawlers without an assigned player.
+        if (naturallySpawned && spawnPlayer == null && tickCount % 20 == 0) registerNaturalSpawn(server);
         if (tickCount % 10 == 0 && isInBrightLight(server)) {
             addEffect(new MobEffectInstance(ModEffects.DEBILITATED, 30, 0, true, true));
         }
+        if (isFleeingFlame()) return;
         LivingEntity target = getTarget();
         if (!isRevealed() && level().getMaxLocalRawBrightness(blockPosition()) < 8
                 && (target == null || distanceToSqr(target) > 36.0D)) {
@@ -143,6 +187,39 @@ public final class ShadowCrawlerEntity extends ElementalMonsterEntity {
         if (++nextTeleportTick >= 20 && target instanceof Player player) {
             nextTeleportTick = 0;
             if (distanceToSqr(player) > 17.0D * 17.0D) teleportNear(server, player);
+        }
+    }
+
+    @Override public void setTarget(@Nullable LivingEntity target) {
+        super.setTarget(isFleeingFlame() ? null : target);
+    }
+
+    public void fleeProtectiveFlame(BlockPos pos) {
+        fearedFlame = pos.immutable();
+        fleeUntil = tickCount + 40;
+        setTarget(null);
+    }
+
+    public boolean isFleeingFlame() {
+        return fearedFlame != null && tickCount < fleeUntil;
+    }
+
+    private void runFromFlame() {
+        if (tickCount < nextEscapeSearch) return;
+        nextEscapeSearch = tickCount + 10;
+        Vec3 source = Vec3.atCenterOf(fearedFlame);
+        Vec3 away = position().subtract(source).multiply(1, 0, 1);
+        if (away.horizontalDistanceSqr() < 0.001D) away = Vec3.directionFromRotation(0, getYRot());
+        away = away.normalize();
+        for (float angle : ESCAPE_ANGLES) {
+            Vec3 direction = away.yRot(angle);
+            BlockPos candidate = BlockPos.containing(position().add(direction.scale(6)));
+            for (int dy : ESCAPE_HEIGHTS) {
+                BlockPos feet = candidate.offset(0, dy, 0);
+                if (!level().hasChunkAt(feet) || !canStandAt(feet)) continue;
+                var path = getNavigation().createPath(feet, 0);
+                if (path != null && path.canReach() && getNavigation().moveTo(path, 1.35D)) return;
+            }
         }
     }
 
@@ -208,7 +285,7 @@ public final class ShadowCrawlerEntity extends ElementalMonsterEntity {
     }
 
     @Override public boolean doHurtTarget(Entity target) {
-        if (!(target instanceof LivingEntity living) || !ElementalRelations.mayAttack(this, living)) return false;
+        if (isFleeingFlame() || !(target instanceof LivingEntity living) || !ElementalRelations.mayAttack(this, living)) return false;
         int difficulty = switch (level().getDifficulty()) {
             case EASY -> 0;
             case NORMAL -> 1;
@@ -262,6 +339,7 @@ public final class ShadowCrawlerEntity extends ElementalMonsterEntity {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Revealed", isRevealed());
         tag.putBoolean("EspiralNaturalCrawler", naturallySpawned);
+        if (spawnPlayer != null) tag.putUUID("EspiralSpawnPlayer", spawnPlayer);
         tag.putFloat("DisguiseDamage", disguiseDamage);
         tag.putString("DisguiseUuid", disguiseUuid());
         tag.putString("DisguiseName", disguiseName());
@@ -271,6 +349,7 @@ public final class ShadowCrawlerEntity extends ElementalMonsterEntity {
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         naturallySpawned = tag.getBoolean("EspiralNaturalCrawler");
+        spawnPlayer = tag.hasUUID("EspiralSpawnPlayer") ? tag.getUUID("EspiralSpawnPlayer") : null;
         entityData.set(REVEALED, tag.getBoolean("Revealed"));
         if (getAttribute(Attributes.MOVEMENT_SPEED) != null)
             getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(

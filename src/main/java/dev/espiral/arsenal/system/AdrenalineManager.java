@@ -18,6 +18,10 @@ public final class AdrenalineManager {
     private AdrenalineManager() {}
 
     public static boolean recordUse(ServerPlayer player) {
+        return recordUse(player, ModDeathMessages.Cause.ADRENALINE_OVERDOSE);
+    }
+
+    public static boolean recordUse(ServerPlayer player, ModDeathMessages.Cause overdoseCause) {
         AttachmentTarget data = (AttachmentTarget) player;
         long now = player.server.overworld().getGameTime();
         List<Long> recent = new ArrayList<>();
@@ -28,9 +32,9 @@ public final class AdrenalineManager {
         data.setAttached(ModAttachments.ADRENALINE_USE_TICKS, List.copyOf(recent));
 
         if (recent.size() >= 10) {
-            player.hurt(ModDeathMessages.selfInflicted(player,
-                    ModDeathMessages.Cause.ADRENALINE_OVERDOSE), Float.MAX_VALUE);
-            if (player.isAlive()) player.kill();
+            player.addEffect(new MobEffectInstance(ModEffects.OVERDOSE, 600));
+            player.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.CONFUSION, 600));
+            player.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 600));
             return true;
         }
 

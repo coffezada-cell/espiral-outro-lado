@@ -188,6 +188,22 @@ public final class MembraneManager {
         }
     }
 
+    public static void writeMistZones(ServerPlayer player, net.minecraft.network.FriendlyByteBuf buffer) {
+        var nearby = ZONES.getOrDefault(player.serverLevel(), List.of()).stream()
+                .filter(zone -> zone.center().distanceToSqr(player.position())
+                        <= (zone.radius() + 48) * (zone.radius() + 48))
+                .sorted(java.util.Comparator.comparingDouble(zone -> zone.center().distanceToSqr(player.position())))
+                .limit(32).toList();
+        buffer.writeVarInt(nearby.size());
+        for (Zone zone : nearby) {
+            buffer.writeDouble(zone.center().x);
+            buffer.writeDouble(zone.center().y);
+            buffer.writeDouble(zone.center().z);
+            buffer.writeFloat((float) zone.radius());
+            buffer.writeByte(zone.stage());
+        }
+    }
+
     public static int stageAt(ServerLevel level, Vec3 position) {
         int stage = 0;
         for (Zone zone : ZONES.getOrDefault(level, List.of())) {

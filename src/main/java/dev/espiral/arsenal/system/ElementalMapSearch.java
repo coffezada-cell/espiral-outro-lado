@@ -6,6 +6,8 @@ package dev.espiral.arsenal.system;
  */
 
 import dev.espiral.arsenal.EspiralArsenal;
+import dev.espiral.arsenal.worldgen.StructurePresence;
+import dev.espiral.arsenal.worldgen.StructureNavigationIndex;
 import dev.espiral.arsenal.data.ModAttachments;
 import dev.espiral.arsenal.item.ElementalStructureMapItem;
 import dev.espiral.arsenal.item.MissionMapItem;
@@ -86,6 +88,7 @@ public final class ElementalMapSearch {
     private ElementalMapSearch() {}
 
     public static void register() {
+        StructurePresence.register();
         ServerTickEvents.END_SERVER_TICK.register(ElementalMapSearch::tick);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             JOBS.remove(handler.player.getUUID());
@@ -98,42 +101,14 @@ public final class ElementalMapSearch {
         });
     }
 
-    /** An assigned map shows its coordinates instantly; after visiting, it searches again. */
+    /** Old coordinates are hints from earlier releases and must pass a fresh physical check. */
     public static boolean showSavedCoordinates(ServerPlayer player, ItemStack stack) {
-        if (player.level() instanceof ServerLevel level) recordVisit(level, player);
-        if (!stack.hasTag()) return false;
-        CompoundTag tag = stack.getTag();
-        if (tag.getBoolean(CONFIRMED_TAG) && player.level() instanceof ServerLevel level
-                && (!tag.contains(WORLD_SEED_TAG, Tag.TAG_LONG)
-                || tag.getLong(WORLD_SEED_TAG) != level.getChunkSource().getGeneratorState().getLevelSeed())) {
-            clearDestination(tag);
-            return false;
-        }
-        if (!tag.getBoolean(CONFIRMED_TAG) || !tag.contains(TARGET_X_TAG, Tag.TAG_INT)
-                || !tag.contains(TARGET_Y_TAG, Tag.TAG_INT)
-                || !tag.contains(TARGET_Z_TAG, Tag.TAG_INT)) return false;
-        ResourceLocation id = ResourceLocation.tryParse(tag.getString(STRUCTURE_TAG));
-        if (id == null || !id.getNamespace().equals(EspiralArsenal.MOD_ID)) return false;
-        ChunkPos chunk = new ChunkPos(tag.getInt(ElementalStructureMapItem.TARGET_CHUNK_X_TAG),
-                tag.getInt(ElementalStructureMapItem.TARGET_CHUNK_Z_TAG));
-        if (hasVisited(player, id, chunk)) {
-            clearDestination(tag);
-            return false;
-        }
-        showCoordinates(player, id, new BlockPos(tag.getInt(TARGET_X_TAG),
-                tag.getInt(TARGET_Y_TAG), tag.getInt(TARGET_Z_TAG)));
-        stack.shrink(1);
-        return true;
+        if (stack.hasTag()) clearDestination(stack.getTag());
+        return false;
     }
 
     public static void appendCoordinates(ItemStack stack, List<Component> tooltip) {
-        if (!stack.hasTag() || !stack.getTag().getBoolean(CONFIRMED_TAG)) return;
-        CompoundTag tag = stack.getTag();
-        ResourceLocation id = ResourceLocation.tryParse(tag.getString(STRUCTURE_TAG));
-        if (id == null) return;
-        tooltip.add(Component.translatable("tooltip.espiral_arsenal.map_destination", structureName(id)));
-        tooltip.add(Component.translatable("tooltip.espiral_arsenal.map_coordinates",
-                tag.getInt(TARGET_X_TAG), tag.getInt(TARGET_Y_TAG), tag.getInt(TARGET_Z_TAG)));
+        // A successful search consumes the map. Legacy coordinates are deliberately not displayed.
     }
 
     public static boolean begin(ServerLevel level, ServerPlayer player, InteractionHand hand,
@@ -182,7 +157,16 @@ public final class ElementalMapSearch {
             }
             if (!targets.isEmpty()) specs.add(new SearchSpec(spread, List.copyOf(targets)));
         }
-        if (specs.isEmpty()) return notFound(player);
+        List<Candidate> known = new ArrayList<>();
+        for (var holder : wanted) {
+            var id = registry.getKey(holder.value());
+            if (id == null) continue;
+            for (ChunkPos chunk : StructureNavigationIndex.starts(level, id)) {
+                if (!hasVisited(player, id, chunk))
+                    known.add(new Candidate(chunk, List.of(new Target(id, holder.value())), 0, true));
+            }
+        }
+        if (specs.isEmpty() && known.isEmpty()) return notFound(player);
 
         recordVisit(level, player);
         LAST_REQUEST_TICK.put(player.getUUID(), now);
@@ -192,7 +176,7 @@ public final class ElementalMapSearch {
         JOBS.put(player.getUUID(), job);
         long seed = level.getChunkSource().getGeneratorState().getLevelSeed();
         BlockPos origin = player.blockPosition();
-        CompletableFuture.supplyAsync(() -> candidates(seed, origin, specs), CANDIDATE_EXECUTOR)
+        CompletableFuture.supplyAsync(() -> candidates(seed, origin, specs, known), CANDIDATE_EXECUTOR)
                 .whenComplete((candidates, error) -> player.server.execute(() -> {
                     if (JOBS.get(job.playerId) != job) return;
                     if (error != null) {
@@ -208,10 +192,19 @@ public final class ElementalMapSearch {
         return true;
     }
 
-    private static List<Candidate> candidates(long seed, BlockPos origin, List<SearchSpec> specs) {
+    private static List<Candidate> candidates(long seed, BlockPos origin, List<SearchSpec> specs, List<Candidate> known) {
         int originX = origin.getX() >> 4;
         int originZ = origin.getZ() >> 4;
         Map<Long, CandidateBuilder> byChunk = new HashMap<>();
+        for (Candidate candidate : known) {
+            ChunkPos chunk = candidate.chunk;
+            if (Math.abs(chunk.x - originX) > SEARCH_RADIUS_CHUNKS
+                    || Math.abs(chunk.z - originZ) > SEARCH_RADIUS_CHUNKS) continue;
+            var builder = byChunk.computeIfAbsent(chunk.toLong(), ignored -> new CandidateBuilder(chunk,
+                    distance(origin, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ())));
+            builder.known = true;
+            builder.targets.addAll(candidate.targets);
+        }
         for (SearchSpec spec : specs) {
             int spacing = spec.placement.spacing();
             int regionX = Math.floorDiv(originX, spacing);
@@ -232,10 +225,12 @@ public final class ElementalMapSearch {
         }
         return byChunk.values().stream()
                 .map(builder -> new Candidate(builder.chunk, builder.targets.stream()
-                        .sorted(Comparator.comparing(target -> target.id.toString())).toList(), builder.distance))
+                        .sorted(Comparator.comparing(target -> target.id.toString())).toList(), builder.distance, builder.known))
+                .sorted(Comparator.comparing((Candidate candidate) -> !candidate.known)
+                        .thenComparingLong(Candidate::distance))
+                .limit(MAX_CANDIDATES)
                 .sorted(Comparator.comparingLong(Candidate::distance)
-                        .thenComparingLong(candidate -> candidate.chunk.toLong()))
-                .limit(MAX_CANDIDATES).toList();
+                        .thenComparingLong(candidate -> candidate.chunk.toLong())).toList();
     }
 
     private static void tick(MinecraftServer server) {
@@ -264,17 +259,18 @@ public final class ElementalMapSearch {
             if (loaded != null) {
                 Found found = inspectLoaded(loaded, candidate, player);
                 if (found != null)
-                    assignCoordinates(player, job, found);
+                    verifyCoordinates(player, job, found);
                 else finishIfExhausted(player, job);
             } else {
                 diskReadInFlight = true;
                 try {
-                    job.level.getChunkSource().chunkMap.read(candidate.chunk)
+                    StructurePresence.readChunk(job.level, candidate.chunk)
                             .whenComplete((saved, error) -> server.execute(() -> {
                                 diskReadInFlight = false;
                                 if (JOBS.get(job.playerId) != job) return;
                                 ServerPlayer current = server.getPlayerList().getPlayer(job.playerId);
-                                if (current == null || !matches(current.getItemInHand(job.hand), job.request)) {
+                                if (current == null || !current.isAlive() || current.level() != job.level
+                                        || !matches(current.getItemInHand(job.hand), job.request)) {
                                     JOBS.remove(job.playerId);
                                     return;
                                 }
@@ -285,9 +281,9 @@ public final class ElementalMapSearch {
                                         return;
                                     }
                                 } else {
-                                    Found found = inspectSaved(saved, candidate, current);
+                                    Found found = inspectSaved(job.level, saved, candidate, current);
                                     if (found != null) {
-                                        assignCoordinates(current, job, found);
+                                        verifyCoordinates(current, job, found);
                                         return;
                                     }
                                 }
@@ -305,7 +301,7 @@ public final class ElementalMapSearch {
 
     private static SearchJob nextReadyJob() {
         for (SearchJob job : List.copyOf(JOBS.values())) {
-            if (job.candidates == null || job.next >= job.candidates.size()) continue;
+            if (job.verifying || job.candidates == null || job.next >= job.candidates.size()) continue;
             // Rotate jobs so one player cannot monopolize disk reads.
             JOBS.remove(job.playerId);
             JOBS.put(job.playerId, job);
@@ -320,45 +316,38 @@ public final class ElementalMapSearch {
             if (hasVisited(player, target.id, candidate.chunk)) continue;
             StructureStart start = loaded.getStartForStructure(target.structure);
             if (start != null && start.isValid() && start.getChunkPos().equals(candidate.chunk))
-                return new Found(target, candidate.chunk, start.getBoundingBox().getCenter());
+                return new Found(target, candidate.chunk, start.getBoundingBox().getCenter(), start);
         }
         return null;
     }
 
-    private static Found inspectSaved(Optional<CompoundTag> saved, Candidate candidate, ServerPlayer player) {
+    private static Found inspectSaved(ServerLevel level, Optional<CompoundTag> saved, Candidate candidate, ServerPlayer player) {
         if (saved.isEmpty()) return null;
-        CompoundTag chunk = saved.get();
-        if (!"minecraft:full".equals(chunk.getString("Status"))
-                || chunk.getInt("xPos") != candidate.chunk.x
-                || chunk.getInt("zPos") != candidate.chunk.z) return null;
-        CompoundTag starts = chunk.getCompound("structures").getCompound("starts");
         for (Target target : candidate.targets) {
             if (hasVisited(player, target.id, candidate.chunk)) continue;
-            if (!starts.contains(target.id.toString(), Tag.TAG_COMPOUND)) continue;
-            CompoundTag start = starts.getCompound(target.id.toString());
-            if (!target.id.toString().equals(start.getString("id"))
-                    || start.getInt("ChunkX") != candidate.chunk.x
-                    || start.getInt("ChunkZ") != candidate.chunk.z) continue;
-            ListTag pieces = start.getList("Children", Tag.TAG_COMPOUND);
-            int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
-            int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
-            for (int index = 0; index < pieces.size(); index++) {
-                int[] bounds = pieces.getCompound(index).getIntArray("BB");
-                if (bounds.length != 6) continue;
-                minX = Math.min(minX, bounds[0]);
-                minY = Math.min(minY, bounds[1]);
-                minZ = Math.min(minZ, bounds[2]);
-                maxX = Math.max(maxX, bounds[3]);
-                maxY = Math.max(maxY, bounds[4]);
-                maxZ = Math.max(maxZ, bounds[5]);
-            }
-            if (minX <= maxX && minY <= maxY && minZ <= maxZ) {
-                BlockPos center = new BlockPos((int) (((long) minX + maxX) / 2),
-                        (int) (((long) minY + maxY) / 2), (int) (((long) minZ + maxZ) / 2));
-                return new Found(target, candidate.chunk, center);
-            }
+            StructureStart start = StructurePresence.savedStart(level, saved.get(), target.id, candidate.chunk);
+            if (start != null && start.isValid())
+                return new Found(target, candidate.chunk, start.getBoundingBox().getCenter(), start);
         }
         return null;
+    }
+
+    private static void verifyCoordinates(ServerPlayer player, SearchJob job, Found found) {
+        job.verifying = true;
+        StructurePresence.verify(job.level, found.start).whenComplete((position, error) -> {
+            if (JOBS.get(job.playerId) != job) return;
+            job.verifying = false;
+            ServerPlayer current = job.level.getServer().getPlayerList().getPlayer(job.playerId);
+            if (current == null || !current.isAlive() || current.level() != job.level
+                    || !matches(current.getItemInHand(job.hand), job.request)) {
+                JOBS.remove(job.playerId);
+                return;
+            }
+            if (error != null) finishFailure(current, job);
+            else if (position.isPresent()) assignCoordinates(current, job,
+                    new Found(found.target, found.chunk, position.get(), found.start));
+            else finishIfExhausted(current, job);
+        });
     }
 
     private static void assignCoordinates(ServerPlayer player, SearchJob job, Found found) {
@@ -490,22 +479,7 @@ public final class ElementalMapSearch {
                 }
                 continue;
             }
-            if (!(stack.getItem() instanceof ElementalStructureMapItem
-                    || stack.getItem() instanceof MissionMapItem) || !stack.hasTag()) continue;
-            CompoundTag tag = stack.getTag();
-            if (!tag.getBoolean(CONFIRMED_TAG)) continue;
-            if (!tag.contains(WORLD_SEED_TAG, Tag.TAG_LONG)
-                    || tag.getLong(WORLD_SEED_TAG) != level.getChunkSource().getGeneratorState().getLevelSeed()) {
-                clearDestination(tag);
-                continue;
-            }
-            ResourceLocation id = ResourceLocation.tryParse(tag.getString(STRUCTURE_TAG));
-            if (id == null || !id.getNamespace().equals(EspiralArsenal.MOD_ID)) continue;
-            if (distance(here, tag.getInt(TARGET_X_TAG), tag.getInt(TARGET_Z_TAG)) > 64L * 64L) continue;
-            ChunkPos chunk = new ChunkPos(tag.getInt(ElementalStructureMapItem.TARGET_CHUNK_X_TAG),
-                    tag.getInt(ElementalStructureMapItem.TARGET_CHUNK_Z_TAG));
-            String key = visitKey(id, chunk);
-            if (!visited.contains(key)) additions.add(key);
+
         }
 
         ChunkAccess current = level.getChunkSource().getChunkNow(player.chunkPosition().x,
@@ -555,13 +529,14 @@ public final class ElementalMapSearch {
 
     private record Target(ResourceLocation id, Structure structure) {}
     private record SearchSpec(RandomSpreadStructurePlacement placement, List<Target> targets) {}
-    private record Candidate(ChunkPos chunk, List<Target> targets, long distance) {}
-    private record Found(Target target, ChunkPos chunk, BlockPos position) {}
+    private record Candidate(ChunkPos chunk, List<Target> targets, long distance, boolean known) {}
+    private record Found(Target target, ChunkPos chunk, BlockPos position, StructureStart start) {}
 
     private static final class CandidateBuilder {
         private final ChunkPos chunk;
         private final long distance;
         private final Set<Target> targets = new HashSet<>();
+        private boolean known;
 
         private CandidateBuilder(ChunkPos chunk, long distance) {
             this.chunk = chunk;
@@ -577,6 +552,7 @@ public final class ElementalMapSearch {
         private List<Candidate> candidates;
         private int next;
         private int readFailures;
+        private boolean verifying;
 
         private SearchJob(ServerLevel level, UUID playerId, InteractionHand hand, String request) {
             this.level = level;

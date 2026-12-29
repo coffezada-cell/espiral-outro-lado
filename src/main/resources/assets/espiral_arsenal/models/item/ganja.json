@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "espiral_arsenal:item/ganja"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "espiral_arsenal:aceso": 1
+      },
+      "model": "espiral_arsenal:item/ganja_acesa"
+    }
+  ]
 }

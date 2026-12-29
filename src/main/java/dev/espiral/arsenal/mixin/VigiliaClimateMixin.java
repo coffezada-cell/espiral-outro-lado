@@ -37,17 +37,9 @@ abstract class VigiliaClimateMixin {
                 return;
             }
 
-            // Include neighboring warm, humid lowlands across the vanilla erosion bands.
-            // Coast, ocean, cave and river entries have separate climate ranges.
-            if (climate.temperature().min() >= Climate.quantizeCoord(0.2F)
-                    && climate.humidity().min() >= Climate.quantizeCoord(0.1F)
-                    && climate.continentalness().min() >= Climate.quantizeCoord(-0.11F)
-                    && climate.erosion().min() >= Climate.quantizeCoord(0.05F)
-                    && !biome.equals(Biomes.RIVER) && !biome.equals(Biomes.FROZEN_RIVER)) {
-                output.accept(Pair.of(climate, VigiliaSwamp.BIOME));
-            } else {
-                output.accept(entry);
-            }
+            // Keep vanilla wetland terrain ranges. Replacing arbitrary warm/humid entries
+            // also put this swamp on terrain intended for forests, jungles and hills.
+            output.accept(entry);
         };
     }
 }

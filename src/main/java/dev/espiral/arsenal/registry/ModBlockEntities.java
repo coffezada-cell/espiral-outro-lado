@@ -25,6 +25,10 @@ public final class ModBlockEntities {
                             ModBlocks.RITUAL_CATALYST_WALLS.values().stream()).toArray(net.minecraft.world.level.block.Block[]::new))
                     .build(null));
 
+    public static final BlockEntityType<dev.espiral.arsenal.block.CurseBenchEntity> CURSE_BENCH = Registry.register(
+            BuiltInRegistries.BLOCK_ENTITY_TYPE, EspiralArsenal.id("bancada_amaldicoadora"),
+            BlockEntityType.Builder.of(dev.espiral.arsenal.block.CurseBenchEntity::new, ModBlocks.CURSE_BENCH).build(null));
+
     private ModBlockEntities() {}
 
     public static void register() {}

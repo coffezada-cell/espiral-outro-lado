@@ -42,6 +42,7 @@ public final class RitualParticleRenderer {
     private static final int VISUAL_LIFETIME = 14;
     private static final Deque<ActiveVisual> ACTIVE_VISUALS = new ArrayDeque<>();
     private static ClientLevel visualLevel;
+    private static ActiveVisual renderingVisual;
 
     private RitualParticleRenderer() {}
 
@@ -87,14 +88,19 @@ public final class RitualParticleRenderer {
         while (visuals.hasNext()) {
             ActiveVisual visual = visuals.next();
             RandomSource random = RandomSource.create(visual.seed + visual.age * 31L);
-            if (visual.ritual == RitualDefinition.GUIDED_BY_WHISPERS) {
-                if (visual.age < 10) guidedByWhispers(level, visual.center, random);
-            } else if (visual.age < 5) {
-                preparation(level, visual, random);
-            } else if (visual.age == 5) {
-                activate(level, visual.ritual, visual.source, visual.center, visual.targets, random);
-            } else {
-                finalization(level, visual, random);
+            renderingVisual = visual;
+            try {
+                if (visual.ritual == RitualDefinition.GUIDED_BY_WHISPERS) {
+                    if (visual.age < 10) guidedByWhispers(level, visual.center, random);
+                } else if (visual.age < 5) {
+                    preparation(level, visual, random);
+                } else if (visual.age == 5) {
+                    activate(level, visual.ritual, visual.source, visual.center, visual.targets, random);
+                } else {
+                    finalization(level, visual, random);
+                }
+            } finally {
+                renderingVisual = null;
             }
             visual.age++;
             if (visual.age >= VISUAL_LIFETIME) visuals.remove();
@@ -127,7 +133,6 @@ public final class RitualParticleRenderer {
             ACTIVE_VISUALS.clear();
             visualLevel = level;
         }
-        if (ritual == RitualDefinition.BLOOD_LANCE) bloodLanceSpikes(level, center);
         while (ACTIVE_VISUALS.size() >= MAX_ACTIVE_VISUALS) ACTIVE_VISUALS.removeFirst();
         long seed = level.getGameTime() * 31L
                 ^ Double.doubleToLongBits(center.x * 17.0D + center.y * 7.0D + center.z);
@@ -175,7 +180,7 @@ public final class RitualParticleRenderer {
             case DISTURBANCE -> unmakeSynapse(level, source, center, random);
             case CHAOS_BREATHS -> otherSideStrength(level, center);
             case DISPEL_SPIRITS -> dispelSpirits(level, center, random);
-            case TEMPORAL_LEAP -> {
+            case MUD_WEBS, TEMPORAL_LEAP -> {
                 for (int i = 0; i < 24; i++) {
                     double angle = i * Math.PI / 12;
                     add(level, ParticleTypes.ENCHANT, center.add(Math.cos(angle) * 1.5D,
@@ -295,7 +300,7 @@ public final class RitualParticleRenderer {
             case BLOOD_LANCE, ENERGY_BLAST, UNMAKE_SYNAPSE, FLAY, DEFLAGRATION, LACERATE ->
                     VisualKind.PROJECTILE;
             case OCCULT_SIGHT, GUIDED_BY_WHISPERS, PURGATORY, SHOCKWAVE, WHISPER_ZONE,
-                    VOMIT_PLAGUE, CINERARIA, ENTROPIC_MIASMA, DISPEL_SPIRITS, TEMPORAL_LEAP -> VisualKind.AREA;
+                    VOMIT_PLAGUE, CINERARIA, ENTROPIC_MIASMA, DISPEL_SPIRITS, TEMPORAL_LEAP, MUD_WEBS -> VisualKind.AREA;
             case CURSE_WEAPON_BLOOD, CURSE_WEAPON_DEATH, CURSE_WEAPON_ENERGY,
                     CURSE_WEAPON_KNOWLEDGE, DESOLATING,
                     ATROCIOUS_WEAPON, CURSE_TECHNOLOGY -> VisualKind.WEAPON;
@@ -355,26 +360,6 @@ public final class RitualParticleRenderer {
         for (int index = 0; index < 4; index++) {
             Vec3 velocity = randomVector(random, 0.045D).add(0.0D, 0.035D, 0.0D);
             add(level, ParticleTypes.DAMAGE_INDICATOR, center.add(0.0D, 0.28D, 0.0D), velocity);
-        }
-    }
-
-    private static void bloodLanceSpikes(ClientLevel level, Vec3 center) {
-        double[][] cross = {{0.0D, 0.0D}, {1.35D, 0.0D}, {-1.35D, 0.0D},
-                {0.0D, 1.35D}, {0.0D, -1.35D}};
-        for (int index = 0; index < cross.length; index++) {
-            double[] offset = cross[index];
-            double x = center.x + offset[0];
-            double z = center.z + offset[1];
-            double groundY = center.y;
-            BlockPos surface = BlockPos.containing(x, center.y + 0.25D, z);
-            for (int depth = 0; depth <= 6; depth++, surface = surface.below()) {
-                VoxelShape collision = level.getBlockState(surface).getCollisionShape(level, surface);
-                if (collision.isEmpty()) continue;
-                groundY = surface.getY() + collision.max(Direction.Axis.Y);
-                break;
-            }
-            Minecraft.getInstance().particleEngine.createParticle(ModParticles.BLOOD_LANCE_SPIKE,
-                    x, groundY, z, index == 0 ? 1.0D : 0.0D, 0.0D, 0.0D);
         }
     }
 
@@ -930,7 +915,23 @@ public final class RitualParticleRenderer {
                 random.nextDouble() - 0.5D).scale(scale * 2.0D);
     }
 
+    private static ParticleOptions genericParticle(ParticleOptions original) {
+        if (renderingVisual == null) return original;
+        boolean generic = original instanceof DustParticleOptions || original == ParticleTypes.ENTITY_EFFECT
+                || original == ParticleTypes.SMOKE || original == ParticleTypes.LARGE_SMOKE
+                || original == ParticleTypes.ASH || original == ParticleTypes.SOUL
+                || original == ParticleTypes.ELECTRIC_SPARK || original == ParticleTypes.ENCHANT
+                || original == ParticleTypes.PORTAL || original == ParticleTypes.REVERSE_PORTAL
+                || original == ParticleTypes.END_ROD || original == ParticleTypes.SONIC_BOOM;
+        if (!generic) return original;
+        if (renderingVisual.ritual.element() == ElementType.ENERGY) return ModParticles.ENERGY_RAY;
+        if (renderingVisual.ritual.element() == ElementType.DEATH
+                && (renderingVisual.genericParticles++ & 1) == 0) return ModParticles.DEATH_SMOKE;
+        return original;
+    }
+
     private static void add(ClientLevel level, ParticleOptions particle, Vec3 position, Vec3 velocity) {
+        particle = genericParticle(particle);
         if (particle == ParticleTypes.ENTITY_EFFECT) {
             // ENTITY_EFFECT interpreta estes três valores como RGB, não como velocidade.
             level.addParticle(particle, position.x, position.y, position.z, 0.055D, 0.055D, 0.055D);
@@ -949,6 +950,11 @@ public final class RitualParticleRenderer {
     }
 
     private static void addColoredSpell(ClientLevel level, RitualDefinition ritual, Vec3 position) {
+        ParticleOptions selected = genericParticle(ParticleTypes.ENTITY_EFFECT);
+        if (selected != ParticleTypes.ENTITY_EFFECT) {
+            level.addParticle(selected, position.x, position.y, position.z, 0.0D, 0.02D, 0.0D);
+            return;
+        }
         if (ritual == RitualDefinition.WHISPER_ZONE) {
             level.addParticle(ParticleTypes.ENTITY_EFFECT,
                     position.x, position.y, position.z, 1.0D, 0.68D, 0.06D);
@@ -971,6 +977,7 @@ public final class RitualParticleRenderer {
         private final List<Vec3> targets;
         private final long seed;
         private int age;
+        private int genericParticles;
 
         private ActiveVisual(RitualDefinition ritual, Vec3 source, Vec3 center,
                              List<Vec3> targets, long seed) {

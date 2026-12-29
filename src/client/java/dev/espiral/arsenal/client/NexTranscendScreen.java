@@ -21,6 +21,7 @@ import java.util.function.BooleanSupplier;
 public final class NexTranscendScreen extends FullscreenTranscendScreen {
     private record Choice(String kind, String id, Component name) {}
     private final int points;
+    private final int nextPointNex;
     private final boolean affinityAvailable;
     private final Set<String> powers;
     private final Set<String> skills;
@@ -28,9 +29,10 @@ public final class NexTranscendScreen extends FullscreenTranscendScreen {
     private Choice selected;
 
     public NexTranscendScreen(int points, boolean affinityAvailable,
-                              Set<String> powers, Set<String> skills) {
+                              Set<String> powers, Set<String> skills, int nextPointNex) {
         super(Component.literal("Transcender"));
         this.points = points;
+        this.nextPointNex = nextPointNex;
         this.affinityAvailable = affinityAvailable;
         this.powers = Set.copyOf(powers);
         this.skills = Set.copyOf(skills);
@@ -115,13 +117,16 @@ public final class NexTranscendScreen extends FullscreenTranscendScreen {
             ClientPlayNetworking.send(ModNetworking.CHOOSE_NEX_POWER, packet);
             onClose();
         }));
-        fitControls(220);
+        fitControls(232);
     }
 
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         drawBackdrop(graphics, null);
         centeredText(graphics, showingSkills ? Component.literal("Habilidades") : title, 7, 0xFFE5C9DC);
-        centeredText(graphics, Component.literal("Pontos: " + points), 207, 0xFFE5C9DC);
+        centeredText(graphics, Component.translatable(nextPointNex < 0
+                ? "menu.espiral_arsenal.power_nex_complete" : "menu.espiral_arsenal.next_power_nex",
+                nextPointNex), 207, 0xFFFFFFFF);
+        centeredText(graphics, Component.literal("Pontos: " + points), 219, 0xFFE5C9DC);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

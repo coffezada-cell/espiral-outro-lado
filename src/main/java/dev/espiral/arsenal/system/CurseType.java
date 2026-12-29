@@ -32,7 +32,22 @@ public enum CurseType {
     VISIONARY("visionario", ElementType.KNOWLEDGE, true),
     GREEDY("ganancioso", ElementType.KNOWLEDGE, true),
     HATRED("odio", ElementType.KNOWLEDGE, true),
-    REFLECT_RITUAL("refletir_ritual", ElementType.KNOWLEDGE, true);
+    REFLECT_RITUAL("refletir_ritual", ElementType.KNOWLEDGE, true),
+    INTELLECTUAL("intelectual", ElementType.KNOWLEDGE, true),
+    ARMOR_TIMELESS("armadura_atemporal", ElementType.DEATH, true),
+    RUBRIC("rubrica", ElementType.BLOOD, true),
+    UNHAUNTED_BLOOD("desassombrado_sangue", ElementType.BLOOD, true),
+    UNHAUNTED_DEATH("desassombrado_morte", ElementType.DEATH, true),
+    UNHAUNTED_ENERGY("desassombrado_energia", ElementType.ENERGY, true),
+    UNHAUNTED_KNOWLEDGE("desassombrado_conhecimento", ElementType.KNOWLEDGE, true),
+    UNHAUNTED_FEAR("desassombrado_medo", ElementType.FEAR, true),
+    ADAPTED("armadura_adaptada", ElementType.BLOOD, true),
+    DEAD_TERRAIN("terreno_morto", ElementType.DEATH, true),
+    ANCIENT_TERRAIN("terreno_anciao", ElementType.KNOWLEDGE, true),
+    ANARCHIC_TERRAIN("terreno_anarquico", ElementType.ENERGY, true),
+    HOSTILE_TERRAIN("terreno_hostil", ElementType.BLOOD, true);
+
+    public boolean unhaunted() { return name().startsWith("UNHAUNTED_"); }
 
     private final String id;
     private final ElementType element;
@@ -46,6 +61,15 @@ public enum CurseType {
     public String id() { return id; }
     public ElementType element() { return element; }
     public boolean armor() { return armor; }
+    public net.minecraft.network.chat.MutableComponent tooltipName() {
+        String glyph = Character.toString((char) (0xE100 + element.ordinal()));
+        var icon = net.minecraft.network.chat.Component.literal(glyph)
+                .withStyle(style -> style.withFont(dev.espiral.arsenal.EspiralArsenal.id("ritual_symbols"))
+                        .withColor(net.minecraft.ChatFormatting.WHITE));
+        return net.minecraft.network.chat.Component.empty().append(icon).append(" ")
+                .append(net.minecraft.network.chat.Component.translatable(translationKey()).withStyle(element.color()));
+    }
+
     public String translationKey() { return "curse.espiral_arsenal." + id; }
 
     public static CurseType byId(String id) {

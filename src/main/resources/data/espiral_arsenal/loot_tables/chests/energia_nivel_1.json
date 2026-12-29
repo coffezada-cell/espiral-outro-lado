@@ -241,7 +241,7 @@
           "conditions": [
             {
               "condition": "minecraft:random_chance",
-              "chance": 0.5
+              "chance": 0.15
             }
           ],
           "functions": [
@@ -266,7 +266,7 @@
           "conditions": [
             {
               "condition": "minecraft:random_chance",
-              "chance": 0.5
+              "chance": 0.15
             }
           ],
           "functions": [
@@ -291,7 +291,7 @@
           "conditions": [
             {
               "condition": "minecraft:random_chance",
-              "chance": 0.5
+              "chance": 0.15
             }
           ]
         }

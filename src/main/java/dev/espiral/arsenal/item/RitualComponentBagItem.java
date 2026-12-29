@@ -86,7 +86,5 @@ public final class RitualComponentBagItem extends Item {
         tooltip.add(Component.translatable("tooltip.espiral_arsenal.ritual_bag_durability",
                 Math.max(0, stack.getMaxDamage() - stack.getDamageValue()), stack.getMaxDamage())
                 .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.espiral_arsenal.ritual_bag_refill")
-                .withStyle(ChatFormatting.GRAY));
     }
 }

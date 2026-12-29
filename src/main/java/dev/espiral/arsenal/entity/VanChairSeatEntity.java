@@ -20,9 +20,14 @@ public final class VanChairSeatEntity extends Entity {
 
     @Override public void tick() {
         super.tick();
-        if (!level().isClientSide && (!isVehicle() || !(level().getBlockState(blockPosition()).getBlock() instanceof VanChairBlock))) {
+        if (!level().isClientSide && (!isVehicle() || !hasSeat())) {
             discard();
         }
+    }
+
+    private boolean hasSeat() {
+        var block = level().getBlockState(blockPosition()).getBlock();
+        return block instanceof VanChairBlock || block instanceof dev.espiral.arsenal.block.UniversalSeatBlock;
     }
 
     @Override public double getPassengersRidingOffset() { return 0.0D; }

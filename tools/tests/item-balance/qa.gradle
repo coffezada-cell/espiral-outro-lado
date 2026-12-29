@@ -1,0 +1,10 @@
+allprojects { afterEvaluate {
+ sourceSets { itemBalanceQa {
+  java.srcDirs=['tools/tests']; java.include 'ItemBalanceServerProbe.java'
+  resources.srcDirs=['tools/tests/item-balance/resources']
+  compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+  runtimeClasspath += compileClasspath
+ }}
+ loom { mods {item_balance_qa {sourceSet sourceSets.itemBalanceQa}}; runs {server {runDir 'work/qa/item-balance/run'; programArgs 'nogui'}} }
+ tasks.named('runServer'){dependsOn tasks.named('itemBalanceQaClasses');classpath+=sourceSets.itemBalanceQa.output;systemProperty 'fabric.addMods',sourceSets.itemBalanceQa.output.files.collect{it.absolutePath}.join(File.pathSeparator);jvmArgs '-Xms1G','-Xmx3G'}
+} }

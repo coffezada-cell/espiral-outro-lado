@@ -33,7 +33,9 @@ public final class AmmoProjectileVisuals {
         HANDGUN(0.85D, 0.32D, 0.20D, 145.0D, 0.50F),
         RIFLE(1.0D, 0.42D, 0.13D, 175.0D, 0.50F),
         SNIPER(1.05D, 0.32D, 0.18D, 240.0D, 0.52F),
-        SHOTGUN(1.0D, 0.31D, 0.18D, 120.0D, 0.30F);
+        SHOTGUN(1.0D, 0.31D, 0.18D, 120.0D, 0.30F),
+        FLARE(0.85D, 0.32D, 0.20D, 50.0D, 0.50F),
+        POWDER(1.0D, 0.42D, 0.13D, 175.0D, 0.50F);
 
         final double forward, side, drop;
         public final double speed;
@@ -49,6 +51,8 @@ public final class AmmoProjectileVisuals {
 
         public static Style forWeapon(ItemStack weapon) {
             if (!(weapon.getItem() instanceof CommonFirearmItem gun)) return RIFLE;
+            if (weapon.is(ModItems.SIGNAL_FLARE)) return FLARE;
+            if (gun.ammoType() == dev.espiral.arsenal.item.CommonAmmoType.POWDER) return POWDER;
             if (gun.shotgun()) return SHOTGUN;
             if (weapon.is(ModItems.PISTOL) || weapon.is(ModItems.REVOLVER)
                     || weapon.is(ModItems.PISTOL_1911) || weapon.is(ModItems.PISTOLA_DARA)) return HANDGUN;

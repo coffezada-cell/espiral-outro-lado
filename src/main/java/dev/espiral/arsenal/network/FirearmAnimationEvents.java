@@ -24,6 +24,7 @@ public final class FirearmAnimationEvents {
             buf.writeVarInt(actor.getId());
             buf.writeUtf(rig(stack), 32);
             buf.writeVarInt(ticks);
+            buf.writeVarInt(stack.getItem() instanceof dev.espiral.arsenal.item.BateBuchaItem gun ? gun.reloadStage(stack) : 0);
             ServerPlayNetworking.send(viewer, RELOAD, buf);
         }
     }

@@ -50,6 +50,11 @@ public final class NpcDialogueScreen extends AbstractContainerScreen<NpcDialogue
             choices.add(new Choice(4, Component.literal("Voltar")));
         } else if (!menu.introduced()) {
             choices.add(new Choice(2, talkLabel()));
+        } else if (menu.kind() == OrderNpcKind.AARON) {
+            choices.add(new Choice(0, Component.translatable("menu.espiral_arsenal.npc_aaron_0")));
+            choices.add(new Choice(1, Component.translatable("menu.espiral_arsenal.daily_quests")));
+            choices.add(new Choice(3, Component.translatable("menu.espiral_arsenal.npc_aaron_3")));
+            choices.add(new Choice(2, talkLabel()));
         } else {
             Component first = Component.translatable("menu.espiral_arsenal.npc_" + menu.kind().id() + "_0");
             if (menu.kind() == OrderNpcKind.VERISSIMO) {
@@ -57,12 +62,7 @@ public final class NpcDialogueScreen extends AbstractContainerScreen<NpcDialogue
                         .withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD);
                 else if (menu.missionAvailable()) first = first.copy().withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD);
             }
-            if (menu.kind() == OrderNpcKind.AGATHA && menu.affinityAvailable())
-                choices.add(new Choice(3, Component.translatable("menu.espiral_arsenal.transcend_with_order")
-                        .withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)));
             choices.add(new Choice(0, first));
-            if (menu.kind() == OrderNpcKind.VERISSIMO)
-                choices.add(new Choice(3, Component.translatable("menu.espiral_arsenal.daily_quests")));
             if (menu.kind() != OrderNpcKind.IVETE_BARISTA) {
                 if (menu.kind() != OrderNpcKind.MARCELA)
                     choices.add(new Choice(1, Component.translatable("menu.espiral_arsenal.npc_" + menu.kind().id() + "_1")));
@@ -70,9 +70,11 @@ public final class NpcDialogueScreen extends AbstractContainerScreen<NpcDialogue
             }
             if (!NpcDialogueData.helpLabels(menu.kind()).isEmpty())
                 choices.add(new Choice(4, Component.literal("Informações")));
-            if (menu.kind() == OrderNpcKind.AGATHA && !menu.affinityAvailable())
-                choices.add(new Choice(3,
-                        Component.translatable("menu.espiral_arsenal.transcend_with_order")));
+        }
+        if (!helpPage && menu.kind() == OrderNpcKind.AGATHA) {
+            var label = Component.translatable("menu.espiral_arsenal.transcend_with_order");
+            if (menu.affinityAvailable()) label.withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD);
+            choices.add(0, new Choice(3, label));
         }
         rebuildOptions();
     }
@@ -87,8 +89,6 @@ public final class NpcDialogueScreen extends AbstractContainerScreen<NpcDialogue
         for (int row = 0; row < VISIBLE_OPTIONS && offset + row < choices.size(); row++) {
             Choice choice = choices.get(offset + row);
             DialogueButton button = new DialogueButton(row, choice);
-            if (choice.action() == 3 && menu.kind() == OrderNpcKind.AGATHA
-                    && !menu.affinityAvailable()) button.active = false;
             addRenderableWidget(button);
         }
     }
@@ -100,7 +100,7 @@ public final class NpcDialogueScreen extends AbstractContainerScreen<NpcDialogue
         String layout = menu.kind() == OrderNpcKind.IVETE_BARISTA ? "ivete" : menu.kind().id();
         graphics.blit(EspiralArsenal.id("textures/gui/npc/" + layout + "_dialogue.png"),
                 0, 0, 0, 0, 512, 256, 512, 256);
-        graphics.drawCenteredString(font, menu.kind().displayName(), 288, 145, 0xFFFFFF);
+        graphics.drawCenteredString(font, menu.kind().displayName(), 288, 145, menu.kind() == OrderNpcKind.AARON ? 0xFF5555 : 0xFFFFFF);
         if (choices.size() > VISIBLE_OPTIONS) {
             int thumbY = 160 + offset * 70 / (choices.size() - VISIBLE_OPTIONS);
             graphics.blit(SCROLL, 144, thumbY, 0, 0, 7, 7, 7, 7);

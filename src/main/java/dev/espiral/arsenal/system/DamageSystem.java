@@ -26,7 +26,24 @@ public final class DamageSystem {
     private static final ThreadLocal<Boolean> PROJECTILE_HIT = ThreadLocal.withInitial(() -> false);
     private static final ThreadLocal<PendingHit> PENDING_HIT = new ThreadLocal<>();
 
+    public static ElementType currentElement() {
+        DamageContext context = CONTEXT.get();
+        return context == null ? null : context.element();
+    }
+
     private DamageSystem() {}
+
+    public static double firearmKnockbackMultiplier(DamageSource source) {
+        if (!ModDeathMessages.isFirearm(source)) return 1.0D;
+        DamageContext context = CONTEXT.get();
+        if (context == null || context.ritual()) return 1.0D;
+        ItemStack weapon = context.weapon();
+        if (weapon.is(ModItems.PISTOLA_DARA) || weapon.is(ModItems.UZI)
+                || weapon.is(ModItems.ASSAULT_RIFLE) || weapon.is(ModItems.AK47)) return 0.10D;
+        if (weapon.is(ModItems.SNIPER) || weapon.is(ModItems.SAWED_OFF_SHOTGUN)) return 1.30D;
+        return 1.0D;
+    }
+
 
     public static void onWeaponAttack(ServerPlayer player, ItemStack weapon) {
         if (!player.isShiftKeyDown() || !WeaponData.isWeapon(weapon)
@@ -117,13 +134,7 @@ public final class DamageSystem {
                 && source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) original *= 5.0F;
         if (BYPASS.get()) return original;
         if (causing instanceof net.minecraft.world.entity.Mob mob) {
-            for (String tag : mob.getTags()) {
-                if (!tag.startsWith("EspiralRevisitNex:")) continue;
-                try { original *= 1.0F + Math.min(99, Math.max(0,
-                        Integer.parseInt(tag.substring("EspiralRevisitNex:".length())))) / 100.0F; }
-                catch (NumberFormatException ignored) { /* Ignore invalid legacy tags. */ }
-                break;
-            }
+            original *= (float) StructureMobScaling.damageMultiplier(mob);
         }
 
         DamageContext currentContext = CONTEXT.get();
@@ -169,6 +180,11 @@ public final class DamageSystem {
                     : RitualManager.hatredTier(attacker) == 0 ? -1.0F : 0.0F;
         }
         int otherSideTier = ritual ? RitualManager.otherSideStrengthTier(attacker) : -1;
+        damage += EquipmentBonuses.terrain(attacker);
+        if (!ranged && weapon.isEmpty() && (dev.espiral.arsenal.item.Protection.CANELEIRAS.worn(attacker)
+                || dev.espiral.arsenal.item.Protection.CANELEIRA_DOS_5.worn(attacker))) damage++;
+        if (ModDeathMessages.isFirearm(source) && dev.espiral.arsenal.item.FirearmController.isAiming(attacker))
+            damage += EquipmentBonuses.aim(attacker);
         if (otherSideTier >= 1) damage += 2.0F;
         if (!ritual) {
             damage += ArmorCurseSystem.count(attacker, CurseType.FORTITUDE);
@@ -177,10 +193,13 @@ public final class DamageSystem {
             damage = Math.max(damage, 5.0F);
         }
 
+        if (!ranged && !ritual && weapon.is(ModItems.BRASS_KNUCKLES)
+                && SkillManager.has(attacker, SkillDefinition.MARTIAL_ARTIST)) damage += 2.0F;
+
         boolean counterAttack = SkillManager.isCounterAttackReady(attacker);
         DefensiveSkillBonuses counterBonuses = DefensiveSkillBonuses.forWarTank(counterAttack
                 && SkillManager.has(attacker, SkillDefinition.WAR_TANK_DEFENSE));
-        float criticalChance = 0.05F + ParanormalPowers.criticalChance(attacker)
+        float criticalChance = (validWeapon && !ranged ? WeaponData.baseCriticalPercent(weapon) : 5) / 100.0F + ParanormalPowers.criticalChance(attacker)
                 + (NexSystem.playerClass(attacker) == NexClass.ESPECIALISTA
                     ? (NexSystem.nex(attacker) / 9) * 0.01F : 0.0F);
         if (ModDeathMessages.isFirearm(source) && context != null) {
@@ -230,6 +249,9 @@ public final class DamageSystem {
             if (counterAttack) multiplier += counterBonuses.counterCriticalMultiplier();
             multiplier += ParanormalPowers.criticalMultiplier(attacker);
             if (otherSideTier >= 2) multiplier += 1.0F;
+            if (ModDeathMessages.isFirearm(source)
+                    && dev.espiral.arsenal.combat.AmmoShotEffects.is(dev.espiral.arsenal.item.AmmoModification.HOLLOW_POINT))
+                multiplier += 1;
             damage *= multiplier;
             vitalCritical = validWeapon && WeaponData.has(weapon, CurseType.VITAL);
         }
@@ -268,6 +290,9 @@ public final class DamageSystem {
                         WeaponData.temporaryEffectCatalyzed(weapon, gameTick, "desolating"))));
         if (victim instanceof dev.espiral.arsenal.entity.CarnicalEntity && ModDeathMessages.isFirearm(source))
             damage *= 2.0F;
+        if (ModDeathMessages.isFirearm(source)
+                && dev.espiral.arsenal.combat.AmmoShotEffects.is(dev.espiral.arsenal.item.AmmoModification.RUBBER))
+            damage = Math.min(damage, Math.max(0, victim.getHealth() - 1));
         return damage;
     }
 

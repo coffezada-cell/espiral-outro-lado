@@ -36,9 +36,14 @@ public final class AracnasitaHurtbox extends Entity {
         setPos(boss.getX(), boss.getY(), boss.getZ());
     }
 
-    @Override public boolean hurt(DamageSource source, float amount) {
+    public AracnasitaEntity owner() {
         Entity owner = level().getEntity(entityData.get(OWNER));
-        return owner instanceof AracnasitaEntity boss && boss.hurt(source, amount);
+        return owner instanceof AracnasitaEntity boss && boss.isAlive() ? boss : null;
+    }
+
+    @Override public boolean hurt(DamageSource source, float amount) {
+        AracnasitaEntity boss = owner();
+        return boss != null && boss.hurt(source, amount);
     }
 
     @Override public boolean isPickable() { return true; }

@@ -27,6 +27,12 @@ import java.util.function.Consumer;
 
 @Mixin(ItemStack.class)
 public abstract class ItemStackMixin {
+    @Inject(method = "getMaxDamage", at = @At("RETURN"), cancellable = true)
+    private void espiral$resistant(CallbackInfoReturnable<Integer> result) {
+        if (result.getReturnValue() > 0 && WeaponData.has((ItemStack)(Object)this,
+                dev.espiral.arsenal.system.ModificationType.RESISTANT)) result.setReturnValue(result.getReturnValue()+200);
+    }
+
     // The old scroll used tomo_de_conhecimento; the new book now uses that ID.
     // This marker lets existing scrolls migrate without turning newly saved books into scrolls.
     @Unique private static final String ESPIRAL_ITEM_ID_REVISION = "EspiralArsenalItemIdRevision";
@@ -35,6 +41,13 @@ public abstract class ItemStackMixin {
     private static void espiral$migrateLegacyItemIds(CompoundTag serialized,
                                                      CallbackInfoReturnable<ItemStack> callback) {
         String oldId = serialized.getString("id");
+        if ("espiral_arsenal:cartucho_sinalizador".equals(oldId)) {
+            serialized.putString("id", "espiral_arsenal:cartucho");
+            CompoundTag data = serialized.getCompound("tag");
+            data.putString(dev.espiral.arsenal.item.AmmoModification.TAG, "SIGNAL");
+            serialized.put("tag", data);
+            return;
+        }
         String newId = switch (oldId) {
             case "espiral_arsenal:cranio_de_macaco" -> "espiral_arsenal:cranio_consumido";
             case "espiral_arsenal:osso_de_macumba" -> "espiral_arsenal:osso_com_lodo";
@@ -65,18 +78,38 @@ public abstract class ItemStackMixin {
                 dev.espiral.arsenal.system.CurseType.TIMELESS)) callback.cancel();
     }
 
+    @Inject(method = "hurtAndBreak", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"))
+    private <T extends LivingEntity> void espiral$releasePockets(int amount, T wearer,
+            Consumer<T> onBroken, CallbackInfo callback) {
+        var armor = (ItemStack)(Object)this;
+        String key = dev.espiral.arsenal.menu.BackpackMenu.KEY;
+        var contents = armor.getTagElement(key);
+        if (contents == null || wearer.level().isClientSide) return;
+        armor.removeTagKey(key);
+        for (String slot : contents.getAllKeys()) {
+            var stored = ItemStack.of(contents.getCompound(slot));
+            if (!stored.isEmpty()) wearer.spawnAtLocation(stored);
+        }
+    }
+
     @Inject(method = "finishUsingItem", at = @At("HEAD"))
     private void espiral$restoreEffortFromFood(Level level, LivingEntity entity,
                                                CallbackInfoReturnable<ItemStack> callback) {
         ItemStack self = (ItemStack) (Object) this;
         if (!level.isClientSide && self.isEdible() && entity instanceof ServerPlayer player) {
             dev.espiral.arsenal.system.SkillManager.onFoodEaten(player);
-            if (FoodEffectManager.consumeSpecialFood(player, self)) return;
+            int nexBonus = FoodEffectManager.nexRecoveryBonus(player);
+            if (FoodEffectManager.consumeSpecialFood(player, self)) {
+                // Paçoca has its own exact diminishing recovery, including a zero-recovery floor.
+                if (!self.is(dev.espiral.arsenal.registry.ModItems.PACOCA)) EffortManager.restore(player, nexBonus);
+                return;
+            }
             int change = effortFromFood(self);
             if (change == Integer.MAX_VALUE) {
                 EffortManager.set(player, EffortManager.getMax(player), EffortManager.getMax(player));
-            } else if (change > 0) {
-                EffortManager.restore(player, change);
+            } else if (change >= 0) {
+                EffortManager.restore(player, change + nexBonus);
             } else if (change < 0) {
                 EffortManager.set(player, EffortManager.getCurrent(player) + change,
                         EffortManager.getMax(player));

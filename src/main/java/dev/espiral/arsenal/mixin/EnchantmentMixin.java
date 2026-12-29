@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Enchantment.class)
 public abstract class EnchantmentMixin {
     @Inject(method = "canEnchant", at = @At("HEAD"), cancellable = true)
-    private void espiral$allowLoyaltyOnAguiar(ItemStack stack, CallbackInfoReturnable<Boolean> result) {
-        if ((Object) this == Enchantments.LOYALTY
+    private void espiral$allowAxeEnchantmentsOnAguiar(ItemStack stack, CallbackInfoReturnable<Boolean> result) {
+        if (((Object) this == Enchantments.LOYALTY || (Object) this == Enchantments.BLOCK_EFFICIENCY)
                 && (stack.is(ModItems.AGUIAR) || stack.is(ModItems.AGUIAR_COM_CORDA))) {
             result.setReturnValue(true);
         }

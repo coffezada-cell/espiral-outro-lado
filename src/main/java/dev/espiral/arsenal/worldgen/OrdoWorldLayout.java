@@ -18,6 +18,8 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Map;
+import java.util.HashMap;
 import net.minecraft.world.phys.Vec3;
 
 /** Up to four immutable, seed-dependent dry sites around the original world spawn. */
@@ -27,6 +29,9 @@ public final class OrdoWorldLayout extends SavedData {
     private static final String SAVE_ID = "espiral_ordo_layout";
     private final BlockPos spawn;
     private final List<ChunkPos> positions;
+    private final Map<Long, BlockPos> confirmedSites = new HashMap<>();
+    private long nextConfirmation;
+    private boolean confirming;
 
     private OrdoWorldLayout(BlockPos spawn, List<ChunkPos> positions) {
         this.spawn = spawn.immutable();
@@ -39,19 +44,32 @@ public final class OrdoWorldLayout extends SavedData {
         ((OrdoPlacementState) level.getChunkSource().getGeneratorState()).espiral$setOrdoPositions(layout.positions);
     }
 
-    /** Reuses the installed world layout; never searches terrain or loads/generates chunks. */
+    /** Planned sites are placement hints, never proof that a base exists. */
     public static Optional<BlockPos> nearestSite(ServerLevel level, Vec3 position) {
         OrdoWorldLayout layout = level.getDataStorage().get(OrdoWorldLayout::load, SAVE_ID);
         if (layout == null) return Optional.empty();
-        return layout.nearestSite(position);
+        layout.confirmSites(level);
+        return layout.confirmedSites.values().stream().min(Comparator.comparingDouble(point -> {
+            double dx = point.getX() - position.x;
+            double dz = point.getZ() - position.z;
+            return dx * dx + dz * dz;
+        }));
     }
 
-    private Optional<BlockPos> nearestSite(Vec3 position) {
-        return positions.stream().min(Comparator.comparingDouble(chunk -> {
-            double dx = chunk.getMiddleBlockX() - position.x;
-            double dz = chunk.getMiddleBlockZ() - position.z;
-            return dx * dx + dz * dz;
-        })).map(chunk -> new BlockPos(chunk.getMiddleBlockX(), 64, chunk.getMiddleBlockZ()));
+    private void confirmSites(ServerLevel level) {
+        if (confirming || level.getGameTime() < nextConfirmation) return;
+        nextConfirmation = level.getGameTime() + 200;
+        confirming = true;
+        confirmedSites.clear();
+        var id = EspiralArsenal.id("ordo_realitas");
+        var candidates = new java.util.LinkedHashSet<>(positions);
+        candidates.addAll(StructureNavigationIndex.starts(level, id));
+        var checks = candidates.stream().map(chunk -> StructurePresence.confirm(level, id, chunk)
+                .handle((position, error) -> {
+                    if (error == null) position.ifPresent(point -> confirmedSites.put(chunk.toLong(), point));
+                    return null;
+                })).toArray(java.util.concurrent.CompletableFuture[]::new);
+        java.util.concurrent.CompletableFuture.allOf(checks).whenComplete((ignored, error) -> confirming = false);
     }
 
     private static OrdoWorldLayout create(ServerLevel level) {

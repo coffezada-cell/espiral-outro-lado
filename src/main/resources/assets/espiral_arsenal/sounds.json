@@ -1,12 +1,48 @@
 {
   "entity.blood_zombie.ambient": {
     "sounds": [
+      "espiral_arsenal:entity/blood_zombie/ambient_1",
+      "espiral_arsenal:entity/blood_zombie/ambient_2",
+      "espiral_arsenal:entity/blood_zombie/ambient_3",
+      "espiral_arsenal:entity/blood_zombie/ambient_4",
+      "espiral_arsenal:entity/blood_zombie/ambient_5",
+      "espiral_arsenal:entity/blood_zombie/ambient_6",
+      "espiral_arsenal:entity/blood_zombie/ambient_7"
+    ]
+  },
+  "entity.blood_zombie.attack": {
+    "sounds": [
+      "espiral_arsenal:entity/blood_zombie/attack_1",
+      "espiral_arsenal:entity/blood_zombie/attack_2",
+      "espiral_arsenal:entity/blood_zombie/attack_3",
+      "espiral_arsenal:entity/blood_zombie/attack_4",
+      "espiral_arsenal:entity/blood_zombie/attack_5"
+    ]
+  },
+  "entity.blood_zombie.hurt": {
+    "sounds": [
+      "espiral_arsenal:entity/blood_zombie/hurt_1",
+      "espiral_arsenal:entity/blood_zombie/hurt_2",
+      "espiral_arsenal:entity/blood_zombie/hurt_3",
+      "espiral_arsenal:entity/blood_zombie/hurt_4"
+    ]
+  },
+  "entity.blood_zombie.death": {
+    "sounds": [
+      "espiral_arsenal:entity/blood_zombie/death_1",
+      "espiral_arsenal:entity/blood_zombie/death_2",
+      "espiral_arsenal:entity/blood_zombie/death_3",
+      "espiral_arsenal:entity/blood_zombie/death_4"
+    ]
+  },
+  "entity.blood_variant.ambient": {
+    "sounds": [
       "espiral_arsenal:entity/blood_zombie_ambient1",
       "espiral_arsenal:entity/blood_zombie_ambient2",
       "espiral_arsenal:entity/blood_zombie_ambient3"
     ]
   },
-  "entity.blood_zombie.attack": {
+  "entity.blood_variant.attack": {
     "sounds": ["espiral_arsenal:entity/blood_zombie_attack"]
   },
   "entity.anarchic.ambient": {

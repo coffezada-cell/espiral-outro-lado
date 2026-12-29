@@ -268,7 +268,8 @@ public class BloodZombieEntity extends ElementalMonsterEntity {
         float second = isBestial() ? 2.0F / 3.0F : isSpiny() ? 0.64F : 0.76F;
         attackVariant = roll < first ? 0 : roll < second ? 1 : 2;
         level().broadcastEntityEvent(this, (byte) (65 + attackVariant));
-        playSound(ModSounds.BLOOD_ZOMBIE_ATTACK, 1.0F, isBestial() ? 0.7F : isSpiny() ? 0.85F : 1.0F);
+        playSound(getType() == ModEntities.BLOOD_ZOMBIE ? ModSounds.BLOOD_ZOMBIE_ATTACK : ModSounds.BLOOD_VARIANT_ATTACK,
+                1.0F, isBestial() ? 0.7F : isSpiny() ? 0.85F : 1.0F);
         float[][] values = isBestial() ? BESTIAL_DAMAGE : isSpiny() ? SPINY_DAMAGE : BLOOD_DAMAGE;
         int difficulty = switch (level().getDifficulty()) {
             case EASY -> 0;
@@ -326,9 +327,15 @@ public class BloodZombieEntity extends ElementalMonsterEntity {
     public int sniffTicks() { return sniffTicks; }
 
     @Override public int getAmbientSoundInterval() { return 320; }
-    @Override protected SoundEvent getAmbientSound() { return ModSounds.BLOOD_ZOMBIE_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ZOMBIE_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.ZOMBIE_DEATH; }
+    @Override protected SoundEvent getAmbientSound() {
+        return getType() == ModEntities.BLOOD_ZOMBIE ? ModSounds.BLOOD_ZOMBIE_AMBIENT : ModSounds.BLOOD_VARIANT_AMBIENT;
+    }
+    @Override protected SoundEvent getHurtSound(DamageSource source) {
+        return getType() == ModEntities.BLOOD_ZOMBIE ? ModSounds.BLOOD_ZOMBIE_HURT : SoundEvents.ZOMBIE_HURT;
+    }
+    @Override protected SoundEvent getDeathSound() {
+        return getType() == ModEntities.BLOOD_ZOMBIE ? ModSounds.BLOOD_ZOMBIE_DEATH : SoundEvents.ZOMBIE_DEATH;
+    }
 
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int looting, boolean killedByPlayer) {

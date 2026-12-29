@@ -32,6 +32,8 @@ public final class BlockbenchRig {
     public record Texture(ResourceLocation location, float width, float height, boolean skin) {}
     private static final String[] FACES = {"north","south","west","east","down","up"};
     private static final int[][] INDICES = {{0,3,2,1},{4,5,6,7},{0,4,7,3},{1,2,6,5},{0,1,5,4},{3,7,6,2}};
+    // Blockbench UV origin is the top-left corner as viewed from outside each face.
+    private static final int[][] FIRST_PERSON_FACES = {{2,1,0,3},{7,4,5,6},{3,0,4,7},{6,5,1,2},{4,0,1,5},{3,7,6,2}};
     private final List<Node> roots;
     private final Map<String, AnimationClip> clips;
     private final List<Texture> textures;
@@ -63,7 +65,7 @@ public final class BlockbenchRig {
             }
             Map<String,Node> nodes=new LinkedHashMap<>();List<Node> roots=new ArrayList<>();
             for(JsonElement entry:data.getAsJsonArray("outliner"))
-                if(entry.isJsonObject())roots.add(node(entry.getAsJsonObject(),groups,elements,textures,nodes,0));
+                if(entry.isJsonObject())roots.add(node(entry.getAsJsonObject(),groups,elements,textures,nodes,0,folder.equals("first") || folder.equals("ritual") && file.endsWith("_effect")));
             Map<String,AnimationClip> clips=new LinkedHashMap<>();
             for(JsonElement entry:data.getAsJsonArray("animations")) {
                 AnimationClip clip=AnimationClip.parse(entry.getAsJsonObject());clips.put(clip.name(),clip);
@@ -77,37 +79,59 @@ public final class BlockbenchRig {
     }
     private static float value(JsonObject object,String key,float fallback){return object==null?fallback:AnimationClip.number(object.get(key),fallback);}
     private static Node node(JsonObject outline,Map<String,JsonObject> groups,Map<String,JsonObject> elements,
-                             List<Texture> textures,Map<String,Node> nodes,int inheritedArm) {
+                             List<Texture> textures,Map<String,Node> nodes,int inheritedArm,boolean firstPerson) {
         String id=outline.get("uuid").getAsString();JsonObject group=groups.getOrDefault(id,outline);
         String name=group.has("name")?group.get("name").getAsString():id;
         int arm=(name.equals("braco_direito") || name.equals("braco_direita"))?1:name.equals("braco_esquerdo")?-1:inheritedArm;
         List<Node> children=new ArrayList<>();List<Cube> cubes=new ArrayList<>();
         for(JsonElement child:outline.getAsJsonArray("children")){
-            if(child.isJsonObject())children.add(node(child.getAsJsonObject(),groups,elements,textures,nodes,arm));
+            if(child.isJsonObject())children.add(node(child.getAsJsonObject(),groups,elements,textures,nodes,arm,firstPerson));
             else {
                 JsonObject element=elements.get(child.getAsString());
-                if(element!=null&&(!element.has("export")||element.get("export").getAsBoolean())){cubes.add(cube(element,textures));}
+                if(element!=null&&(!element.has("export")||element.get("export").getAsBoolean())){cubes.add(cube(element,textures,firstPerson));}
             }
         }
         Node result=new Node(id,name,AnimationClip.vector(group.getAsJsonArray("origin"),0),
                 AnimationClip.vector(group.getAsJsonArray("rotation"),0),AnimationClip.vector(group.getAsJsonArray("scale"),1),
                 List.copyOf(children),List.copyOf(cubes),arm);nodes.put(id,result);return result;
     }
-    private static Cube cube(JsonObject data,List<Texture> textures) {
+    private static boolean textured(JsonObject faces, String key) {
+        var face = faces.getAsJsonObject(key);
+        return face != null && face.has("texture") && !face.get("texture").isJsonNull();
+    }
+    private static Cube cube(JsonObject data,List<Texture> textures,boolean firstPerson) {
         Vector3f from=AnimationClip.vector(data.getAsJsonArray("from"),0),to=AnimationClip.vector(data.getAsJsonArray("to"),0);
         float[][] points={{from.x,from.y,from.z},{to.x,from.y,from.z},{to.x,to.y,from.z},{from.x,to.y,from.z},
                 {from.x,from.y,to.z},{to.x,from.y,to.z},{to.x,to.y,to.z},{from.x,to.y,to.z}};
         List<Quad> quads=new ArrayList<>();JsonObject faces=data.getAsJsonObject("faces");
         if(faces!=null)for(int f=0;f<FACES.length;f++) {
+            // These planes are rendered without culling. The reverse UV often points to a blank atlas tile.
+            if (firstPerson && textures.size() == 1 && !textures.get(0).skin
+                    && textures.get(0).location.getPath().startsWith("textures/ritual_effects/")
+                    && ((f == 4 && from.y == to.y && textured(faces, "up"))
+                    || (f == 1 && from.z == to.z && textured(faces, "north"))
+                    || (f == 2 && from.x == to.x && textured(faces, "east")))) continue;
             JsonObject face=faces.getAsJsonObject(FACES[f]);
             if(face==null||!face.has("texture")||face.get("texture").isJsonNull())continue;
             int texture=face.get("texture").getAsInt();if(texture<0||texture>=textures.size())continue;
             JsonArray rect=face.getAsJsonArray("uv");if(rect==null||rect.size()<4)continue;
             float u1=AnimationClip.number(rect.get(0),0),v1=AnimationClip.number(rect.get(1),0),u2=AnimationClip.number(rect.get(2),0),v2=AnimationClip.number(rect.get(3),0);
-            float[][] uv=(f==0||f==3||f==5)?new float[][]{{u1,v2},{u1,v1},{u2,v1},{u2,v2}}:new float[][]{{u1,v2},{u2,v2},{u2,v1},{u1,v1}};
-            int turns=Math.floorMod((int)value(face,"rotation",0)/90,4);
-            for(int n=0;n<turns;n++)uv=new float[][]{uv[3],uv[0],uv[1],uv[2]};
-            float[][] quad=new float[4][];for(int n=0;n<4;n++)quad[n]=points[INDICES[f][n]];
+            int turns = Math.floorMod((int)value(face,"rotation",0)/90,4);
+            float[][] uv;
+            int[] indices;
+            if (firstPerson) {
+                float[][] corners = {{u1,v1},{u1,v2},{u2,v2},{u2,v1}};
+                uv = new float[4][];
+                for (int vertex = 0; vertex < 4; vertex++) uv[vertex] = corners[(vertex + turns) % 4];
+                indices = FIRST_PERSON_FACES[f];
+            } else {
+                uv = (f==0||f==3||f==5) ? new float[][]{{u1,v2},{u1,v1},{u2,v1},{u2,v2}}
+                        : new float[][]{{u1,v2},{u2,v2},{u2,v1},{u1,v1}};
+                for(int n=0;n<turns;n++) uv=new float[][]{uv[3],uv[0],uv[1],uv[2]};
+                indices = INDICES[f];
+            }
+            float[][] quad=new float[4][];
+            for(int n=0;n<4;n++) quad[n]=points[indices[n]];
             Vector3f normal=new Vector3f(quad[1]).sub(new Vector3f(quad[0])).cross(new Vector3f(quad[2]).sub(new Vector3f(quad[0])));
             if(normal.lengthSquared()<.000001F)continue;normal.normalize();
             quads.add(new Quad(quad,uv,texture,normal));
@@ -123,10 +147,15 @@ public final class BlockbenchRig {
                         clip, time, skipLeftArm, mirrored, thirdPerson));
     }
 
+    public void renderEffect(PoseStack pose, MultiBufferSource buffers, int light, AnimationClip clip, float time) {
+        var pass = new RenderPass(buffers, null, null, false);
+        for (Node node : roots) renderNode(node, new Vector3f(), pose, pass, light, clip, time, false, false);
+    }
+
     private record RenderPass(MultiBufferSource buffers, AbstractClientPlayer player, VertexConsumer overlay, boolean foil) {
         VertexConsumer vertices(Texture texture) {
             if (overlay != null) return overlay;
-            var type = RenderType.entityCutoutNoCull(texture.skin ? player.getSkinTextureLocation() : texture.location);
+            var type = player == null ? RenderType.entityTranslucent(texture.location) : RenderType.entityCutoutNoCull(texture.skin ? player.getSkinTextureLocation() : texture.location);
             return foil && !texture.skin ? ItemRenderer.getFoilBufferDirect(buffers, type, false, true) : buffers.getBuffer(type);
         }
     }
@@ -137,7 +166,11 @@ public final class BlockbenchRig {
             Node body = named("body");
             pose.pushPose();
             transform(body, new Vector3f(), clip, time, pose);
-            renderNode(named("weapon_right"), body.origin, pose, pass, light, clip, time, false, mirrored);
+            if (named("weapon_right") == null && named("tudo") != null) {
+                Node arm = named("right_arm");
+                transform(arm, body.origin, clip, time, pose);
+                renderNode(named("tudo"), arm.origin, pose, pass, light, clip, time, false, mirrored);
+            } else renderNode(named("weapon_right"), body.origin, pose, pass, light, clip, time, false, mirrored);
             pose.popPose();
         } else {
             for (Node node : roots) renderNode(node, new Vector3f(), pose, pass, light, clip, time, skipLeftArm, mirrored);

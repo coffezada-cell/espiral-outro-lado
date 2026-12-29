@@ -53,6 +53,7 @@ public final class CarnicalEntity extends ElementalMonsterEntity {
     private static final double MAX_HEALTH = 2000.0D;
     private static final String HEALTH_SCALED_TAG = "EspiralHealthScaled";
     private static final float[][] ATTACK_DAMAGE = {{10.5F, 17.0F, 23.5F}, {11.5F, 17.0F, 22.5F}};
+    private final CompelledGaze hypnosis = new CompelledGaze();
     private final Map<UUID, Integer> trappedPlayers = new HashMap<>();
     private BlockPos ritualSlate;
     private int slateContactTicks;
@@ -100,6 +101,7 @@ public final class CarnicalEntity extends ElementalMonsterEntity {
         if (ritualAnimationTicks > 0) ritualAnimationTicks--;
         if (attackAnimationTicks > 0) attackAnimationTicks--;
         if (level().isClientSide || !isAlive()) return;
+        hypnosis.tick(this);
         drainEffortForStaringPlayers();
         if (headHurtbox == null || headHurtbox.isRemoved()) {
             CarnicalHeadHurtbox candidate = ModEntities.CARNICAL_HEAD.create(level());
@@ -168,7 +170,7 @@ public final class CarnicalEntity extends ElementalMonsterEntity {
         AABB visibleBody = getBoundingBox().minmax(firearmHeadBounds());
         for (ServerPlayer player : ((ServerLevel) level()).getEntitiesOfClass(ServerPlayer.class,
                 visibleBody.inflate(14.0D), candidate -> candidate.isAlive()
-                        && !candidate.isCreative() && !candidate.isSpectator()
+                        && !candidate.isCreative() && !candidate.isSpectator() && !hypnosis.affects(candidate)
                         && distanceToSqr(candidate) <= 14.0D * 14.0D)) {
             Vec3 eyes = player.getEyePosition();
             var intersection = visibleBody.clip(eyes, eyes.add(player.getLookAngle().scale(14.0D)));
@@ -203,13 +205,14 @@ public final class CarnicalEntity extends ElementalMonsterEntity {
     }
 
     private void castRitual() {
+        if (hasEffect(dev.espiral.arsenal.registry.ModEffects.BROKEN)) return;
         if (!(level() instanceof ServerLevel server)) return;
         var players = server.getEntitiesOfClass(Player.class, getBoundingBox().inflate(18.0D),
                 player -> player.isAlive() && !player.isSpectator());
         if (players.isEmpty()) return;
         server.broadcastEntityEvent(this, (byte) 82);
         playSound(SoundEvents.EVOKER_PREPARE_SUMMON, 1.0F, 0.8F);
-        switch (random.nextInt(5)) {
+        switch (random.nextInt(6)) {
             case 0 -> players.forEach(player -> {
                 ((AttachmentTarget) player).setAttached(ModAttachments.CARNICAL_DEVANEIO_UNTIL,
                         server.getGameTime() + 200L);
@@ -236,6 +239,11 @@ public final class CarnicalEntity extends ElementalMonsterEntity {
             }
             case 3 -> players.forEach(player -> player.addEffect(
                     new MobEffectInstance(ModEffects.FRIGHTENED, 120, 0)));
+            case 4 -> players.forEach(player -> {
+                if (!(player instanceof ServerPlayer victim) || victim.isCreative() || !hasLineOfSight(victim)) return;
+                hypnosis.apply(this, victim);
+                EffortManager.set(victim, EffortManager.getCurrent(victim) - 6, EffortManager.getMax(victim));
+            });
             default -> players.forEach(player -> player.addEffect(
                     new MobEffectInstance(MobEffects.BLINDNESS, 200, 0)));
         }
@@ -308,8 +316,9 @@ public final class CarnicalEntity extends ElementalMonsterEntity {
         double oldMax = tag.getBoolean(HEALTH_SCALED_TAG)
                 ? getAttribute(Attributes.MAX_HEALTH).getBaseValue() : 250.0D;
         float oldHealth = getHealth();
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(MAX_HEALTH);
-        if (oldMax > 0.0D) setHealth((float) Math.min(MAX_HEALTH, oldHealth * MAX_HEALTH / oldMax));
+        double scaledMax = MAX_HEALTH * dev.espiral.arsenal.system.StructureMobScaling.damageMultiplier(this);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(scaledMax);
+        if (oldMax > 0.0D) setHealth((float) Math.min(scaledMax, oldHealth * scaledMax / oldMax));
         hordeSummoned = tag.getBoolean("HordeSummoned");
         ritualCooldown = Math.max(0, tag.getInt("RitualCooldown"));
         slateContactTicks = Math.max(0, tag.getInt("SlateContactTicks"));

@@ -41,8 +41,4 @@ public final class AnimatedGlyphParticle extends TextureSheetParticle {
                 new AnimatedGlyphParticle(level, x, y, z, sprites, 0.32F);
     }
 
-    public static ParticleProvider<SimpleParticleType> energyRay(SpriteSet sprites) {
-        return (type, level, x, y, z, dx, dy, dz) ->
-                new AnimatedGlyphParticle(level, x, y, z, sprites, 0.24F);
-    }
 }

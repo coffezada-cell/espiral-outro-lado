@@ -70,6 +70,7 @@ public class PlayerLinkedBenchBlock extends HorizontalDirectionalBlock {
                 case SKILLS -> "menu.espiral_arsenal.training";
                 case RITUALS -> "menu.espiral_arsenal.ritualistic";
                 case MODIFICATIONS -> "menu.espiral_arsenal.modification";
+                case MELEE_MODIFICATIONS -> "block.espiral_arsenal.bancada_modificadora_sb";
                 case CURSES -> "menu.espiral_arsenal.curse";
             });
             if (type == PlayerLinkedContainer.Type.RITUALS) {
@@ -108,8 +109,12 @@ public class PlayerLinkedBenchBlock extends HorizontalDirectionalBlock {
                     }
                 });
             } else {
-                UpgradeBenchMenu.Kind kind = type == PlayerLinkedContainer.Type.MODIFICATIONS
-                        ? UpgradeBenchMenu.Kind.MODIFICATION : UpgradeBenchMenu.Kind.CURSE;
+                UpgradeBenchMenu.Kind kind = switch (type) {
+                    case MODIFICATIONS -> UpgradeBenchMenu.Kind.MODIFICATION;
+                    case MELEE_MODIFICATIONS -> UpgradeBenchMenu.Kind.MELEE_MODIFICATION;
+                    case CURSES -> UpgradeBenchMenu.Kind.CURSE;
+                    default -> throw new IllegalStateException("Unexpected upgrade bench: " + type);
+                };
                 serverPlayer.openMenu(new ExtendedScreenHandlerFactory() {
                     @Override
                     public void writeScreenOpeningData(ServerPlayer openingPlayer, FriendlyByteBuf buffer) {

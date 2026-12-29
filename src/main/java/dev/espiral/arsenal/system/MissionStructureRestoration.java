@@ -28,22 +28,25 @@ public final class MissionStructureRestoration {
 
     public static boolean restore(ServerLevel level, BlockPos totem, String mission) {
         String templateName = mission.equals("carnical") ? "casa_carnical" : mission;
+        SurfaceTemplatePiece surface = findMissionPiece(level, totem, mission);
+        if (surface == null || !surface.restoreMissionTemplate(level,
+                EspiralArsenal.id("missions/" + templateName + "_missao"))) return false;
+        enforceSingleMiniboss(level, surface.getBoundingBox(), mission);
+        return placeDocuments(level, surface.getBoundingBox(), mission);
+    }
+
+    static SurfaceTemplatePiece findMissionPiece(ServerLevel level, BlockPos pos, String mission) {
+        String templateName = mission.equals("carnical") ? "casa_carnical" : mission;
         ResourceLocation expected = EspiralArsenal.id("missions/" + templateName);
-        ResourceLocation active = EspiralArsenal.id("missions/" + templateName + "_missao");
-        for (var structure : level.structureManager().getAllStructuresAt(totem).keySet()) {
-            StructureStart start = level.structureManager().getStructureWithPieceAt(totem, structure);
+        for (var structure : level.structureManager().getAllStructuresAt(pos).keySet()) {
+            StructureStart start = level.structureManager().getStructureWithPieceAt(pos, structure);
             if (!start.isValid()) continue;
             for (var piece : start.getPieces()) {
-                if (!(piece instanceof SurfaceTemplatePiece surface)
-                        || !expected.equals(surface.missionTemplateId())
-                        || !surface.getBoundingBox().isInside(totem)) continue;
-                if (!surface.restoreMissionTemplate(level, active)) return false;
-                enforceSingleMiniboss(level, surface.getBoundingBox(), mission);
-                if (!placeDocuments(level, surface.getBoundingBox(), mission)) return false;
-                return true;
+                if (piece instanceof SurfaceTemplatePiece surface && expected.equals(surface.missionTemplateId())
+                        && surface.getBoundingBox().isInside(pos)) return surface;
             }
         }
-        return false;
+        return null;
     }
 
     /** Cleans up duplicates left by older versions and repeated activations. */
@@ -83,7 +86,7 @@ public final class MissionStructureRestoration {
 
         List<BlockPos> placed = new ArrayList<>(authored.size());
         for (BlockPos pos : authored) {
-            level.setBlock(pos, level.getBlockState(pos).setValue(MissionDocumentBlock.INDEX, placed.size() % 5), 3);
+            level.setBlock(pos, document.defaultBlockState().setValue(MissionDocumentBlock.INDEX, placed.size() % 5), 3);
             placed.add(pos);
         }
         if (placed.size() >= 5) return true;

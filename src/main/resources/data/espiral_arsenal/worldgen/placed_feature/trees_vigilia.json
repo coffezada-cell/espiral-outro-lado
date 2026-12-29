@@ -24,13 +24,7 @@
       "predicate": {
         "type": "minecraft:would_survive",
         "state": {
-          "Name": "espiral_arsenal:vigilia_propagule",
-          "Properties": {
-            "age": "0",
-            "hanging": "false",
-            "stage": "0",
-            "waterlogged": "false"
-          }
+          "Name": "minecraft:mangrove_propagule"
         }
       }
     }

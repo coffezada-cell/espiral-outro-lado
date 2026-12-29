@@ -1,5 +1,7 @@
 package dev.espiral.arsenal.entity;
 
+import dev.espiral.arsenal.system.SludgeDeathLoot;
+import dev.espiral.arsenal.registry.ModItems;
 import dev.espiral.arsenal.registry.ModEntities;
 import dev.espiral.arsenal.system.DamageSystem;
 import net.minecraft.nbt.CompoundTag;
@@ -8,7 +10,11 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -20,8 +26,6 @@ public final class DeadSludgeSkeletonEntity extends Monster {
     private static final EntityDataAccessor<Boolean> ROOTED =
             SynchedEntityData.defineId(DeadSludgeSkeletonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> STAGE =
-            SynchedEntityData.defineId(DeadSludgeSkeletonEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> AFOGADO_TEXTURE =
             SynchedEntityData.defineId(DeadSludgeSkeletonEntity.class, EntityDataSerializers.INT);
     private int lifeTicks;
     private int localStage = 1;
@@ -38,7 +42,6 @@ public final class DeadSludgeSkeletonEntity extends Monster {
         super.defineSynchedData();
         entityData.define(ROOTED, false);
         entityData.define(STAGE, 1);
-        entityData.define(AFOGADO_TEXTURE, 0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -50,11 +53,6 @@ public final class DeadSludgeSkeletonEntity extends Monster {
 
     public boolean isRooted() { return getType() == ModEntities.DEAD_ROOTED || entityData.get(ROOTED); }
     public void setRooted(boolean rooted) { entityData.set(ROOTED, rooted); }
-    public boolean isAfogado() {
-        return getType() == ModEntities.DEAD_AFOGADO || getType() == ModEntities.DEAD_CRAWLING_AFOGADO;
-    }
-    public int afogadoTexture() { return entityData.get(AFOGADO_TEXTURE); }
-    public void setAfogadoTexture(int value) { entityData.set(AFOGADO_TEXTURE, Mth.clamp(value, 0, 1)); }
     public int stage() { return entityData.get(STAGE); }
     public int stageAnimationTicks() { return stageAnimationTicks; }
     /** Retroceder Espiral: advance the remains toward resurrection at twice the normal pace. */
@@ -63,11 +61,6 @@ public final class DeadSludgeSkeletonEntity extends Monster {
     @Override public boolean isPushable() { return false; }
 
     @Override public void tick() {
-        // Retain legacy registry IDs so old saves load, then retire the removed drowned corpses.
-        if (!level().isClientSide && isAfogado()) {
-            discard();
-            return;
-        }
         super.tick();
         if (level().isClientSide) {
             if (localStage != stage()) {
@@ -91,10 +84,6 @@ public final class DeadSludgeSkeletonEntity extends Monster {
 
     private void revive() {
         if (!(level() instanceof ServerLevel serverLevel)) return;
-        if (isAfogado()) {
-            discard();
-            return;
-        }
         EntityType<? extends SludgeSkeletonEntity> type =
                 isRooted() ? ModEntities.ROOTED : ModEntities.SLUDGE_SKELETON;
         SludgeSkeletonEntity skeleton = type.create(serverLevel);
@@ -107,6 +96,19 @@ public final class DeadSludgeSkeletonEntity extends Monster {
         discard();
     }
 
+    @Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        var held = player.getItemInHand(hand);
+        if (!held.is(Items.FLINT_AND_STEEL) || !isAlive()) return super.mobInteract(player, hand);
+        if (!level().isClientSide) {
+            var fire = new DamageSource(damageSources().onFire().typeHolder(), player);
+            if (hurt(fire, Float.MAX_VALUE)) {
+                playSound(SoundEvents.FLINTANDSTEEL_USE, 1.0F, 1.0F);
+                held.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(hand));
+            }
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
     @Override public boolean hurt(DamageSource source, float amount) {
         if (!source.is(DamageTypeTags.IS_FIRE)
                 && !"fireworks".equals(source.getMsgId())
@@ -116,13 +118,14 @@ public final class DeadSludgeSkeletonEntity extends Monster {
 
     @Override protected void dropCustomDeathLoot(DamageSource source, int looting, boolean killedByPlayer) {
         super.dropCustomDeathLoot(source, looting, killedByPlayer);
-        if (!isAfogado()) dev.espiral.arsenal.system.SludgeDeathLoot.drop(this, isRooted(), looting);
+        spawnAtLocation(ModItems.CHAVE_MORTE);
+        spawnAtLocation(ModItems.RELATORIO_DE_MISSAO);
+        SludgeDeathLoot.drop(this, isRooted(), looting);
     }
 
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Rooted", isRooted());
-        if (isAfogado()) tag.putInt("AfogadoTexture", afogadoTexture());
         tag.putInt("LifeTicks", lifeTicks);
         tag.putBoolean("AcceleratedRevival", acceleratedRevival);
     }
@@ -130,7 +133,6 @@ public final class DeadSludgeSkeletonEntity extends Monster {
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         setRooted(tag.getBoolean("Rooted"));
-        if (isAfogado()) setAfogadoTexture(tag.getInt("AfogadoTexture"));
         lifeTicks = Math.max(0, tag.getInt("LifeTicks"));
         acceleratedRevival = tag.getBoolean("AcceleratedRevival");
         setStage(lifeTicks < 400 ? 1 : lifeTicks < 900 ? 2 : lifeTicks < 1100 ? 3 : 4);

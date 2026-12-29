@@ -8,8 +8,8 @@ public final class VerissimoMissionGate {
                                    boolean sanatorioIssued, boolean aracnasitaIssued,
                                    boolean carnicalIssued) {
         if (!sanatorioIssued && completedSamuelQuests >= 4) return "sanatorio";
-        if (sanatorioCompleted && amalgamaCompleted && !aracnasitaIssued) return "aracnasita";
-        if (aracnasitaCompleted && !carnicalIssued) return "carnical";
+        if (sanatorioIssued && sanatorioCompleted && amalgamaCompleted && !aracnasitaIssued) return "aracnasita";
+        if (aracnasitaIssued && aracnasitaCompleted && !carnicalIssued) return "carnical";
         return null;
     }
 }

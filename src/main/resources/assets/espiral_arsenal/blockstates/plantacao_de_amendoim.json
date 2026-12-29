@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "espiral_arsenal:block/amendoim_fase1"
+    },
+    "age=1": {
+      "model": "espiral_arsenal:block/amendoim_fase1"
+    },
+    "age=2": {
+      "model": "espiral_arsenal:block/amendoim_fase2"
+    },
+    "age=3": {
+      "model": "espiral_arsenal:block/amendoim_fase2"
+    },
+    "age=4": {
+      "model": "espiral_arsenal:block/amendoim_fase3"
+    },
+    "age=5": {
+      "model": "espiral_arsenal:block/amendoim_fase3"
+    },
+    "age=6": {
+      "model": "espiral_arsenal:block/amendoim_fase4"
+    },
+    "age=7": {
+      "model": "espiral_arsenal:block/amendoim_fase5"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "espiral_arsenal:mob_effect/blood_armor"
+    "layer0": "espiral_arsenal:item/icone_efeito_armadura_sangue"
   }
 }

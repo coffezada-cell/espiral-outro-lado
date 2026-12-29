@@ -46,7 +46,7 @@ import java.util.UUID;
 
 public final class OrderNpcEntity extends AbstractVillager {
     public static final long MISSION_REFRESH_TICKS = 20L * 60L * 20L;
-    private static final int SHOP_VERSION = 9;
+    private static final int SHOP_VERSION = 13;
     private static final double MAX_HEALTH = 100.0D;
     private static final float TURN_SPEED = 10.0F;
     private final MerchantOffers[] shops = new MerchantOffers[2];
@@ -84,7 +84,13 @@ public final class OrderNpcEntity extends AbstractVillager {
         if (getType() == ModEntities.IVETE_BARISTA) return OrderNpcKind.IVETE_BARISTA;
         if (getType() == ModEntities.MARCELA) return OrderNpcKind.MARCELA;
         if (getType() == ModEntities.SAMUEL) return OrderNpcKind.SAMUEL;
+        if (getType() == ModEntities.AARON) return OrderNpcKind.AARON;
         return OrderNpcKind.VERISSIMO;
+    }
+
+    @Override public Component getName() {
+        Component name = super.getName();
+        return kind() == OrderNpcKind.AARON ? name.copy().withStyle(net.minecraft.ChatFormatting.RED) : name;
     }
 
     @Override protected void registerGoals() {}
@@ -187,42 +193,78 @@ public final class OrderNpcEntity extends AbstractVillager {
     }
 
     public boolean select(ServerPlayer player, int choice) {
-        if (choice < 0 || (choice > (kind() == OrderNpcKind.VERISSIMO || kind() == OrderNpcKind.AGATHA ? 3 : 2)
+        if (choice < 0 || (choice > (kind() == OrderNpcKind.AARON || kind() == OrderNpcKind.AGATHA ? 3 : 2)
                 && (choice < 10 || choice > 12)) || !isAlive() || player.level() != level()
                 || distanceToSqr(player) > 64.0D || NpcDialogueManager.isTalking(player)) return false;
         if (kind() == OrderNpcKind.MARCELA && choice == 1) return false;
+        if (kind() == OrderNpcKind.VERISSIMO && choice == 3) return false;
         if (kind() == OrderNpcKind.IVETE_BARISTA && choice != 0) return false;
-        if (kind() == OrderNpcKind.AGATHA && choice == 3 && !NexSystem.canTranscend(player)) return false;
-        if (choice != 2 && !NpcDialogueManager.introduced(player, kind())) return false;
+        boolean transcend = kind() == OrderNpcKind.AGATHA && choice == 3;
+        if (choice != 2 && !transcend && !NpcDialogueManager.introduced(player, kind())) return false;
         if (choice >= 10 && choice < 13
                 && choice - 10 >= dev.espiral.arsenal.system.NpcDialogueData.helpLabels(kind()).size()) return false;
         player.closeContainer();
         if (choice >= 10) {
             NpcDialogueManager.speak(player, this, dev.espiral.arsenal.system.NpcDialogueData.help(kind(), choice - 10));
-        } else if (kind() == OrderNpcKind.VERISSIMO && choice == 3) {
+        } else if (kind() == OrderNpcKind.AARON && choice == 1) {
             dev.espiral.arsenal.network.ModNetworking.openDailyQuests(player);
+        } else if (kind() == OrderNpcKind.AARON && choice == 3) {
+            var container = new dev.espiral.arsenal.menu.PlayerLinkedContainer(player, dev.espiral.arsenal.menu.PlayerLinkedContainer.Type.SKILLS);
+            player.openMenu(new ExtendedScreenHandlerFactory() {
+                public void writeScreenOpeningData(ServerPlayer openingPlayer, FriendlyByteBuf buffer) {
+                    buffer.writeBlockPos(blockPosition()); buffer.writeVarInt(container.unlockedSlots());
+                }
+                public Component getDisplayName() { return Component.translatable("menu.espiral_arsenal.training"); }
+                public AbstractContainerMenu createMenu(int id, Inventory inventory, Player openingPlayer) {
+                    return dev.espiral.arsenal.menu.PlayerLinkedMenu.forNpc(id, inventory, container, OrderNpcEntity.this);
+                }
+            });
         } else if (kind() == OrderNpcKind.SAMUEL && choice == 0) {
             dev.espiral.arsenal.network.ModNetworking.openSamuelMonitor(player);
         } else if (kind() == OrderNpcKind.VERISSIMO && choice == 0) {
             if (NexSystem.canTrain(player)) NexSystem.beginTraining(player, this);
-            else MissionProgress.onVerissimoMissionSelected(player, this);
-        } else if (kind() == OrderNpcKind.AGATHA && choice == 3 && NexSystem.canTranscend(player)) {
+            else dev.espiral.arsenal.system.Campaign.open(player, this);
+        } else if (kind() == OrderNpcKind.AGATHA && choice == 3) {
             NexSystem.beginTranscend(player, this);
         } else if (choice == 2) {
             dev.espiral.arsenal.system.DailyQuests.npc(player, kind());
             NpcDialogueManager.talk(player, this);
         } else {
             refreshMissionsIfNeeded();
-            NpcTradeSession session = new NpcTradeSession(player, offersForShop(choice),
+            boolean iveteArmory = kind() == OrderNpcKind.IVETE;
+            boolean items = kind() == OrderNpcKind.AGATHA && choice == 1;
+            if (items) offersForShop(0);
+            long deadline = nextMissionRefresh;
+            int nex = NexSystem.nex(player);
+            boolean aaronSkills = kind() == OrderNpcKind.AARON && choice == 0;
+            var discount = dev.espiral.arsenal.system.DailyQuests.discountState(player);
+            int tier = iveteArmory ? NpcTrades.iveteWeaponTier(NexSystem.nex(player)) : 0;
+            // Weapon offers belong to the buyer, including for NPCs with an older saved catalog.
+            MerchantOffers catalog = aaronSkills ? NpcTrades.aaronSkills(discount.completed(), discount.allCompleted())
+                    : items ? NpcTrades.rotatingItems(nex, deadline ^ getUUID().getLeastSignificantBits())
+                    : iveteArmory ? (choice == 0 ? NpcTrades.protections(tier) : NpcTrades.iveteWeapons(tier))
+                    : offersForShop(choice);
+            NpcTradeSession session = new NpcTradeSession(player, catalog,
                     () -> isAlive() && player.isAlive() && player.level() == level()
-                            && distanceToSqr(player) <= 64.0D,
+                            && distanceToSqr(player) <= 64.0D
+                            && (!items || (level().getGameTime() < deadline && NexSystem.nex(player) == nex))
+                            && (!iveteArmory || tier == NpcTrades.iveteWeaponTier(NexSystem.nex(player)))
+                            && (!aaronSkills || discount.equals(dev.espiral.arsenal.system.DailyQuests.discountState(player))),
                     offer -> notifySessionTrade(player, choice, offer), this::notifyTradeUpdated,
                     getNotifyTradeSound());
             applyPlayerCooldowns(player, choice, session.getOffers());
             session.openTradingScreen(player,
                     Component.translatable("menu.espiral_arsenal.npc_" + kind().id() + "_" + choice), 1);
+            if (kind() == OrderNpcKind.AGATHA || kind() == OrderNpcKind.VERISSIMO)
+                dev.espiral.arsenal.network.ModNetworking.syncNpcShopCycle(player, shopRefreshDeadline(choice));
         }
         return true;
+    }
+
+    /** Negative means this catalog is fixed. Positive values are authoritative world game ticks. */
+    public long shopRefreshDeadline(int shop) {
+        return kind() == OrderNpcKind.AGATHA
+                || kind() == OrderNpcKind.VERISSIMO && shop == 1 ? nextMissionRefresh : -1L;
     }
 
     private void refreshMissionsIfNeeded() {
@@ -253,7 +295,16 @@ public final class OrderNpcEntity extends AbstractVillager {
         return shops[shop];
     }
 
+    private final Map<UUID, Map<String, Integer>> baristaPurchases = new HashMap<>();
+
     private void applyPlayerCooldowns(ServerPlayer player, int shop, MerchantOffers offers) {
+        if (kind() == OrderNpcKind.IVETE_BARISTA && shop == 0) {
+            Map<String, Integer> purchases = baristaPurchases.getOrDefault(player.getUUID(), Map.of());
+            for (MerchantOffer offer : offers) {
+                int used = purchases.getOrDefault(BuiltInRegistries.ITEM.getKey(offer.getResult().getItem()).toString(), 0);
+                for (int i = offer.getUses(); i < Math.min(3, used); i++) offer.increaseUses();
+            }
+        }
         if (kind() == OrderNpcKind.AGATHA && shop == 0) {
             Map<String, Long> cooldowns = agathaRitualCooldowns.get(player.getUUID());
             if (cooldowns != null) {
@@ -268,6 +319,11 @@ public final class OrderNpcEntity extends AbstractVillager {
 
     private void notifySessionTrade(ServerPlayer player, int shop, MerchantOffer offer) {
         super.notifyTrade(offer);
+        if (kind() == OrderNpcKind.IVETE_BARISTA && shop == 0) {
+            String id = BuiltInRegistries.ITEM.getKey(offer.getResult().getItem()).toString();
+            baristaPurchases.computeIfAbsent(player.getUUID(), ignored -> new HashMap<>())
+                    .merge(id, 1, (previous, added) -> Math.min(3, previous + added));
+        }
         net.minecraft.advancements.CriteriaTriggers.TRADE.trigger(player, this, offer.getResult());
         if (kind() == OrderNpcKind.AGATHA && shop == 0
                 && offer.getResult().getItem() instanceof RitualPaperItem) {
@@ -284,6 +340,13 @@ public final class OrderNpcEntity extends AbstractVillager {
         for (int index = 0; index < shops.length; index++) {
             if (shops[index] != null) tag.put("EspiralShop" + index, shops[index].createTag());
         }
+        CompoundTag foodPurchases = new CompoundTag();
+        for (var entry : baristaPurchases.entrySet()) {
+            CompoundTag purchases = new CompoundTag();
+            entry.getValue().forEach(purchases::putInt);
+            foodPurchases.put(entry.getKey().toString(), purchases);
+        }
+        tag.put("EspiralBaristaPurchases", foodPurchases);
         tag.putInt("EspiralNpcShopVersion", SHOP_VERSION);
         tag.putLong("EspiralMissionRefresh", nextMissionRefresh);
         tag.putBoolean("EspiralSamuelAlternateMaps", samuelAlternateMaps);
@@ -310,8 +373,26 @@ public final class OrderNpcEntity extends AbstractVillager {
             shops[index] = tag.contains("EspiralShop" + index, 10)
                     ? new MerchantOffers(tag.getCompound("EspiralShop" + index)) : null;
         }
+        if (kind() == OrderNpcKind.SAMUEL && shops[1] != null && tag.getInt("EspiralNpcShopVersion") < 13
+                && shops[1].stream().noneMatch(offer -> offer.getResult().is(dev.espiral.arsenal.registry.ModItems.WALK_QUEST))) {
+            NpcTrades.addWalkQuest(shops[1]);
+        }
         nextMissionRefresh = tag.getLong("EspiralMissionRefresh");
         samuelAlternateMaps = tag.getBoolean("EspiralSamuelAlternateMaps");
+        baristaPurchases.clear();
+        CompoundTag foodPurchases = tag.getCompound("EspiralBaristaPurchases");
+        for (String playerId : foodPurchases.getAllKeys()) {
+            try {
+                Map<String, Integer> purchases = new HashMap<>();
+                CompoundTag saved = foodPurchases.getCompound(playerId);
+                for (String item : saved.getAllKeys()) purchases.put(item, Mth.clamp(saved.getInt(item), 0, 3));
+                baristaPurchases.put(UUID.fromString(playerId), purchases);
+            } catch (IllegalArgumentException ignored) { }
+        }
+        if (kind() == OrderNpcKind.MARCELA && tag.getInt("EspiralNpcShopVersion") < 11)
+            shops[0] = null;
+        if (kind() == OrderNpcKind.IVETE_BARISTA && tag.getInt("EspiralNpcShopVersion") < 12)
+            shops[0] = null;
         agathaRitualCooldowns.clear();
         CompoundTag cooldowns = tag.getCompound("EspiralAgathaRitualCooldowns");
         for (String playerId : cooldowns.getAllKeys()) {

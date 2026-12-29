@@ -4,6 +4,7 @@ import dev.espiral.arsenal.data.ModAttachments;
 import dev.espiral.arsenal.registry.ModBlocks;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.ArrayList;
@@ -12,8 +13,6 @@ import java.util.List;
 
 /** One persistent deadline per structure, shared by all its consuming flames. */
 public final class ConsumingFlames {
-    public static final long RESPAWN_DELAY = 2L * 60 * 60 * 20;
-
     private ConsumingFlames() {}
 
     public static void update(ServerLevel level, BlockPos pos) {
@@ -31,12 +30,25 @@ public final class ConsumingFlames {
         }
         var times = world.getAttachedOrCreate(ModAttachments.CONSUMING_STRUCTURE_TIMES);
         Long deadline = times.get(key);
+        long interval = StructureRespawnSettings.intervalTicks(level.getServer());
         if (deadline == null) {
-            setDeadline(level, key, level.getGameTime() + RESPAWN_DELAY);
-        } else if (level.getGameTime() >= deadline
+            setDeadline(level, key, level.getGameTime() + interval);
+        } else if (StructureRespawnSettings.enabled(level.getServer()) && level.getGameTime() >= deadline
                 && StructureMobEntries.refillFromConsumingFlame(level, pos)) {
             // Deferred while unloaded or unoccupied. A missed interval never queues a catch-up burst.
-            setDeadline(level, key, level.getGameTime() + RESPAWN_DELAY);
+            setDeadline(level, key, level.getGameTime() + interval);
+        }
+    }
+
+    /** Keep the last refill/start time while changing its interval. Touches saved metadata only. */
+    static void reschedule(MinecraftServer server, long previousTicks, long nextTicks) {
+        for (ServerLevel level : server.getAllLevels()) {
+            AttachmentTarget world = (AttachmentTarget) level;
+            var old = world.getAttachedOrCreate(ModAttachments.CONSUMING_STRUCTURE_TIMES);
+            if (old.isEmpty()) continue;
+            var updated = new HashMap<String, Long>();
+            old.forEach((key, deadline) -> updated.put(key, deadline - previousTicks + nextTicks));
+            world.setAttached(ModAttachments.CONSUMING_STRUCTURE_TIMES, java.util.Map.copyOf(updated));
         }
     }
 

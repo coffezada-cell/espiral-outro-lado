@@ -1,0 +1,10 @@
+allprojects { afterEvaluate {
+ sourceSets { doorChancesQa {
+  java.srcDirs=['tools/tests']; java.include 'DoorChancesServerProbe.java'
+  resources.srcDirs=['tools/tests/door-chances/resources']
+  compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+  runtimeClasspath += compileClasspath
+ }}
+ loom { mods {door_chances_qa {sourceSet sourceSets.doorChancesQa}}; runs {server {runDir 'work/qa/door-chances/run'; programArgs 'nogui'}} }
+ tasks.named('runServer'){dependsOn tasks.named('doorChancesQaClasses');classpath+=sourceSets.doorChancesQa.output;systemProperty 'fabric.addMods',sourceSets.doorChancesQa.output.files.collect{it.absolutePath}.join(File.pathSeparator);jvmArgs '-Xms1G','-Xmx3G'}
+} }

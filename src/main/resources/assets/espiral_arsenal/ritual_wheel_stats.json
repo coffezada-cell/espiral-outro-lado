@@ -525,7 +525,9 @@
       {
         "icon": "efeito",
         "key": "hud.espiral_arsenal.ritual_stat.cure_target",
-        "args": []
+        "args": [
+          "10"
+        ]
       }
     ],
     "discente": [
@@ -543,7 +545,9 @@
       {
         "icon": "efeito",
         "key": "hud.espiral_arsenal.ritual_stat.cure_target",
-        "args": []
+        "args": [
+          "8"
+        ]
       }
     ],
     "verdadeiro": [
@@ -561,7 +565,9 @@
       {
         "icon": "efeito",
         "key": "hud.espiral_arsenal.ritual_stat.cure_target",
-        "args": []
+        "args": [
+          "4"
+        ]
       }
     ]
   },
@@ -1729,6 +1735,38 @@
         "icon": "efeito",
         "key": "hud.espiral_arsenal.ritual_stat.accelerate",
         "args": []
+      }
+    ]
+  },
+  "teias_de_lodo": {
+    "padrao": [
+      {
+        "icon": "area",
+        "value": "3×3×3"
+      },
+      {
+        "icon": "efeito",
+        "value": "3 s"
+      }
+    ],
+    "discente": [
+      {
+        "icon": "area",
+        "value": "3×3×3"
+      },
+      {
+        "icon": "efeito",
+        "value": "3 s"
+      }
+    ],
+    "verdadeiro": [
+      {
+        "icon": "area",
+        "value": "3×3×3"
+      },
+      {
+        "icon": "efeito",
+        "value": "3 s"
       }
     ]
   }

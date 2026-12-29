@@ -58,6 +58,7 @@ public final class GameplayEvents {
     private static final UUID WAR_TANK_HEALTH_ID = UUID.fromString("7ccf43a8-49c9-45e8-bb5f-0b59e895136e");
     private static final UUID WAR_TANK_ARMOR_ID = UUID.fromString("13e6e22d-0f69-4995-932b-4c5b7a28f99b");
     private static final UUID NOISE_SCREEN_HEALTH_ID = UUID.fromString("83f6f2f4-e216-4382-b4b2-4ed9af8c0fac");
+    private static final UUID ARMOR_CURSE_DEFENSE_ID = UUID.fromString("342cc5ad-ef05-42a3-a811-649269a41ff1");
     private static final UUID ARMOR_VITAL_HEALTH_ID = UUID.fromString("b26b57f2-2dc9-4ef2-8e22-263c6a76c08b");
     private static final String HOSTILE_KILLS_TAG = "EspiralHostileKills";
     private static final Set<UUID> DESOLATED_PLAYERS = new HashSet<>();
@@ -71,6 +72,10 @@ public final class GameplayEvents {
 
     public static void register() {
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((target, source, amount) -> {
+            if (dev.espiral.arsenal.entity.GrenadeProjectile.blockBlast(source)) return false;
+            if (target instanceof ServerPlayer defender && defender.isShiftKeyDown()
+                    && dev.espiral.arsenal.item.Protection.FAIXAS_DA_VIDENCIA.worn(defender)
+                    && source.getEntity() instanceof LivingEntity && defender.getRandom().nextFloat()<.1F) return false;
             if (source.getEntity() instanceof ServerPlayer attacker
                     && source.getDirectEntity() == attacker
                     && attacker.getMainHandItem().is(ModItems.FEAR_BLADE)
@@ -143,17 +148,20 @@ public final class GameplayEvents {
                 updateCasacoXDrain(player);
                 AlabardaAndreItem.tickHeld(player, InteractionHand.MAIN_HAND);
                 AlabardaAndreItem.tickHeld(player, InteractionHand.OFF_HAND);
+                EquipmentBonuses.tick(player);
                 updateSystemBonuses(player);
                 NexSystem.tick(player);
                 MentalStrain.tick(player);
                 ParanormalPowers.tick(player);
                 ArmorCurseSystem.tick(player);
+                if (player.tickCount % 5 == 0) dev.espiral.arsenal.menu.BackpackMenu.reconcile(player);
                 updateDesolated(player);
                 FoodEffectManager.tick(server, player);
                 syncCinerariaState(player);
                 if (player.tickCount % 100 == 0) EffortManager.auditCompletedAdvancements(player);
                 if (player.tickCount % 20 == 0) {
                     clearExpiredTemporaryWeaponEffects(player);
+                    if (!RitualManager.activeIds(player).isEmpty()) ModNetworking.syncRituals(player);
                 }
                 if (player.isFallFlying()) ProgressionManager.recordElytraFlight(player);
             }
@@ -374,7 +382,7 @@ public final class GameplayEvents {
 
     private static void updateSystemBonuses(ServerPlayer player) {
         ItemStack weapon = player.getMainHandItem();
-        double speed = 0.0D;
+        double speed = dev.espiral.arsenal.item.Protection.TENIS_LEPIDOS.worn(player) ? .05D : 0.0D;
         if (WeaponData.isWeapon(weapon) && WeaponData.has(weapon, ModificationType.BALANCED)) speed += 0.15D;
         if (WeaponData.isWeapon(weapon) && WeaponData.has(weapon, CurseType.VOLATILE)) speed += 0.30D;
         if (SkillManager.has(player, SkillDefinition.FAST_ATTACK)) speed += 0.20D;
@@ -390,13 +398,19 @@ public final class GameplayEvents {
         }
         boolean casacoXActive = CasacoXItem.isActive(player.getItemBySlot(EquipmentSlot.CHEST));
         if (casacoXActive) speed += 0.30D;
-        if (weapon.isEmpty() && SkillManager.has(player, SkillDefinition.MARTIAL_ARTIST)) speed -= 2.10D;
+        if (SkillManager.has(player, SkillDefinition.MARTIAL_ARTIST)) {
+            if (weapon.isEmpty()) speed -= 2.10D;
+            else if (weapon.is(ModItems.BRASS_KNUCKLES)) speed += 0.20D;
+        }
         updateModifier(player.getAttribute(Attributes.ATTACK_SPEED), SYSTEM_SPEED_ID,
                 "Espiral velocidade de ataque", speed, Math.abs(speed) > 0.0001D);
 
         int armorPieces = 0;
         for (ItemStack armor : player.getArmorSlots()) if (!armor.isEmpty()) armorPieces++;
         double armorBonus = SkillManager.has(player, SkillDefinition.HEAVY_ARMOR) ? armorPieces : 0.0D;
+        armorBonus += EquipmentBonuses.terrain(player);
+        if (player.getHealth()*4 < player.getMaxHealth())
+            for (var piece : player.getArmorSlots()) if (WeaponData.has(piece,ModificationType.RESILIENT)) armorBonus+=2;
         updateModifier(player.getAttribute(Attributes.ARMOR), HEAVY_ARMOR_ID,
                 "Espiral armadura pesada", armorBonus, armorBonus > 0.0D);
         updateModifier(player.getAttribute(Attributes.ARMOR), WAR_TANK_ARMOR_ID,
@@ -423,6 +437,10 @@ public final class GameplayEvents {
                 "Espiral maldição Vital de armadura", armorVitalPieces, armorVitalPieces > 0);
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
 
+        int curseArmor = ArmorCurseSystem.count(player, CurseType.ARMOR_TIMELESS)
+                + 2 * ArmorCurseSystem.count(player, CurseType.RUBRIC);
+        updateModifier(player.getAttribute(Attributes.ARMOR), ARMOR_CURSE_DEFENSE_ID,
+                "Espiral maldições de armadura", curseArmor, curseArmor > 0);
         int armoredPieces = 0;
         for (ItemStack armor : player.getArmorSlots()) {
             if (WeaponData.has(armor, ModificationType.ARMORED)) armoredPieces++;

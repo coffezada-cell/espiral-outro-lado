@@ -1,7 +1,6 @@
 package dev.espiral.arsenal.tests;
 
 import com.mojang.authlib.GameProfile;
-import dev.espiral.arsenal.entity.OrderNpcKind;
 import dev.espiral.arsenal.item.*;
 import dev.espiral.arsenal.registry.ModItems;
 import dev.espiral.arsenal.system.*;
@@ -18,7 +17,6 @@ import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.util.RandomSource;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -86,7 +84,7 @@ public final class Weapons11ServerProbe implements ModInitializer {
     }
 
     private static void checkMeleeAndTrades(ServerPlayer player) {
-        var offers = NpcTrades.create(OrderNpcKind.IVETE, 1, RandomSource.create(3), false);
+        var offers = NpcTrades.iveteWeapons(20);
         for (Item item : List.of(ModItems.MACHETE, ModItems.POCKET_KNIFE)) {
             var stack = new ItemStack(item);
             boolean machete = item == ModItems.MACHETE;
@@ -101,9 +99,9 @@ public final class Weapons11ServerProbe implements ModInitializer {
     }
 
     private static void checkNewWeapons(ServerPlayer player) throws ReflectiveOperationException {
-        var offers = NpcTrades.create(OrderNpcKind.IVETE, 1, RandomSource.create(3), false);
+        var offers = NpcTrades.iveteWeapons(20);
         for (Item item : List.of(ModItems.WOOD_MACHETE, ModItems.BRASS_KNUCKLES, ModItems.PISTOL_1911)) {
-            int price = item == ModItems.PISTOL_1911 ? 4 : 2;
+            int price = item == ModItems.PISTOL_1911 ? 5 : 2;
             require(offers.stream().anyMatch(o -> o.getResult().is(item) && o.getBaseCostA().is(ModItems.CREDITOS)
                     && o.getBaseCostA().getCount() == price), "Ivete offer " + item);
         }
@@ -154,9 +152,9 @@ public final class Weapons11ServerProbe implements ModInitializer {
         require(WeaponData.category(stack) == 2 && WeaponData.element(stack) == null, "Glaive category");
         require(DamageCalculator.itemAttributeValue(stack, Attributes.ATTACK_DAMAGE, 1) == 8, "Glaive damage");
         require(DamageCalculator.itemAttributeValue(stack, Attributes.ATTACK_SPEED, 4) == 1.5, "Glaive speed");
-        var offers = NpcTrades.create(OrderNpcKind.IVETE, 1, RandomSource.create(3), false);
+        var offers = NpcTrades.iveteWeapons(20);
         require(offers.stream().anyMatch(o -> o.getResult().is(ModItems.GLAIVE)
-                && o.getBaseCostA().is(ModItems.CREDITOS) && o.getBaseCostA().getCount() == 6), "Glaive price");
+                && o.getBaseCostA().is(ModItems.CREDITOS) && o.getBaseCostA().getCount() == 4), "Glaive price");
         Cow cow = target(player);
         cow.moveTo(player.getX(),player.getY()+0.6,player.getZ()+5,0,0);
         var barrier = new net.minecraft.core.BlockPos(0,141,2);
@@ -226,7 +224,7 @@ public final class Weapons11ServerProbe implements ModInitializer {
             }
         }
         if (!common) {
-            reload(player, item, 20, 2);
+            reload(player, item, 40, 2);
             ItemStack stack = equip(player, item, 2, false);
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
             item.use(player.level(), player, InteractionHand.MAIN_HAND);

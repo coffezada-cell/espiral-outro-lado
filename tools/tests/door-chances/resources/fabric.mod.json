@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"door_chances_qa","version":"1","environment":"server","entrypoints":{"main":["dev.espiral.arsenal.tests.DoorChancesServerProbe"]}}

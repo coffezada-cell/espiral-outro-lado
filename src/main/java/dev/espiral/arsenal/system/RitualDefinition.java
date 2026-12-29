@@ -45,7 +45,8 @@ public enum RitualDefinition {
     DISTURBANCE("perturbacao", ElementType.KNOWLEDGE, 8),
     CHAOS_BREATHS("sopros_do_caos", ElementType.ENERGY, 4),
     DISPEL_SPIRITS("dissipar_espiritos", ElementType.ENERGY, 4),
-    TEMPORAL_LEAP("salto_temporal", ElementType.DEATH, 8);
+    TEMPORAL_LEAP("salto_temporal", ElementType.DEATH, 8),
+    MUD_WEBS("teias_de_lodo", ElementType.DEATH, 4);
 
     private final String id;
     private final ElementType element;
@@ -68,7 +69,7 @@ public enum RitualDefinition {
             case FLAY, SHADOW_TELEPORT, PHANTOM_LEAP, ABSORB_ENTROPY,
                     MUD_TENTACLES, MORTAL_SPEED, DESOLATING, VOMIT_PLAGUE,
                     NOISE_SCREEN, DISTURBANCE, CHAOS_BREATHS, DISPEL_SPIRITS,
-                    WHISPER_ZONE, ENTROPIC_MIASMA, TEMPORAL_LEAP -> 2;
+                    WHISPER_ZONE, ENTROPIC_MIASMA, TEMPORAL_LEAP, MUD_WEBS -> 2;
             case PURGATORY, SHOCKWAVE -> 3;
             case CINERARIA -> 2;
             case TERRIFY -> 3;

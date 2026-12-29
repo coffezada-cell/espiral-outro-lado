@@ -29,7 +29,8 @@ public final class NpcTrades {
     public static MerchantOffers create(OrderNpcKind kind, int shop, RandomSource random, boolean alternateMaps) {
         return switch (kind) {
             case AGATHA -> shop == 0 ? agathaRituals(random) : agathaItems();
-            case IVETE -> shop == 0 ? iveteSkills() : iveteWeapons();
+            case IVETE -> shop == 1 ? iveteWeapons(0) : new MerchantOffers();
+            case AARON -> shop == 0 ? aaronSkills(0, false) : new MerchantOffers();
             case IVETE_BARISTA -> shop == 0 ? iveteFoods() : new MerchantOffers();
             case VERISSIMO -> shop == 1 ? verissimoTrades(random) : new MerchantOffers();
             case MARCELA -> shop == 0 ? pharmacy() : new MerchantOffers();
@@ -54,12 +55,60 @@ public final class NpcTrades {
         return offers;
     }
 
-    private static MerchantOffers agathaItems() {
+    public static MerchantOffers protections(int nex) {
         MerchantOffers offers = new MerchantOffers();
-        for (ElementType element : ELEMENTS) buy(offers, 26, ModItems.elementalFlask(element));
-        for (ElementType element : ELEMENTS) {
-            add(offers, new ItemStack(Items.COPPER_INGOT, 4), ItemStack.EMPTY, new ItemStack(component(element)));
+        for (var piece : dev.espiral.arsenal.item.Protection.values()) {
+            if (piece.tier < 0 || piece.tier > nex) continue;
+            if (piece.price > 0) buy(offers, piece.price, piece.item());
+            else add(offers, new ItemStack(dev.espiral.arsenal.item.Protection.MASCARA_DE_GAS.item()),
+                    new ItemStack(dev.espiral.arsenal.item.Protection.CAPACETE_TATICO.item()), new ItemStack(piece.item()));
         }
+        return offers;
+    }
+
+    public static MerchantOffers rotatingItems(int nex, long seed) {
+        var pool = agathaSpecials();
+        var random = new java.util.Random(seed);
+        for (var piece : dev.espiral.arsenal.item.Protection.values()) {
+            if (piece.tier >= 0) continue;
+            var cost = switch (piece) {
+                case TENIS_LEPIDOS -> flask(ElementType.ENERGY, 1);
+                case CAPACETE_DAS_MIL_JARDAS -> new ItemStack(Items.WITHER_ROSE);
+                default -> flask(ElementType.DEATH, 1);
+            };
+            add(pool, credits(piece.price), cost, new ItemStack(piece.item()));
+        }
+        add(pool, credits(28), flask(ElementType.ENERGY, 1), new ItemStack(ModItems.ARCABUZ));
+        buy(pool, 32, ModItems.SEVERED_FINGER);
+        var fear = Arrays.stream(RitualDefinition.values()).filter(r -> r.element() == ElementType.FEAR).toList();
+        if (!fear.isEmpty()) {
+            var finger = new ItemStack(ModItems.SEVERED_FINGER);
+            WeaponData.setItemRitual(finger, fear.get(random.nextInt(fear.size())));
+            add(pool, credits(64), ItemStack.EMPTY, finger);
+        }
+        if (nex >= 65) add(pool, flask(ElementType.ENERGY, 1), flask(ElementType.KNOWLEDGE, 1),
+                new ItemStack(ModItems.KATANA_AGATA));
+        java.util.Collections.shuffle(pool, random);
+        var offers = new MerchantOffers();
+        addComponents(offers);
+        offers.addAll(pool.subList(0, nex >= 40 ? 4 : nex >= 20 ? 3 : 2));
+        return offers;
+    }
+
+    private static MerchantOffers agathaItems() {
+        var offers = agathaSpecials();
+        addComponents(offers);
+        return offers;
+    }
+
+    private static void addComponents(MerchantOffers offers) {
+        for (ElementType element : ELEMENTS)
+            add(offers, new ItemStack(Items.COPPER_INGOT, 4), ItemStack.EMPTY, new ItemStack(component(element)));
+    }
+
+    private static MerchantOffers agathaSpecials() {
+        MerchantOffers offers = new MerchantOffers();
+        for (ElementType element : ELEMENTS) buy(offers, 20, ModItems.elementalFlask(element));
         add(offers, credits(32), flask(ElementType.BLOOD, 1), new ItemStack(ModItems.AGUIAR));
         add(offers, credits(32), flask(ElementType.DEATH, 1), new ItemStack(ModItems.KEMI));
         add(offers, credits(32), flask(ElementType.ENERGY, 1), new ItemStack(ModItems.MANOPLAS));
@@ -70,7 +119,7 @@ public final class NpcTrades {
         return offers;
     }
 
-    private static MerchantOffers iveteSkills() {
+    public static MerchantOffers aaronSkills(int completed, boolean allCompleted) {
         MerchantOffers offers = new MerchantOffers();
         SkillDefinition[] skills = {SkillDefinition.HIGH_SPEED, SkillDefinition.HEAVY_ARMOR,
                 SkillDefinition.MARTIAL_ARTIST, SkillDefinition.FAST_ATTACK, SkillDefinition.APPLIED_BALLISTICS,
@@ -79,33 +128,78 @@ public final class NpcTrades {
                 SkillDefinition.HEAVY_STRIKE, SkillDefinition.PERCEPTIVE_INVESTIGATOR, SkillDefinition.ORDER_MEMBER,
                 SkillDefinition.FIRST_IMPRESSION, SkillDefinition.HOLD_TRIGGER};
         int[] prices = {11, 13, 9, 16, 14, 10, 9, 10, 10, 10, 14, 14, 9, 9, 16, 16};
-        for (int index = 0; index < skills.length; index++) buy(offers, prices[index], ModItems.skillPaper(skills[index]));
-        buy(offers, 16, ModItems.skillPaper(SkillDefinition.PARAMEDIC));
-        buy(offers, 18, ModItems.skillPaper(SkillDefinition.HARD_TO_FALL));
-        buy(offers, 14, ModItems.skillPaper(SkillDefinition.SMOOTH_TALKER));
+        ItemStack speed = net.minecraft.world.item.alchemy.PotionUtils.setPotion(
+                new ItemStack(Items.POTION), net.minecraft.world.item.alchemy.Potions.SWIFTNESS);
+        ItemStack strength = net.minecraft.world.item.alchemy.PotionUtils.setPotion(
+                new ItemStack(Items.POTION), net.minecraft.world.item.alchemy.Potions.STRENGTH);
+        ItemStack[] extras = {speed, new ItemStack(Items.IRON_CHESTPLATE), strength,
+                new ItemStack(Items.IRON_SWORD), new ItemStack(ModItems.LONG_AMMO, 2), new ItemStack(Items.SHIELD),
+                new ItemStack(ModItems.SHELL, 3), new ItemStack(Items.IRON_SWORD),
+                new ItemStack(Items.ENCHANTED_GOLDEN_APPLE), new ItemStack(Items.CHORUS_FRUIT, 4),
+                new ItemStack(Items.GOLDEN_PICKAXE), new ItemStack(Items.DIAMOND_SWORD),
+                new ItemStack(Items.GOLD_NUGGET, 16), ItemStack.EMPTY, new ItemStack(Items.EMERALD, 16),
+                new ItemStack(Items.ARROW, 10)};
+        int discount = Math.max(0, Math.min(4, completed));
+        add(offers, credits(13 - discount), allCompleted ? ItemStack.EMPTY : new ItemStack(Items.CHEST),
+                new ItemStack(ModItems.skillPaper(SkillDefinition.WIDE_POCKETS)));
+        add(offers, credits(13 - discount), allCompleted ? ItemStack.EMPTY : new ItemStack(Items.BARREL),
+                new ItemStack(ModItems.skillPaper(SkillDefinition.ORGANIZED)));
+        for (int index = 0; index < skills.length; index++)
+            add(offers, credits(Math.max(1, prices[index] - discount)), allCompleted ? ItemStack.EMPTY : extras[index],
+                    new ItemStack(ModItems.skillPaper(skills[index])));
+        add(offers, credits(16 - discount), allCompleted ? ItemStack.EMPTY : new ItemStack(ModItems.KIT_MEDICO), new ItemStack(ModItems.skillPaper(SkillDefinition.PARAMEDIC)));
+        add(offers, credits(18 - discount), allCompleted ? ItemStack.EMPTY : new ItemStack(Items.GOLDEN_APPLE), new ItemStack(ModItems.skillPaper(SkillDefinition.HARD_TO_FALL)));
+        add(offers, credits(14 - discount), allCompleted ? ItemStack.EMPTY : new ItemStack(Items.EMERALD, 18), new ItemStack(ModItems.skillPaper(SkillDefinition.SMOOTH_TALKER)));
         return offers;
     }
 
-    private static MerchantOffers iveteWeapons() {
+    public static int iveteWeaponTier(int nex) {
+        if (nex >= 35) return 35;
+        if (nex >= 20) return 20;
+        if (nex >= 10) return 10;
+        return 0;
+    }
+
+    public static MerchantOffers iveteWeapons(int nex) {
         MerchantOffers offers = new MerchantOffers();
-        for (Item item : List.of(ModItems.MACE, ModItems.COMMON_SWORD, ModItems.KATANA_XENO, ModItems.SPEAR,
-                ModItems.MACHADO, ModItems.COMMON_AXE, ModItems.SLEDGEHAMMER, ModItems.DAGGER, ModItems.SHOTGUN)) {
-            buy(offers, 4, item);
-        }
-        buy(offers, 6, ModItems.GLAIVE);
-        buy(offers, 4, ModItems.PISTOL_1911);
-        buy(offers, 2, ModItems.WOOD_MACHETE);
-        buy(offers, 2, ModItems.BRASS_KNUCKLES);
-        buy(offers, 2, ModItems.MACHETE);
         buy(offers, 2, ModItems.POCKET_KNIFE);
-        buy(offers, 8, ModItems.ASSAULT_RIFLE);
-        buy(offers, 4, ModItems.PISTOL);
-        buy(offers, 4, ModItems.REVOLVER);
-        buy(offers, 8, ModItems.RIFLE);
-        buy(offers, 12, ModItems.SNIPER);
+        buy(offers, 2, ModItems.WOOD_MACHETE);
+        buy(offers, 2, ModItems.MACHETE);
+        buy(offers, 2, ModItems.BRASS_KNUCKLES);
+        buy(offers, 4, ModItems.SLEDGEHAMMER);
+        buy(offers, 5, ModItems.REVOLVER);
         add(offers, credits(1), ItemStack.EMPTY, new ItemStack(ModItems.SHORT_AMMO, 6));
-        add(offers, credits(1), ItemStack.EMPTY, new ItemStack(ModItems.LONG_AMMO, 4));
         add(offers, credits(1), ItemStack.EMPTY, new ItemStack(ModItems.SHELL, 5));
+        add(offers, credits(1), ItemStack.EMPTY, new ItemStack(ModItems.LONG_AMMO, 4));
+        if (nex < 10) return offers;
+
+        buy(offers, 4, ModItems.FRAG);
+        buy(offers, 5, ModItems.GERMAN_GRENADE);
+        buy(offers, 3, ModItems.SMOKE_GRENADE);
+        buy(offers, 3, ModItems.FLASHBANG);
+        buy(offers, 2, ModItems.MOLOTOV);
+        buy(offers, 4, ModItems.GAS_CAN);
+        add(offers,new ItemStack(ModItems.EMPTY_CAN),credits(1),new ItemStack(ModItems.GAS_CAN));
+        buy(offers, 4, ModItems.KATANA_XENO);
+        buy(offers, 4, ModItems.COMMON_SWORD);
+        buy(offers, 4, ModItems.MACHADO);
+        buy(offers, 6, ModItems.DOUBLE_BARREL_SHOTGUN);
+        buy(offers, 5, ModItems.PISTOL);
+        buy(offers, 4, ModItems.DAGGER);
+        if (nex < 20) return offers;
+
+        buy(offers, 4, ModItems.COMMON_AXE);
+        buy(offers, 4, ModItems.GLAIVE);
+        buy(offers, 4, ModItems.MACE);
+        buy(offers, 6, ModItems.SHOTGUN);
+        buy(offers, 6, ModItems.RIFLE);
+        buy(offers, 5, ModItems.PISTOL_1911);
+        if (nex < 35) return offers;
+
+        buy(offers, 8, ModItems.AK47);
+        buy(offers, 8, ModItems.ASSAULT_RIFLE);
+        buy(offers, 6, ModItems.UZI);
+        buy(offers, 12, ModItems.SNIPER);
         return offers;
     }
 
@@ -113,10 +207,14 @@ public final class NpcTrades {
         MerchantOffers offers = new MerchantOffers();
         for (Item food : List.of(ModItems.COXINHA, ModItems.PASTEL, ModItems.ENROLADINHO,
                 ModItems.ENROLADINHO_DE_SALCICHA, ModItems.PAO_DE_QUEIJO,
-                ModItems.PACOCA, ModItems.MAISER, ModItems.DESERTICA,
+                ModItems.PIZZA_FOUR_CHEESE, ModItems.PIZZA_CALABRESA, ModItems.PIZZA_CHICKEN,
+                ModItems.PIZZA_MOZZARELLA, ModItems.PIZZA_ARUGULA,
+                ModItems.PACOCA, ModItems.COFFEE, ModItems.MAISER, ModItems.DESERTICA,
                 ModItems.DOLA_COLA, ModItems.PEPS_SODA, ModItems.GUARANA,
                 ModItems.COROTINHO_SDOL, ModItems.BOMBORO)) {
-            add(offers, new ItemStack(Items.IRON_INGOT, 3), ItemStack.EMPTY, new ItemStack(food));
+            ItemStack price = food == ModItems.PACOCA || food == ModItems.COFFEE ? new ItemStack(Items.IRON_INGOT)
+                    : new ItemStack(Items.COPPER_INGOT, 8);
+            offers.add(new MerchantOffer(price, ItemStack.EMPTY, new ItemStack(food), 3, 0, 0.0F));
         }
         return offers;
     }
@@ -136,6 +234,10 @@ public final class NpcTrades {
         return offers;
     }
 
+    public static void addWalkQuest(MerchantOffers offers) {
+        buy(offers, 3, ModItems.WALK_QUEST);
+    }
+
     private static MerchantOffers samuelMaps(boolean alternate) {
         MerchantOffers offers = new MerchantOffers();
         add(offers, credits(1), ItemStack.EMPTY,
@@ -150,6 +252,7 @@ public final class NpcTrades {
                 ModItems.MAPA_MORTE, ModItems.MAPA_SANGUE)) {
             add(offers, new ItemStack(Items.IRON_INGOT, 8), ItemStack.EMPTY, new ItemStack(map));
         }
+        addWalkQuest(offers);
         return offers;
     }
 
@@ -166,6 +269,9 @@ public final class NpcTrades {
         add(offers, credits(1), ItemStack.EMPTY, new ItemStack(ModItems.KIT_MEDICO, 2));
         add(offers, credits(1), ItemStack.EMPTY, new ItemStack(ModItems.CICATRIZANTE));
         add(offers, credits(3), ItemStack.EMPTY, new ItemStack(ModItems.ADRENALINA));
+        add(offers, credits(2), ItemStack.EMPTY, new ItemStack(ModItems.MELATONINA));
+        add(offers, credits(2), ItemStack.EMPTY, new ItemStack(ModItems.LISDEXANFETAMINA));
+        add(offers, credits(2), ItemStack.EMPTY, new ItemStack(ModItems.ANTIEMETICO));
         return offers;
     }
 

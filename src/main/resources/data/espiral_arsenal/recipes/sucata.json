@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NBN",
+    "B B",
+    "NBN"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "B": {
+      "item": "minecraft:raw_iron"
+    }
+  },
+  "result": {
+    "item": "espiral_arsenal:sucata"
+  }
+}

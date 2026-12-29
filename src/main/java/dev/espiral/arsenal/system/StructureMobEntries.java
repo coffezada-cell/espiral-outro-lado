@@ -22,7 +22,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -45,7 +44,6 @@ import java.util.UUID;
 /** Refills authored structure mobs for new visitors without loading or generating chunks. */
 public final class StructureMobEntries {
     private static final int SCAN_INTERVAL = 10;
-    private static final long REVISIT_DELAY = 2L * 60L * 60L * 20L;
     private static final int MAX_ACTIVE_JOBS = 4;
     private static final int MAX_SPAWNS_PER_TICK = 8;
     private static final Map<String, SpawnJob> JOBS = new LinkedHashMap<>();
@@ -67,6 +65,8 @@ public final class StructureMobEntries {
 
     private static void tick(MinecraftServer server) {
         if (server.getTickCount() % SCAN_INTERVAL == 0) scan(server);
+        // Pause pending waves as well as new ones, preserving their already reserved budgets.
+        if (!StructureRespawnSettings.enabled(server)) return;
         int remaining = MAX_SPAWNS_PER_TICK;
         for (SpawnJob job : List.copyOf(JOBS.values())) {
             if (remaining <= 0) break;
@@ -141,6 +141,7 @@ public final class StructureMobEntries {
                 markEntered(server, group.key, newVisitors);
                 continue;
             }
+            if (!StructureRespawnSettings.enabled(server)) continue;
             if (JOBS.containsKey(group.key) || JOBS.size() >= MAX_ACTIVE_JOBS) continue;
             List<UUID> newVisitors = new ArrayList<>();
             int revisitNex = 0;
@@ -157,7 +158,7 @@ public final class StructureMobEntries {
                 if (last < 0) {
                     // Upgrade old worlds without unexpectedly spawning a wave on login.
                     finishVisit(server, group.key, List.of(player.getUUID()));
-                } else if (level.getGameTime() - last >= REVISIT_DELAY) {
+                } else if (level.getGameTime() - last >= StructureRespawnSettings.intervalTicks(server)) {
                     newVisitors.add(player.getUUID());
                     revisitNex = Math.max(revisitNex, NexSystem.nex(player));
                 } else {
@@ -229,26 +230,35 @@ public final class StructureMobEntries {
 
     /** Uses only loaded structure starts, so checking a broken door never generates chunks. */
     public static boolean isInsideModStructure(ServerLevel level, BlockPos pos) {
+        return isInsideModStructure(level, pos, false);
+    }
+
+    public static boolean isInsideQuestStructure(ServerLevel level, BlockPos pos) {
+        return isInsideModStructure(level, pos, true);
+    }
+
+    private static boolean isInsideModStructure(ServerLevel level, BlockPos pos, boolean excludeOrdo) {
         Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         ChunkAccess chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
         if (chunk == null) return false;
         for (var entry : chunk.getAllStarts().entrySet())
-            if (containsModPiece(registry, entry.getKey(), entry.getValue(), pos)) return true;
+            if (containsModPiece(registry, entry.getKey(), entry.getValue(), pos, excludeOrdo)) return true;
         for (var entry : chunk.getAllReferences().entrySet()) {
             for (long packed : entry.getValue()) {
                 ChunkPos origin = new ChunkPos(packed);
                 ChunkAccess startChunk = level.getChunkSource().getChunkNow(origin.x, origin.z);
                 if (startChunk != null && containsModPiece(registry, entry.getKey(),
-                        startChunk.getStartForStructure(entry.getKey()), pos)) return true;
+                        startChunk.getStartForStructure(entry.getKey()), pos, excludeOrdo)) return true;
             }
         }
         return false;
     }
 
     private static boolean containsModPiece(Registry<Structure> registry, Structure structure,
-                                            StructureStart start, BlockPos pos) {
+                                            StructureStart start, BlockPos pos, boolean excludeOrdo) {
         ResourceLocation id = registry.getKey(structure);
         if (id == null || !EspiralArsenal.MOD_ID.equals(id.getNamespace())
+                || excludeOrdo && id.getPath().equals("ordo_realitas")
                 || start == null || !start.isValid()) return false;
         return start.getPieces().stream().anyMatch(piece -> piece instanceof SurfaceTemplatePiece
                 && piece.getBoundingBox().isInside(pos));
@@ -256,11 +266,21 @@ public final class StructureMobEntries {
 
     /** Resolves a containing start using loaded chunks only. */
     private static VisitorGroup groupAt(ServerLevel level, BlockPos pos) {
+        return groupAt(level, pos, false);
+    }
+
+    static String documentSiteAt(ServerLevel level, BlockPos pos) {
+        VisitorGroup group = groupAt(level, pos, true);
+        if (group == null) return null;
+        return MissionProgress.documentSite(level, missionFor(group.piece.missionTemplateId()), group.piece.getBoundingBox());
+    }
+
+    private static VisitorGroup groupAt(ServerLevel level, BlockPos pos, boolean documentsOnly) {
         Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         ChunkAccess chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
         if (chunk == null) return null;
         for (var entry : chunk.getAllStarts().entrySet()) {
-            VisitorGroup group = containingGroup(registry, entry.getKey(), entry.getValue(), pos);
+            VisitorGroup group = containingGroup(registry, entry.getKey(), entry.getValue(), pos, documentsOnly);
             if (group != null) return group;
         }
         for (var entry : chunk.getAllReferences().entrySet()) {
@@ -269,7 +289,7 @@ public final class StructureMobEntries {
                 ChunkAccess startChunk = level.getChunkSource().getChunkNow(origin.x, origin.z);
                 if (startChunk == null) continue;
                 VisitorGroup group = containingGroup(registry, entry.getKey(),
-                        startChunk.getStartForStructure(entry.getKey()), pos);
+                        startChunk.getStartForStructure(entry.getKey()), pos, documentsOnly);
                 if (group != null) return group;
             }
         }
@@ -277,10 +297,13 @@ public final class StructureMobEntries {
     }
 
     private static VisitorGroup containingGroup(Registry<Structure> registry, Structure structure,
-                                                 StructureStart start, BlockPos pos) {
-        if (!containsModPiece(registry, structure, start, pos)) return null;
+                                                 StructureStart start, BlockPos pos, boolean documentsOnly) {
+        ResourceLocation id = registry.getKey(structure);
+        if (id == null || !EspiralArsenal.MOD_ID.equals(id.getNamespace())
+                || start == null || !start.isValid()) return null;
         for (var piece : start.getPieces()) {
-            if (piece instanceof SurfaceTemplatePiece surface && piece.getBoundingBox().isInside(pos))
+            if (piece instanceof SurfaceTemplatePiece surface && piece.getBoundingBox().isInside(pos)
+                    && (!documentsOnly || missionFor(surface.missionTemplateId()) != null))
                 return new VisitorGroup(registry.getKey(structure) + "|" + start.getChunkPos().x
                         + "|" + start.getChunkPos().z, start, surface);
         }
@@ -294,6 +317,7 @@ public final class StructureMobEntries {
 
     /** Refills a single authored baseline. Existing creatures and minibosses count toward it. */
     public static boolean refillFromConsumingFlame(ServerLevel level, BlockPos pos) {
+        if (!StructureRespawnSettings.enabled(level.getServer())) return false;
         VisitorGroup group = groupAt(level, pos);
         if (group == null || !ConsumingFlames.hasFlame(level, group.key)
                 || JOBS.containsKey(group.key) || JOBS.size() >= MAX_ACTIVE_JOBS) return false;
@@ -424,14 +448,7 @@ public final class StructureMobEntries {
         nbt.remove("UUID");
         EntityType.create(nbt, level).ifPresent(entity -> {
             if (!(entity instanceof Mob mob)) return;
-            if (boostNex > 0) {
-                var health = mob.getAttribute(Attributes.MAX_HEALTH);
-                if (health != null) {
-                    health.setBaseValue(health.getBaseValue() * (1.0D + boostNex / 100.0D));
-                    mob.setHealth(mob.getMaxHealth());
-                }
-                mob.addTag("EspiralRevisitNex:" + boostNex);
-            }
+            StructureMobScaling.applyDungeonRespawn(mob, boostNex);
             Vec3 pos = spawn.position;
             entity.moveTo(pos.x, pos.y, pos.z, entity.getYRot(), entity.getXRot());
             if (!level.noCollision(entity)) {

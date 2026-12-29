@@ -41,9 +41,14 @@ public final class RitualLibraryScreen extends AbstractContainerScreen<RitualLib
     private static final int SORT_Y = RitualLibraryMenu.BASE_Y + 146;
     private static final int SORT_WIDTH = 136;
     private static final int SORT_HEIGHT = 16;
-    private static final int VERSION_PREV_X = INFO_X - 20;
-    private static final int VERSION_NEXT_X = INFO_X + INFO_WIDTH + 5;
-    private static final int VERSION_ARROW_Y = INFO_Y + 38;
+    private static final int PAGE_ARROW_Y = RitualLibraryMenu.BASE_Y + 150;
+    private static final int LIBRARY_PREV_X = 11;
+    private static final int LIBRARY_NEXT_X = 83;
+    private static final int ACTIVE_PREV_X = 282;
+    private static final int ACTIVE_NEXT_X = 360;
+    private static final int VERSION_PREV_X = INFO_X - 18;
+    private static final int VERSION_NEXT_X = INFO_X + INFO_WIDTH + 3;
+    private static final int VERSION_ARROW_Y = INFO_Y + 40;
     private static final int VERSION_ARROW_WIDTH = 16;
     private static final int VERSION_ARROW_HEIGHT = 20;
     private static final int ARROW_DISABLED_V = 208;
@@ -125,16 +130,10 @@ public final class RitualLibraryScreen extends AbstractContainerScreen<RitualLib
             drawListRow(graphics, index, 99, 19, mouseX, mouseY);
         }
 
-        int arrowY = topPos + RitualLibraryMenu.BASE_Y + 149;
-        drawPageArrow(graphics, leftPos + 10, arrowY, -1, menu.page() > 0,
-                isHovering(8, RitualLibraryMenu.BASE_Y + 146, 14, 17, mouseX, mouseY));
-        drawPageArrow(graphics, leftPos + 84, arrowY, 1, menu.page() + 1 < menu.pageCount(),
-                isHovering(82, RitualLibraryMenu.BASE_Y + 146, 14, 17, mouseX, mouseY));
-        drawPageArrow(graphics, leftPos + 281, arrowY, -1, menu.activePage() > 0,
-                isHovering(279, RitualLibraryMenu.BASE_Y + 146, 14, 17, mouseX, mouseY));
-        drawPageArrow(graphics, leftPos + 361, arrowY, 1,
-                menu.activePage() + 1 < menu.activePageCount(),
-                isHovering(359, RitualLibraryMenu.BASE_Y + 146, 14, 17, mouseX, mouseY));
+        drawPageArrow(graphics, LIBRARY_PREV_X, -1, menu.page() > 0, mouseX, mouseY);
+        drawPageArrow(graphics, LIBRARY_NEXT_X, 1, menu.page() + 1 < menu.pageCount(), mouseX, mouseY);
+        drawPageArrow(graphics, ACTIVE_PREV_X, -1, menu.activePage() > 0, mouseX, mouseY);
+        drawPageArrow(graphics, ACTIVE_NEXT_X, 1, menu.activePage() + 1 < menu.activePageCount(), mouseX, mouseY);
         int sortX = leftPos + SORT_X;
         int sortY = topPos + SORT_Y;
         graphics.fill(sortX, sortY, sortX + SORT_WIDTH, sortY + SORT_HEIGHT, 0xE02A1735);
@@ -187,11 +186,10 @@ public final class RitualLibraryScreen extends AbstractContainerScreen<RitualLib
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         mouseX = virtualMouseX(mouseX);
         mouseY = virtualMouseY(mouseY);
-        int baseY = RitualLibraryMenu.BASE_Y;
-        if (button == 0 && clickPageButton(mouseX, mouseY, 8, baseY + 146, 14, 17, 0)) return true;
-        if (button == 0 && clickPageButton(mouseX, mouseY, 82, baseY + 146, 14, 17, 1)) return true;
-        if (button == 0 && clickActivePageButton(mouseX, mouseY, 279, baseY + 146, 14, 17, 2)) return true;
-        if (button == 0 && clickActivePageButton(mouseX, mouseY, 359, baseY + 146, 14, 17, 3)) return true;
+        if (button == 0 && clickPageButton(mouseX, mouseY, LIBRARY_PREV_X, 0)) return true;
+        if (button == 0 && clickPageButton(mouseX, mouseY, LIBRARY_NEXT_X, 1)) return true;
+        if (button == 0 && clickActivePageButton(mouseX, mouseY, ACTIVE_PREV_X, 2)) return true;
+        if (button == 0 && clickActivePageButton(mouseX, mouseY, ACTIVE_NEXT_X, 3)) return true;
         if (button == 0 && isHovering(SORT_X, SORT_Y, SORT_WIDTH, SORT_HEIGHT, mouseX, mouseY)) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 4);
             return true;
@@ -239,9 +237,8 @@ public final class RitualLibraryScreen extends AbstractContainerScreen<RitualLib
         return super.mouseScrolled(mouseX, mouseY, amount);
     }
 
-    private boolean clickActivePageButton(double mouseX, double mouseY,
-                                          int x, int y, int width, int height, int button) {
-        if (!isHovering(x, y, width, height, mouseX, mouseY)) return false;
+    private boolean clickActivePageButton(double mouseX, double mouseY, int x, int button) {
+        if (!isHoveringPageArrow(x, mouseX, mouseY)) return false;
         if ((button == 2 && menu.activePage() <= 0)
                 || (button == 3 && menu.activePage() + 1 >= menu.activePageCount())) return true;
         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
@@ -299,10 +296,15 @@ public final class RitualLibraryScreen extends AbstractContainerScreen<RitualLib
                 v, 10, 16, TEXTURE_WIDTH, TEXTURE_HEIGHT);
     }
 
-    private void drawPageArrow(GuiGraphics graphics, int x, int y, int direction,
-                               boolean available, boolean hovered) {
+    private boolean isHoveringPageArrow(int x, double mouseX, double mouseY) {
+        return isHovering(x - 2, PAGE_ARROW_Y - 3, 14, 17, mouseX, mouseY);
+    }
+
+    private void drawPageArrow(GuiGraphics graphics, int x, int direction,
+                               boolean available, int mouseX, int mouseY) {
+        boolean hovered = isHoveringPageArrow(x, mouseX, mouseY);
         int v = !available ? ARROW_DISABLED_V : hovered ? ARROW_HOVERED_V : ARROW_AVAILABLE_V;
-        graphics.blit(BACKGROUND, x, y, direction < 0 ? 51 : 35,
+        graphics.blit(BACKGROUND, leftPos + x, topPos + PAGE_ARROW_Y, direction < 0 ? 51 : 35,
                 v + 4, 10, 8, TEXTURE_WIDTH, TEXTURE_HEIGHT);
     }
 
@@ -312,9 +314,8 @@ public final class RitualLibraryScreen extends AbstractContainerScreen<RitualLib
                 inspectedPaperCount(), menu.availableCircle()) != null;
     }
 
-    private boolean clickPageButton(double mouseX, double mouseY,
-                                    int x, int y, int width, int height, int button) {
-        if (!isHovering(x, y, width, height, mouseX, mouseY)) return false;
+    private boolean clickPageButton(double mouseX, double mouseY, int x, int button) {
+        if (!isHoveringPageArrow(x, mouseX, mouseY)) return false;
         if ((button == 0 && menu.page() <= 0)
                 || (button == 1 && menu.page() + 1 >= menu.pageCount())) return true;
         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);

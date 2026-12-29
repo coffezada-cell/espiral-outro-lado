@@ -36,6 +36,8 @@ public final class MentalStrain {
     }
 
     public static void onDeath(ServerPlayer deceased) {
+        if (!deceased.serverLevel().getGameRules().getBoolean(
+                dev.espiral.arsenal.registry.ModGameRules.ALLY_DEATH_PE_LOSS)) return;
         for (ServerPlayer witness : deceased.serverLevel().getPlayers(player -> player != deceased
                 && player.isAlive() && !player.isCreative() && !player.isSpectator()
                 && player.distanceToSqr(deceased) <= RADIUS_SQUARED)) {

@@ -168,7 +168,7 @@ public class SludgeSkeletonEntity extends ElementalMonsterEntity {
         if (hit && !level().isClientSide && source.getEntity() instanceof Player) {
             provokedByPlayer = true;
         }
-        if (hit && !level().isClientSide && !isRooted()) placeLodo();
+        if (hit && !level().isClientSide && getType() == ModEntities.SLUDGE_SKELETON) placeLodo();
         return hit;
     }
 

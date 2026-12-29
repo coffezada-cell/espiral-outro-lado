@@ -3,7 +3,6 @@ package dev.espiral.arsenal.tests;
 import com.mojang.authlib.GameProfile;
 import dev.espiral.arsenal.data.ModAttachments;
 import dev.espiral.arsenal.entity.AfogadoEntity;
-import dev.espiral.arsenal.entity.DeadSludgeSkeletonEntity;
 import dev.espiral.arsenal.registry.ModBlocks;
 import dev.espiral.arsenal.registry.ModEntities;
 import dev.espiral.arsenal.system.NexSystem;
@@ -46,15 +45,6 @@ public final class AfogadoServerProbe implements ModInitializer {
                     require(loaded.getMaxHealth() == (crawling ? 50 : 40), "health after load");
                     require(playerData.getAttachedOrCreate(ModAttachments.AFOGADO_NEX_KILLS) == 0,
                             "cap counter starts empty before a death");
-                    var remainsType = crawling ? ModEntities.DEAD_CRAWLING_AFOGADO : ModEntities.DEAD_AFOGADO;
-                    DeadSludgeSkeletonEntity remains = remainsType.create(level);
-                    require(remains != null && remains.isAfogado(), "afogado remains factory");
-                    remains.setAfogadoTexture(1);
-                    CompoundTag remainsTag = new CompoundTag();
-                    require(remains.save(remainsTag), "remains saved");
-                    var loadedRemains = remainsType.create(level);
-                    loadedRemains.load(remainsTag);
-                    require(loadedRemains.afogadoTexture() == 1 && loadedRemains.isAfogado(), "remains skin round-trip");
                     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModBlocks.PROTECTIVE_TORCH));
                     player.moveTo(loaded.getX() + 1, loaded.getY(), loaded.getZ(), 0, 0);
                     require(AfogadoEntity.holdsProtectiveTorch(player), "main-hand protection tag loaded");
@@ -83,16 +73,7 @@ public final class AfogadoServerProbe implements ModInitializer {
                 second.load(playerTag);
                 require(((AttachmentTarget) second).getAttachedOrCreate(ModAttachments.AFOGADO_NEX_KILLS) == 10,
                         "NEX budget survives a player save/load");
-                var source = ModEntities.DEAD_CRAWLING_AFOGADO.create(level);
-                source.setAfogadoTexture(1);
-                var pos = level.getSharedSpawnPos();
-                source.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
-                var revive = DeadSludgeSkeletonEntity.class.getDeclaredMethod("revive");
-                revive.setAccessible(true);
-                revive.invoke(source);
-                var revived = level.getEntitiesOfClass(AfogadoEntity.class, source.getBoundingBox().inflate(2));
-                require(revived.isEmpty() && source.isRemoved(), "legacy drowned corpses cannot revive");
-                result = "PASS: real server registration, 40/50 HP, 8/14 armor, both skin NBT round-trips, hands/target protection, no crawler sprint, combined/persistent/personal 10-kill NEX budget and legacy corpse retirement";
+                result = "PASS: real server registration, 40/50 HP, 8/14 armor, both skin NBT round-trips, hands/target protection, no crawler sprint, combined/persistent/personal 10-kill NEX budget";
             } catch (Throwable failure) {
                 failure.printStackTrace();
                 result = "FAIL: " + failure;

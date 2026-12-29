@@ -1,5 +1,6 @@
 package dev.espiral.arsenal.entity;
 
+import net.minecraft.nbt.CompoundTag;
 import dev.espiral.arsenal.registry.ModEntities;
 import dev.espiral.arsenal.registry.ModItems;
 import dev.espiral.arsenal.registry.ModParticles;
@@ -69,7 +70,7 @@ public class ExistidoEntity extends ElementalMonsterEntity {
     private long nextRitualTick;
     private boolean inCombat;
     private final Map<UUID, Integer> stareTicks = new HashMap<>();
-    private final Map<UUID, Integer> stareEffortLost = new HashMap<>();
+    private int effortDrained;
 
     public ExistidoEntity(EntityType<? extends ExistidoEntity> type, Level level) {
         super(type, level);
@@ -140,6 +141,7 @@ public class ExistidoEntity extends ElementalMonsterEntity {
         boolean running = getTarget() != null && getTarget().isAlive();
         if (entityData.get(RUNNING) != running) entityData.set(RUNNING, running);
         if (!isRemembered()) drainEffortForStaringPlayers();
+        if (isRemoved()) return;
         if (isRemembered() && tickCount % 4 == 0 && level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ModParticles.MIND_SOUL, getX(), getY() + 0.9D, getZ(),
                     2, 0.35D, 0.6D, 0.35D, 0.015D);
@@ -164,7 +166,7 @@ public class ExistidoEntity extends ElementalMonsterEntity {
 
     private void drainEffortForStaringPlayers() {
         Set<UUID> staring = new HashSet<>();
-        ServerPlayer transformingPlayer = null;
+
         for (Player player : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(14.0D),
                 candidate -> candidate.isAlive() && !candidate.isCreative() && !candidate.isSpectator()
                         && distanceToSqr(candidate) <= 14.0D * 14.0D)) {
@@ -179,18 +181,30 @@ public class ExistidoEntity extends ElementalMonsterEntity {
             int ticks = stareTicks.merge(id, 1, Integer::sum);
             if (ticks >= STARE_DELAY_TICKS && (ticks - STARE_DELAY_TICKS) % 20 == 0
                     && player instanceof ServerPlayer serverPlayer) {
-                int before = EffortManager.getCurrent(serverPlayer);
-                if (before <= 0) continue;
-                EffortManager.set(serverPlayer, before - 1, EffortManager.getMax(serverPlayer));
-                int lost = before - EffortManager.getCurrent(serverPlayer);
-                if (stareEffortLost.merge(id, lost, Integer::sum) >= 20) {
-                    transformingPlayer = serverPlayer;
-                    break;
-                }
+                drainEffort(serverPlayer, 1);
+                if (isRemoved()) return;
             }
         }
         stareTicks.keySet().retainAll(staring);
-        if (transformingPlayer != null && !(this instanceof CorruptedVillager)) becomeRemembered(transformingPlayer);
+    }
+
+    private void drainEffort(ServerPlayer player, int amount) {
+        int before = EffortManager.getCurrent(player);
+        if (before <= 0) return;
+        EffortManager.set(player, before - amount, EffortManager.getMax(player));
+        if (isRemembered() || this instanceof CorruptedVillager) return;
+        effortDrained += before - EffortManager.getCurrent(player);
+        if (effortDrained >= 5) becomeRemembered(player);
+    }
+
+    @Override public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("EspiralEffortDrained", effortDrained);
+    }
+
+    @Override public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        effortDrained = Math.max(0, tag.getInt("EspiralEffortDrained"));
     }
 
     private void becomeRemembered(ServerPlayer player) {
@@ -210,6 +224,7 @@ public class ExistidoEntity extends ElementalMonsterEntity {
     }
 
     private void castUnmakeSynapse(LivingEntity target) {
+        if (hasEffect(dev.espiral.arsenal.registry.ModEffects.BROKEN)) return;
         if (!ElementalRelations.mayAttack(this, target)) return;
         int difficulty = difficultyIndex();
         if (difficulty < 0) return;
@@ -226,8 +241,7 @@ public class ExistidoEntity extends ElementalMonsterEntity {
                 () -> target.hurt(damageSources().indirectMagic(this, this),
                         scaledCreatureDamage(RITUAL_DAMAGE[isRemembered() ? 1 : 0][difficulty] * DAMAGE_MULTIPLIER)));
         if (hit && target instanceof ServerPlayer player) {
-            EffortManager.set(player, EffortManager.getCurrent(player) - (isRemembered() ? 8 : 5),
-                    EffortManager.getMax(player));
+            drainEffort(player, isRemembered() ? 8 : 5);
         }
     }
 

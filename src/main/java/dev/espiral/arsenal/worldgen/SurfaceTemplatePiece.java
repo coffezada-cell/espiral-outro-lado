@@ -65,6 +65,13 @@ public final class SurfaceTemplatePiece extends TemplateStructurePiece {
                 .addProcessor(new BlockIgnoreProcessor(List.of(Blocks.STRUCTURE_VOID, Blocks.STRUCTURE_BLOCK)));
     }
 
+    /** Authored block evidence, with the same origin and rotation used during placement. */
+    public List<StructurePresence.Sample> navigationSamples() {
+        return StructurePresence.samples(template).stream().map(block -> new StructurePresence.Sample(
+                StructureTemplate.transform(block.pos(), Mirror.NONE, rotation, BlockPos.ZERO).offset(templatePosition),
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block.state().getBlock()))).toList();
+    }
+
     /** Exposes only the template identity needed for mission-totem verification. */
     public ResourceLocation missionTemplateId() { return new ResourceLocation(templateName); }
 

@@ -1,5 +1,7 @@
 package dev.espiral.arsenal.block;
 
+import dev.espiral.arsenal.registry.ModBlocks;
+import dev.espiral.arsenal.entity.ShadowCrawlerEntity;
 import dev.espiral.arsenal.entity.ElementalCreature;
 import dev.espiral.arsenal.registry.ModEffects;
 import dev.espiral.arsenal.registry.ModParticles;
@@ -69,8 +71,12 @@ public final class ProtectiveLightBehavior {
         }
         for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class,
                 new AABB(pos).inflate(3), entity -> entity instanceof ElementalCreature)) {
-            if (living.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) <= 9.0D)
+            if (living.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) <= 9.0D) {
+                if (state.is(ModBlocks.PROTECTIVE_FLAME)
+                        && living instanceof ShadowCrawlerEntity crawler)
+                    crawler.fleeProtectiveFlame(pos);
                 living.addEffect(new MobEffectInstance(ModEffects.FRIGHTENED, 40, 0));
+            }
         }
         level.scheduleTick(pos, state.getBlock(), 20);
     }

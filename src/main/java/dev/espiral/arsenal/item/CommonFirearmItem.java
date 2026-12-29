@@ -115,24 +115,38 @@ public class CommonFirearmItem extends AimableFirearmItem {
         int rounds = roundsPerShot(stack, now, aiming);
         int pellets = pelletCount(stack, aiming);
         float shotDamage = shotDamage(stack, now, aiming) + WeaponAbility.damageBonus(stack, now);
-        if (rounds > 1 || !NexSystem.saveAmmunition(player)) setLoadedAmmo(stack, loaded - rounds);
+        var modification = round(stack, 0);
+        boolean consume = rounds > 1 || !NexSystem.saveAmmunition(player);
         DustParticleOptions tracer = new DustParticleOptions(new Vector3f(0.96F, 0.72F, 0.28F), 0.62F);
-        double shotRange = range;
+        double shotRange = shotRange(stack);
         double hipCone = 10.5D;
-        double aimedCone = 4.5D;
+        double aimedCone = 7.5D;
         if (shotgun && SkillManager.has(player, SkillDefinition.SHELL_LOADER)) {
             shotRange += 2.0D;
             hipCone *= 1.5D;
             aimedCone *= 1.5D;
         }
-        if (shotgun) {
-            CombatHelper.coneShot(player, shotRange, shotDamage, aiming ? aimedCone : hipCone,
-                    0.14D, tracer, stack, aiming, pellets);
-        } else {
-            CombatHelper.bulletShot(player, shotRange, shotDamage, tracer, stack, aiming,
-                    target -> onSuccessfulBulletHit(player, target, stack));
+        boolean split = rounds == 2 && shotgun && round(stack, 1) != modification;
+        for (int i = 0; i < (split ? 2 : 1); i++) {
+            var current = round(stack, i);
+            try (var ammoEffects = new dev.espiral.arsenal.combat.AmmoShotEffects(current)) {
+                if (shotgun) {
+                    double cone = current == AmmoModification.SLUG ? 0 : aiming ? aimedCone : hipCone;
+                    int count = split ? (current == AmmoModification.BIRDSHOT ? 16 : 8) : pellets;
+                    float damage = split ? modifiedDamage(unmodifiedShotDamage(stack, now, aiming), current)
+                            + WeaponAbility.damageBonus(stack, now) : shotDamage;
+                    CombatHelper.coneShot(player, shotRange, damage, cone, 0.14D, tracer, stack, aiming, count);
+                } else {
+                    CombatHelper.bulletShot(player, shotRange, shotDamage, tracer, stack, aiming,
+                            target -> onSuccessfulBulletHit(player, target, stack));
+                }
+            }
         }
-
+        if (consume) {
+            var queue = magazine(stack);
+            for (int i = 0; i < rounds && !queue.isEmpty(); i++) queue.remove(0);
+            saveMagazine(stack, queue);
+        }
         if (stack.is(ModItems.RIFLE) || stack.is(ModItems.SNIPER))
             WeaponAbility.clearCharge(stack);
         int baseCadence = shotIntervalTicks(aiming);
@@ -146,12 +160,16 @@ public class CommonFirearmItem extends AimableFirearmItem {
             player.displayClientMessage(Component.translatable(
                     "message.espiral_arsenal.common_gun_empty"), true);
         }
+        onShotFired(player, hand, stack);
     }
+
+    /** Runs exactly once per successful trigger pull, including when a power saves ammunition. */
+    protected void onShotFired(ServerPlayer player, InteractionHand hand, ItemStack stack) {}
 
     public boolean beginReload(ServerPlayer player, ItemStack stack) {
         if (player.getMainHandItem() != stack || isReloading(stack) || getLoadedAmmo(stack) >= magazineSize(stack)
                 || player.getCooldowns().isOnCooldown(this)) return false;
-        if (!player.getAbilities().instabuild && countAmmo(player.getInventory()) <= 0) {
+        if (!player.getAbilities().instabuild && countAmmo(player.getInventory(), stack) <= 0) {
             player.displayClientMessage(Component.translatable(
                     "message.espiral_arsenal.common_gun_no_ammo",
                     Component.translatable(ammoType.translationKey())), true);
@@ -183,8 +201,7 @@ public class CommonFirearmItem extends AimableFirearmItem {
     private void finishReloadStep(ServerPlayer player, ItemStack stack) {
         int needed = magazineSize(stack) - getLoadedAmmo(stack);
         int requested = incrementalReload ? Math.min(1, needed) : needed;
-        int supplied = player.getAbilities().instabuild
-                ? requested : consumeAmmo(player.getInventory(), requested);
+        int supplied = consumeAmmo(player.getInventory(), stack, requested);
         if (supplied <= 0) {
             clearReloadState(player, stack);
             player.displayClientMessage(Component.translatable(
@@ -193,10 +210,10 @@ public class CommonFirearmItem extends AimableFirearmItem {
             syncInventory(player);
             return;
         }
-        setLoadedAmmo(stack, getLoadedAmmo(stack) + supplied);
+
 
         boolean hasMoreAmmo = player.getAbilities().instabuild
-                || countAmmo(player.getInventory()) > 0;
+                || countAmmo(player.getInventory(), stack) > 0;
         if (incrementalReload && getLoadedAmmo(stack) < magazineSize(stack) && hasMoreAmmo) {
             long now = player.level().getGameTime();
             stack.getOrCreateTag().putLong(RELOAD_UNTIL_TAG, now + reloadTicks);
@@ -271,24 +288,74 @@ public class CommonFirearmItem extends AimableFirearmItem {
         }
     }
 
-    private int countAmmo(Inventory inventory) {
+    private int countAmmo(Inventory inventory, ItemStack weapon) {
         int count = 0;
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack candidate = inventory.getItem(slot);
-            if (candidate.is(ammoType.item())) count += candidate.getCount();
+            if (ammoType.matches(candidate)) count += candidate.getCount();
         }
         return count;
     }
 
-    private int consumeAmmo(Inventory inventory, int amount) {
+    // Store stable names in firing order. Legacy weapons start with one uniform load.
+    private static final String QUEUE = "EspiralMagazine";
+    private java.util.List<String> magazine(ItemStack stack) {
+        var result = new java.util.ArrayList<String>();
+        int count = getLoadedAmmo(stack);
+        if (count == 0) return result;
+        var saved = stack.getTag().getList(QUEUE, 8);
+        var old = AmmoModification.get(stack);
+        for (int i = 0; i < count; i++)
+            result.add(i < saved.size() ? saved.getString(i) : old == null ? "" : old.name());
+        return result;
+    }
+
+    private AmmoModification round(ItemStack stack, int index) {
+        if (ammoType == CommonAmmoType.FLARE) return AmmoModification.SIGNAL;
+        if (index == 0) return AmmoModification.get(stack);
+        return AmmoModification.named(magazine(stack).get(index));
+    }
+
+    private void saveMagazine(ItemStack stack, java.util.List<String> rounds) {
+        setLoadedAmmo(stack, rounds.size());
+        stack.removeTagKey(AmmoModification.TAG);
+        if (rounds.isEmpty()) {
+            stack.removeTagKey(QUEUE);
+            return;
+        }
+        var list = new net.minecraft.nbt.ListTag();
+        for (String name : rounds) list.add(net.minecraft.nbt.StringTag.valueOf(name));
+        stack.getOrCreateTag().put(QUEUE, list);
+        var next = AmmoModification.named(rounds.get(0));
+        if (next != null) next.apply(stack);
+    }
+
+    public ItemStack nextAmmoIcon(ItemStack stack) {
+        var icon = new ItemStack(ammoType.item());
+        var next = ammoType == CommonAmmoType.FLARE ? AmmoModification.SIGNAL : AmmoModification.get(stack);
+        if (next != null) next.apply(icon);
+        return icon;
+    }
+
+    private int consumeAmmo(Inventory inventory, ItemStack weapon, int amount) {
+        var queue = magazine(weapon);
+        boolean creative = inventory.player.getAbilities().instabuild;
         int remaining = amount;
         for (int slot = 0; slot < inventory.getContainerSize() && remaining > 0; slot++) {
             ItemStack candidate = inventory.getItem(slot);
-            if (!candidate.is(ammoType.item())) continue;
+            if (!ammoType.matches(candidate)) continue;
             int consumed = Math.min(remaining, candidate.getCount());
-            candidate.shrink(consumed);
+            var mod = AmmoModification.get(candidate);
+            for (int i = 0; i < consumed; i++) queue.add(mod == null ? "" : mod.name());
+            if (!creative) candidate.shrink(consumed);
             remaining -= consumed;
         }
+        if (creative && remaining > 0) {
+            String fill = ammoType == CommonAmmoType.FLARE ? "SIGNAL" : queue.isEmpty() ? "" : queue.get(queue.size()-1);
+            for (int i = 0; i < remaining; i++) queue.add(fill);
+            remaining = 0;
+        }
+        saveMagazine(weapon, queue);
         return amount - remaining;
     }
 
@@ -298,7 +365,7 @@ public class CommonFirearmItem extends AimableFirearmItem {
                 stack.getTag().getInt(LOADED_AMMO_TAG)));
     }
 
-    private void setLoadedAmmo(ItemStack stack, int amount) {
+    protected void setLoadedAmmo(ItemStack stack, int amount) {
         stack.getOrCreateTag().putInt(LOADED_AMMO_TAG,
                 Math.max(0, Math.min(magazineSize(stack), amount)));
     }
@@ -324,6 +391,17 @@ public class CommonFirearmItem extends AimableFirearmItem {
     }
 
     public float shotDamage(ItemStack stack, long now, boolean aiming) {
+        return modifiedDamage(unmodifiedShotDamage(stack, now, aiming), AmmoModification.get(stack));
+    }
+
+    private float modifiedDamage(float result, AmmoModification modification) {
+        if (modification == AmmoModification.BIRDSHOT) return result * .5F;
+        if (modification == AmmoModification.EXPLOSIVE) return result + 3;
+        if (modification == AmmoModification.BLANK) return 0;
+        return result;
+    }
+
+    protected float unmodifiedShotDamage(ItemStack stack, long now, boolean aiming) {
         return stack.is(ModItems.ASSAULT_RIFLE) && aiming ? 12.0F : baseShotDamage(stack, now);
     }
 
@@ -336,7 +414,7 @@ public class CommonFirearmItem extends AimableFirearmItem {
     }
 
     public int pelletCount(ItemStack stack, boolean aiming) {
-        return shotgun ? 7 : 0;
+        return shotgun ? AmmoModification.get(stack) == AmmoModification.BIRDSHOT ? 14 : 7 : 0;
     }
 
     public int reloadDuration(ItemStack stack) {
@@ -346,6 +424,8 @@ public class CommonFirearmItem extends AimableFirearmItem {
 
     public float damage() { return damage; }
     public double range() { return range; }
+    public double shotRange(ItemStack stack) { return range; }
+    public String rangeText(ItemStack stack) { return shotRange(stack) >= 100 ? "∞" : Integer.toString((int) shotRange(stack)); }
     public int shotIntervalTicks() { return shotIntervalTicks; }
     public int reloadTicks() { return reloadTicks; }
     public int magazineSize() { return magazineSize; }
@@ -376,6 +456,8 @@ public class CommonFirearmItem extends AimableFirearmItem {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level,
                                 List<Component> tooltip, TooltipFlag flag) {
+        if (getLoadedAmmo(stack) > 0 && AmmoModification.get(stack) != null)
+            tooltip.add(Component.translatable(AmmoModification.get(stack).type().translationKey()).withStyle(ChatFormatting.GOLD));
         if (descriptionKey != null) {
             TooltipText.addWrapped(tooltip, descriptionKey, ChatFormatting.GRAY);
         }

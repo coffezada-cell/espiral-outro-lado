@@ -21,7 +21,8 @@ public abstract class CakeBlockMixin {
                                                        BlockState state, Player player,
                                                        CallbackInfoReturnable<InteractionResult> callback) {
         if (player instanceof ServerPlayer serverPlayer && callback.getReturnValue().consumesAction()) {
-            EffortManager.restore(serverPlayer, 2);
+            EffortManager.restore(serverPlayer, 2
+                    + dev.espiral.arsenal.system.FoodEffectManager.nexRecoveryBonus(serverPlayer));
             SkillManager.onFoodEaten(serverPlayer);
         }
     }

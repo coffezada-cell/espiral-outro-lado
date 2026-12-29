@@ -18,6 +18,8 @@ public final class ClientNexHud {
     private ClientNexHud() {}
 
     public static void show(int nex) { STATE.show(nex, Util.getMillis()); }
+    public static void update(int nex) { STATE.update(nex); }
+    public static void togglePinned(int nex) { STATE.update(nex); STATE.togglePinned(); }
     public static void clear() { STATE.clear(); }
 
     public static boolean isVisible(Minecraft minecraft) {

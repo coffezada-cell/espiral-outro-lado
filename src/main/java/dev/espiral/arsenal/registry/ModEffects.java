@@ -1,6 +1,7 @@
 package dev.espiral.arsenal.registry;
 
 import dev.espiral.arsenal.EspiralArsenal;
+import dev.espiral.arsenal.system.ModDeathMessages;
 import dev.espiral.arsenal.effect.BleedingEffect;
 import dev.espiral.arsenal.effect.ParalyzedEffect;
 import dev.espiral.arsenal.effect.PurgatoryBoundEffect;
@@ -42,6 +43,21 @@ public final class ModEffects {
             EspiralArsenal.id("healing_over_time"), new HealingOverTimeEffect());
     public static final MobEffect ADRENALINE_VITALITY = Registry.register(BuiltInRegistries.MOB_EFFECT,
             EspiralArsenal.id("adrenaline_vitality"), new AdrenalineVitalityEffect());
+
+    public static final MobEffect BROKEN = negative("alquebrado", 0x8555A7);
+    public static final MobEffect FLASH = negative("ofuscado", 0xFFFFEE);
+    public static final MobEffect OVERDOSE = Registry.register(BuiltInRegistries.MOB_EFFECT,
+            EspiralArsenal.id("overdose"), new MobEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x638552) {
+                @Override public boolean isDurationEffectTick(int duration, int amplifier) { return duration % 10 == 0; }
+                @Override public void applyEffectTick(net.minecraft.world.entity.LivingEntity target, int amplifier) {
+                    if (!target.level().isClientSide) target.hurt(ModDeathMessages.selfInflicted(target, ModDeathMessages.Cause.OVERDOSE), 1);
+                }
+            });
+
+    private static MobEffect negative(String name, int color) {
+        return Registry.register(BuiltInRegistries.MOB_EFFECT, EspiralArsenal.id(name),
+                new MobEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, color) {});
+    }
 
     private ModEffects() {
     }

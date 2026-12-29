@@ -121,7 +121,8 @@ public final class AnarchicModel extends EntityModel<AnarchicEntity> {
                 default -> "atacando";
             };
             float partialTick = Mth.clamp(ageInTicks - entity.tickCount, 0.0F, 1.0F);
-            float time = (25 - entity.actionAnimationTicks() + partialTick) / 20.0F;
+            float duration = entity.actionAnimationDuration();
+            float time = (duration - entity.actionAnimationTicks() + partialTick) * (1.25F / duration);
             applyAnimation(action, time, false, 1.0F);
             if (motion.blend > 0.0F && entity.actionVariant() < 2) {
                 animatedParts.entrySet().stream().filter(entry -> isLeg(entry.getKey()))

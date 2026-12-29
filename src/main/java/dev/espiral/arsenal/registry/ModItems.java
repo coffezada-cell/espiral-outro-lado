@@ -51,15 +51,19 @@ import dev.espiral.arsenal.item.ProgressionResetItem;
 import dev.espiral.arsenal.system.ElementType;
 import dev.espiral.arsenal.system.RitualDefinition;
 import dev.espiral.arsenal.system.SkillDefinition;
+import dev.espiral.arsenal.item.Protection;
 import dev.espiral.arsenal.system.WeaponData;
+import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.SpawnEggItem;
 
 import java.util.List;
@@ -111,11 +115,24 @@ public final class ModItems {
             new Item(new Item.Properties().stacksTo(64)));
 
     public static final Item SHORT_AMMO = register("municao_curta",
-            new Item(new Item.Properties().stacksTo(64)));
+            new dev.espiral.arsenal.item.ModifiedAmmoItem(new Item.Properties().stacksTo(64)));
     public static final Item LONG_AMMO = register("municao_longa",
-            new Item(new Item.Properties().stacksTo(64)));
+            new dev.espiral.arsenal.item.ModifiedAmmoItem(new Item.Properties().stacksTo(64)));
     public static final Item SHELL = register("cartucho",
-            new Item(new Item.Properties().stacksTo(64)));
+            new dev.espiral.arsenal.item.ModifiedAmmoItem(new Item.Properties().stacksTo(64)));
+
+    public static final Item FRAG = register("granada", new dev.espiral.arsenal.item.GrenadeItem(dev.espiral.arsenal.item.GrenadeItem.Kind.FRAG));
+    public static final Item GERMAN_GRENADE = register("granada_alema", new dev.espiral.arsenal.item.GrenadeItem(dev.espiral.arsenal.item.GrenadeItem.Kind.GERMAN));
+    public static final Item SMOKE_GRENADE = register("granada_de_fumaca", new dev.espiral.arsenal.item.GrenadeItem(dev.espiral.arsenal.item.GrenadeItem.Kind.SMOKE));
+    public static final Item FLASHBANG = register("flashbang", new dev.espiral.arsenal.item.GrenadeItem(dev.espiral.arsenal.item.GrenadeItem.Kind.FLASH));
+    public static final Item POISON_GRENADE = register("veneno", new dev.espiral.arsenal.item.GrenadeItem(dev.espiral.arsenal.item.GrenadeItem.Kind.POISON));
+    public static final Item MOLOTOV = register("molotov", new dev.espiral.arsenal.item.GrenadeItem(dev.espiral.arsenal.item.GrenadeItem.Kind.MOLOTOV));
+    public static final Item GAS_CAN = register("galao_gasolina", new dev.espiral.arsenal.item.GasCanItem(true));
+    public static final Item EMPTY_CAN = register("galao_vazia", new dev.espiral.arsenal.item.GasCanItem(false));
+    public static final Item BATE_BUCHA = register("bate_bucha",
+            new dev.espiral.arsenal.item.BateBuchaItem(weaponProperties()));
+    public static final Item SIGNAL_FLARE = register("sinalizador",
+            new dev.espiral.arsenal.item.SignalFlareItem(weaponProperties()));
 
     public static final Item PISTOL = register("pistola",
             new CommonFirearmItem(8.0F, 20.0D, 22, 40, 12, CommonAmmoType.SHORT,
@@ -133,9 +150,11 @@ public final class ModItems {
     public static final Item SNIPER = register("sniper",
             new CommonFirearmItem(30.0F, 1024.0D, 40, 70, 4, CommonAmmoType.LONG,
                     false, false, false, 5.2F, "tooltip.espiral_arsenal.sniper", weaponProperties()));
+    public static final Item AARON_OUTFIT = register("traje_aaron",
+            new ArmorItem(ModArmorMaterials.AARON_OUTFIT, ArmorItem.Type.CHESTPLATE, new Item.Properties().stacksTo(1)));
     public static final Item RIFLE = register("rifle",
-            new CommonFirearmItem(13.0F, 30.0D, 22, 80, 8, CommonAmmoType.SHORT,
-                    false, false, false, 3.1F, "tooltip.espiral_arsenal.rifle", weaponProperties()));
+            new CommonFirearmItem(13.0F, 30.0D, 22, 10, 8, CommonAmmoType.SHORT,
+                    false, false, true, 3.1F, "tooltip.espiral_arsenal.rifle", weaponProperties()));
     public static final Item ASSAULT_RIFLE = register("fuzil",
             new CommonFirearmItem(8.0F, 25.0D, 4, 40, 24, CommonAmmoType.LONG,
                     false, true, false, 1.45F, "tooltip.espiral_arsenal.fuzil", weaponProperties()));
@@ -148,10 +167,10 @@ public final class ModItems {
             new CommonFirearmItem(5.0F, 20.0D, 4, 40, 30, CommonAmmoType.SHORT,
                     false, true, false, 1.1F, "tooltip.espiral_arsenal.uzi", weaponProperties()));
     public static final Item DOUBLE_BARREL_SHOTGUN = register("espingarda_cano_duplo",
-            new DoubleBarrelShotgunItem(2.5F, 3.0F, 14.0D,
+            new DoubleBarrelShotgunItem(2.0F, 2.5F, 14.0D,
                     "tooltip.espiral_arsenal.espingarda_cano_duplo", weaponProperties()));
     public static final Item SAWED_OFF_SHOTGUN = register("espingarda_serrada",
-            new DoubleBarrelShotgunItem(3.0F, 3.5F, 9.0D,
+            new DoubleBarrelShotgunItem(2.5F, 3.0F, 9.0D,
                     "tooltip.espiral_arsenal.espingarda_serrada", weaponProperties()));
 
     public static final Item ANTENA = register("antena",
@@ -180,6 +199,8 @@ public final class ModItems {
     public static final Item TACO = register("taco",
             baseWeapon(8, 1.6F, "tooltip.espiral_arsenal.taco"));
 
+    public static final Item BROKEN_BOTTLE = register("garrafa_quebrada",
+            new SwordItem(Tiers.DIAMOND, 3, speedModifier(1.6F), new Item.Properties().durability(15)));
     public static final Item DESERTICA = register("desertica",
             new ModFoodItem(foodProperties(0, 0.0F, 64), "tooltip.espiral_arsenal.desertica", UseAnim.DRINK));
     public static final Item RUBRA = register("rubra",
@@ -200,6 +221,39 @@ public final class ModItems {
             foodProperties(0, 0.0F, 64), "tooltip.espiral_arsenal.peps_soda"));
     public static final Item GUARANA = register("guarana", new dev.espiral.arsenal.item.SodaItem(
             foodProperties(0, 0.0F, 64), "tooltip.espiral_arsenal.guarana"));
+    public static final Item PEANUT = register("amendoim",
+            new net.minecraft.world.item.ItemNameBlockItem(ModBlocks.PEANUT_CROP, foodProperties(2, 0.5F, 64)));
+    public static final Item GANJA_SEEDS = register("semente_de_maconha",
+            new net.minecraft.world.item.ItemNameBlockItem(ModBlocks.GANJA_CROP, new Item.Properties()));
+    public static final Item GANJA_FLOWER = register("flor_de_maconha",
+            new Item(new Item.Properties()));
+    public static final Item GANJA_LEAF = register("folha_de_maconha",
+            new Item(new Item.Properties()));
+    public static final Item GANJA_COMPONENT = register("maconha_descarboxilada",
+            new Item(new Item.Properties()));
+    public static final Item COFFEE = register("cafe",
+            new ModFoodItem(foodProperties(0, 0, 64), "tooltip.espiral_arsenal.cafe", UseAnim.DRINK));
+    public static final Item HOT_DOG = register("cachorro_quente",
+            new Item(fillingFoodProperties()));
+    public static final Item BRIGADEIRO = register("brigadeiro",
+            new Item(fillingFoodProperties()));
+    public static final Item BRIZADEIRO = register("brizadeiro",
+            new Item(fillingFoodProperties()));
+    public static final Item THC_LOLLIPOP = register("pirulito_thc",
+            new Item(foodProperties(2, 0.5F, 64)));
+    public static final Item FURY_LARVA = register("larva_da_furia",
+            new ModFoodItem(foodProperties(2, 0.5F, 16), "tooltip.espiral_arsenal.larva_da_furia"));
+    public static final Item PIZZA_FOUR_CHEESE = register("pizza_4queijos",
+            new ModFoodItem(foodProperties(16, 15F / 32, 64), "tooltip.espiral_arsenal.pizza_4queijos"));
+    public static final Item PIZZA_CALABRESA = register("pizza_calabresa",
+            new ModFoodItem(foodProperties(14, 14.4F / 28, 64), "tooltip.espiral_arsenal.pizza_calabresa"));
+    public static final Item PIZZA_CHICKEN = register("pizza_frango",
+            new ModFoodItem(foodProperties(14, 14.4F / 28, 64), "tooltip.espiral_arsenal.pizza_frango"));
+    public static final Item PIZZA_MOZZARELLA = register("pizza_mussarela",
+            new ModFoodItem(foodProperties(12, 14F / 24, 64), "tooltip.espiral_arsenal.pizza_mussarela"));
+    public static final Item PIZZA_ARUGULA = register("pizza_rucula",
+            new ModFoodItem(foodProperties(14, 14.4F / 28, 64), "tooltip.espiral_arsenal.pizza_rucula"));
+    public static final Item SEVERED_FINGER = register("dedo_decepado", new dev.espiral.arsenal.item.SeveredFingerItem(new Item.Properties().stacksTo(1)));
     public static final Item PACOCA = register("pacoca",
             new ModFoodItem(foodProperties(2, 2.5F, 64), "tooltip.espiral_arsenal.pacoca"));
     public static final Item COXINHA = register("coxinha", new Item(fillingFoodProperties()));
@@ -233,14 +287,25 @@ public final class ModItems {
             new dev.espiral.arsenal.item.MissionMapItem("carnical", new Item.Properties().stacksTo(1)));
     public static final Item MAPA_MISSAO_ARACNASITA = register("mapa_missao_aracnasita",
             new dev.espiral.arsenal.item.MissionMapItem("aracnasita", new Item.Properties().stacksTo(1)));
+    public static final Item SCRAP = register("sucata", new Item(new Item.Properties()));
+    public static final Item METAL_PLATE = register("chapa_de_metal", new Item(new Item.Properties()));
+    public static final Item CURSED_PLATE = register("placa_de_sucata_amaldicoada", new Item(new Item.Properties()));
     public static final Item CREDITOS = register("creditos", new CreditItem());
     public static final Item CARTEIRA = register("carteira", new CreditWalletItem());
-    public static final Item SELO_COMUNIDADE = register("selo_comunidade", new Item(new Item.Properties().stacksTo(1)));
+    public static final Item SELO_COMUNIDADE = register("selo_comunidade", new Item(new Item.Properties()
+            .stacksTo(1).food(new FoodProperties.Builder().nutrition(1).saturationMod(0.0F).build())));
+    public static final Item WALK_QUEST = register("walk_quest", new dev.espiral.arsenal.item.WalkQuestItem());
     public static final Item BUSSOLA_DA_ORDEM = register("bussola_da_ordem", new dev.espiral.arsenal.item.OrdoCompassItem());
     public static final Item BANDAGEM = register("bandagem", new HealingItem(HealingItem.Kind.BANDAGE));
     public static final Item BANDAGEM_SUJA = register("bandagem_suja", new HealingItem(HealingItem.Kind.DIRTY_BANDAGE));
     public static final Item KIT_MEDICO = register("kit_medico", new HealingItem(HealingItem.Kind.MEDICAL_KIT));
     public static final Item CICATRIZANTE = register("cicatrizante", new HealingItem(HealingItem.Kind.HEALING_AGENT));
+    public static final Item MELATONINA = register("melatonina", new dev.espiral.arsenal.item.MedicationItem(
+            dev.espiral.arsenal.item.MedicationItem.Kind.MELATONIN));
+    public static final Item LISDEXANFETAMINA = register("lisdexanfetamina", new dev.espiral.arsenal.item.MedicationItem(
+            dev.espiral.arsenal.item.MedicationItem.Kind.LISDEXAMFETAMINE));
+    public static final Item ANTIEMETICO = register("antiemetico", new dev.espiral.arsenal.item.MedicationItem(
+            dev.espiral.arsenal.item.MedicationItem.Kind.ANTIEMETIC));
     public static final Item ADRENALINA = register("adrenalina", new HealingItem(HealingItem.Kind.ADRENALINE));
     public static final Item MAPA_CONHECIMENTO = register("mapa_conhecimento", new ElementalStructureMapItem("conhecimento"));
     public static final Item MAPA_ENERGIA = register("mapa_energia", new ElementalStructureMapItem("energia"));
@@ -249,6 +314,8 @@ public final class ModItems {
     public static final Item MEMBRANE_METER = register("medidor_de_membrana",
             new MembraneMeterItem(new Item.Properties()));
     public static final Item RELATORIO_DE_MISSAO = register("relatorio_de_missao", new Item(new Item.Properties().stacksTo(64)));
+    public static final Item AARON_SPAWN_EGG = register("aaron_spawn_egg",
+            new SpawnEggItem(ModEntities.AARON, 0x2B2A28, 0xFF5555, new Item.Properties()));
     public static final Item AGATHA_SPAWN_EGG = register("agatha_spawn_egg",
             new SpawnEggItem(ModEntities.AGATHA, 0x292222, 0x9B191E, new Item.Properties()));
     public static final Item IVETE_SPAWN_EGG = register("ivete_spawn_egg",
@@ -336,6 +403,39 @@ public final class ModItems {
     public static final Item SLEDGEHAMMER = register("marreta",
             baseWeapon(10, 0.8F, "tooltip.espiral_arsenal.marreta"));
 
+    public static final Map<Protection, ArmorItem> PROTECTIONS = new java.util.EnumMap<>(Protection.class);
+    static {
+        for (var p : Protection.values()) {
+            if (p == Protection.CALCA_CARGO) {
+                PROTECTIONS.put(p, register(p.id(), new net.minecraft.world.item.DyeableArmorItem(p, p.type, new Item.Properties()) {
+                    @Override public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level world,
+                            List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+                        lines.add(net.minecraft.network.chat.Component.literal("Mochila +" + p.slots));
+                    }
+                }));
+                continue;
+            }
+            PROTECTIONS.put(p, register(p.id(), new ArmorItem(p, p.type, new Item.Properties()) {
+                private final com.google.common.collect.Multimap<net.minecraft.world.entity.ai.attributes.Attribute,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier> equipped = p.attributes(super.getDefaultAttributeModifiers(p.type.getSlot()));
+
+                @Override public com.google.common.collect.Multimap<net.minecraft.world.entity.ai.attributes.Attribute,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier> getDefaultAttributeModifiers(net.minecraft.world.entity.EquipmentSlot slot) {
+                    return slot == p.type.getSlot() ? equipped : super.getDefaultAttributeModifiers(slot);
+                }
+
+                @Override public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level world,
+                        List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+                    if (p.slots > 0) lines.add(net.minecraft.network.chat.Component.literal("Mochila +" + p.slots));
+                    if (p == Protection.FAIXAS_DA_VIDENCIA) lines.add(net.minecraft.network.chat.Component.literal(
+                            "Melhora seus reflexos, mas afeta sua visão. Agache para ter chance de ignorar o dano."));
+                    if (p == Protection.VISLUMBRE_DO_FIM) lines.add(net.minecraft.network.chat.Component.literal(
+                            "Cuidado pra onde olha, as espirais podem ser sua perdição."));
+                }
+            }));
+        }
+    }
+
     public static final Map<SkillDefinition, Item> SKILL_PAPERS = registerSkillPapers();
     public static final Map<RitualDefinition, Item> RITUAL_PAPERS = registerRitualPapers();
     public static final Map<ElementType, Item> ELEMENTAL_FLASKS = registerElementalFlasks();
@@ -362,11 +462,11 @@ public final class ModItems {
             CHAVE_CARNICAL, CHAVE_SANATORIO, CHAVE_ARACNASITA, DOCUMENTO_SANATORIO, DOCUMENTO_CARNICAL,
             MAPA_MISSAO_SANATORIO, MAPA_MISSAO_CARNICAL, MAPA_MISSAO_ARACNASITA,
             MAPA_CONHECIMENTO, MAPA_ENERGIA, MAPA_MORTE, MAPA_SANGUE, MEMBRANE_METER,
-            RELATORIO_DE_MISSAO, CREDITOS, CARTEIRA, SELO_COMUNIDADE, BUSSOLA_DA_ORDEM, JOIA_PRINCIPE_DO_ODIO,
+            RELATORIO_DE_MISSAO, SCRAP, METAL_PLATE, CURSED_PLATE, CREDITOS, CARTEIRA, SELO_COMUNIDADE, BUSSOLA_DA_ORDEM, WALK_QUEST, JOIA_PRINCIPE_DO_ODIO,
             NEX_RESETER, CLASS_RESETER, TRANSCENDER_RESETER,
-            DOLA_COLA, PEPS_SODA, GUARANA, BANDAGEM, BANDAGEM_SUJA,
-            KIT_MEDICO, CICATRIZANTE, ADRENALINA,
-            AGATHA_SPAWN_EGG, IVETE_SPAWN_EGG, IVETE_BARISTA_SPAWN_EGG,
+            BANDAGEM, BANDAGEM_SUJA,
+            KIT_MEDICO, CICATRIZANTE, ADRENALINA, MELATONINA, LISDEXANFETAMINA, ANTIEMETICO,
+            AARON_SPAWN_EGG, AARON_OUTFIT, AGATHA_SPAWN_EGG, IVETE_SPAWN_EGG, IVETE_BARISTA_SPAWN_EGG,
             VERISSIMO_SPAWN_EGG, MARCELA_SPAWN_EGG,
             SAMUEL_SPAWN_EGG, PACOCA_VENDOR_SPAWN_EGG,
             BLOOD_VILLAGER_SPAWN_EGG, SLUDGE_VILLAGER_SPAWN_EGG, ANARCHIC_VILLAGER_SPAWN_EGG, EXISTIDO_VILLAGER_SPAWN_EGG,
@@ -429,14 +529,29 @@ public final class ModItems {
     }
 
     public static void register() {
+        var washing = net.minecraft.core.cauldron.CauldronInteraction.WATER;
+        washing.put(Protection.CALCA_CARGO.item(), washing.get(net.minecraft.world.item.Items.LEATHER_LEGGINGS));
+        CompostingChanceRegistry.INSTANCE.add(GANJA_LEAF, 0.3F);
     }
 
     public static void addWeaponsToCreativeTab(CreativeModeTab.Output output) {
         WEAPON_ITEMS.forEach(output::accept);
+        PROTECTIONS.values().forEach(output::accept);
+        List.of(FRAG, GERMAN_GRENADE, FLASHBANG, SMOKE_GRENADE, POISON_GRENADE, MOLOTOV, GAS_CAN, EMPTY_CAN).forEach(output::accept);
+        for (Item ammo : List.of(SHORT_AMMO, LONG_AMMO, SHELL)) {
+            for (var modification : dev.espiral.arsenal.item.AmmoModification.values()) {
+                ItemStack stack = new ItemStack(ammo);
+                if (modification.supports(stack)) {
+                    modification.apply(stack);
+                    output.accept(stack);
+                }
+            }
+        }
     }
 
     public static List<Item> rewardableWeapons() {
         return WEAPON_ITEMS.stream()
+                .filter(item -> item != BROKEN_BOTTLE)
                 .filter(item -> WeaponData.isWeapon(item.getDefaultInstance()))
                 .toList();
     }
@@ -452,7 +567,26 @@ public final class ModItems {
         output.accept(MAISER);
         output.accept(COROTINHO_SDOL);
         output.accept(BOMBORO);
+        output.accept(DOLA_COLA);
+        output.accept(PEPS_SODA);
+        output.accept(GUARANA);
         output.accept(MANTEIGA_NA_MANTEIGA);
+        output.accept(PEANUT);
+        output.accept(GANJA_SEEDS);
+        output.accept(GANJA_FLOWER);
+        output.accept(GANJA_LEAF);
+        output.accept(GANJA_COMPONENT);
+        output.accept(COFFEE);
+        output.accept(HOT_DOG);
+        output.accept(BRIGADEIRO);
+        output.accept(BRIZADEIRO);
+        output.accept(THC_LOLLIPOP);
+        output.accept(FURY_LARVA);
+        output.accept(PIZZA_FOUR_CHEESE);
+        output.accept(PIZZA_CALABRESA);
+        output.accept(PIZZA_CHICKEN);
+        output.accept(PIZZA_MOZZARELLA);
+        output.accept(PIZZA_ARUGULA);
         output.accept(PACOCA);
         output.accept(COXINHA);
         output.accept(PASTEL);
@@ -466,6 +600,7 @@ public final class ModItems {
     }
 
     public static void addRitualsToCreativeTab(CreativeModeTab.Output output) {
+        output.accept(SEVERED_FINGER);
         for (ElementType element : ElementType.values()) {
             for (RitualDefinition ritual : RitualDefinition.values()) {
                 if (ritual.element() == element) output.accept(ritualPaper(ritual));
@@ -552,9 +687,9 @@ public final class ModItems {
                 ARCABUZ, MACE, COMMON_SWORD, KATANA_XENO, MACHADO, COMMON_AXE,
                 SLEDGEHAMMER, DAGGER, PUNHAL_X, SHOTGUN, ASSAULT_RIFLE, PISTOL, REVOLVER,
                 PISTOL_1911, WOOD_MACHETE, BRASS_KNUCKLES, AK47, UZI, DOUBLE_BARREL_SHOTGUN, SAWED_OFF_SHOTGUN, MACHETE, POCKET_KNIFE, GLAIVE,
-                RIFLE, SNIPER, LEONORA, PISTOLA_DARA, SKATE, TACO,
+                RIFLE, SNIPER, LEONORA, PISTOLA_DARA, SKATE, TACO, BROKEN_BOTTLE,
                 MACHADO_DE_SANGUE, MACHADO_DEMONIO,
                 SPEAR, COLOSSO,
-                SHORT_AMMO, LONG_AMMO, SHELL);
+                SHORT_AMMO, LONG_AMMO, SHELL, BATE_BUCHA, SIGNAL_FLARE);
     }
 }

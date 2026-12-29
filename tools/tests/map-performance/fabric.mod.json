@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "map_perf_qa",
+  "version": "1",
+  "environment": "server",
+  "entrypoints": {"main": ["dev.espiral.arsenal.worldgen.MapPerformanceServerProbe"]},
+  "mixins": ["map_perf.mixins.json"]
+}

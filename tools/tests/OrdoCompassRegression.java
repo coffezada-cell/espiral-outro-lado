@@ -14,21 +14,20 @@ public final class OrdoCompassRegression {
         net.minecraft.server.Bootstrap.bootStrap();
         var load = OrdoWorldLayout.class.getDeclaredMethod("load", CompoundTag.class);
         load.setAccessible(true);
-        var nearest = OrdoWorldLayout.class.getDeclaredMethod("nearestSite", Vec3.class);
-        nearest.setAccessible(true);
+        var confirmations = OrdoWorldLayout.class.getDeclaredField("confirmedSites");
+        confirmations.setAccessible(true);
         CompoundTag saved = new CompoundTag();
         saved.putLong("OriginalSpawn", BlockPos.ZERO.asLong());
         saved.putLongArray("Sites", new long[] {new ChunkPos(40, 0).toLong(), new ChunkPos(-40, 0).toLong()});
         var layout = (OrdoWorldLayout) load.invoke(null, saved);
         BlockPos east = new BlockPos(648, 64, 8);
-        BlockPos west = new BlockPos(-632, 64, 8);
-        expect(east, nearest.invoke(layout, new Vec3(500, 200, 0)));
-        expect(west, nearest.invoke(layout, new Vec3(-500, -64, 0)));
+        if (!((java.util.Map<?, ?>) confirmations.get(layout)).isEmpty())
+            throw new AssertionError("Planned sites must not become confirmed compass targets");
         var reloaded = load.invoke(null, layout.save(new CompoundTag()));
-        expect(west, nearest.invoke(reloaded, new Vec3(-500, 300, 0)));
-        CompoundTag empty = new CompoundTag();
-        if (!((Optional<?>) nearest.invoke(load.invoke(null, empty), Vec3.ZERO)).isEmpty())
-            throw new AssertionError("No sites must produce no target");
+        if (!((java.util.Map<?, ?>) confirmations.get(reloaded)).isEmpty())
+            throw new AssertionError("Saved plans require fresh physical verification after restart");
+        if (!java.util.Arrays.equals(saved.getLongArray("Sites"), layout.save(new CompoundTag()).getLongArray("Sites")))
+            throw new AssertionError("Generation sites must remain compatible with existing worlds");
         CompoundTag target = new CompoundTag();
         target.put("LodestonePos", NbtUtils.writeBlockPos(east));
         target.putString("LodestoneDimension", Level.OVERWORLD.location().toString());
@@ -36,9 +35,6 @@ public final class OrdoCompassRegression {
         var decoded = CompassItem.getLodestonePosition(target);
         if (decoded == null || !decoded.pos().equals(east) || decoded.dimension() != Level.OVERWORLD)
             throw new AssertionError("Target must be compatible with vanilla compass animation");
-        System.out.println("PASS: nearest base, target changes, saved layout, no-site world and vanilla needle NBT");
-    }
-    private static void expect(BlockPos expected, Object actual) {
-        if (!Optional.of(expected).equals(actual)) throw new AssertionError(expected + " != " + actual);
+        System.out.println("PASS: planned sites are unconfirmed, old layouts preserved, fresh checks after restart and vanilla needle NBT");
     }
 }

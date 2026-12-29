@@ -114,7 +114,9 @@ public final class RewardChestBlock extends HorizontalDirectionalBlock implement
         }
         if (!level.isClientSide && level instanceof ServerLevel serverLevel
                 && level.getBlockEntity(pos) instanceof RewardChestBlockEntity chest) {
-            chest.beginOpening(RewardChestLoot.roll(serverLevel.random, element), level.getGameTime());
+            int nex = player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                    ? dev.espiral.arsenal.system.NexSystem.nex(serverPlayer) : 0;
+            chest.beginOpening(RewardChestLoot.roll(serverLevel.random, element, nex), level.getGameTime());
             if (!player.getAbilities().instabuild) held.shrink(1);
             level.setBlock(pos, state.setValue(OPEN, true), Block.UPDATE_CLIENTS);
             level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.8F, 1.0F);

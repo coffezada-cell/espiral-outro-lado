@@ -28,7 +28,8 @@ public enum SkillDefinition {
     PARAMEDIC("paramedico"),
     HARD_TO_FALL("duro_de_cair"),
     SMOOTH_TALKER("papo_dez"),
-    WAR_TANK_DEFENSE("tanque_de_guerra_defensivo");
+    WAR_TANK_DEFENSE("tanque_de_guerra_defensivo"),
+    ORGANIZED("inventario_organizado"), WIDE_POCKETS("bolsos_largos");
 
     private final String id;
     SkillDefinition(String id) { this.id = id; }

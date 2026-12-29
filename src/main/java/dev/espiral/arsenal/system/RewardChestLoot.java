@@ -22,9 +22,9 @@ public final class RewardChestLoot {
 
     private RewardChestLoot() {}
 
-    public static List<ItemStack> roll(RandomSource random, ElementType element) {
+    public static List<ItemStack> roll(RandomSource random, ElementType element, int nex) {
         if (element == ElementType.FEAR) throw new IllegalArgumentException("Não existe baú de Medo");
-        int category = random.nextInt(3);
+        int category = rollCategory(random, nex);
         List<ItemStack> pool = switch (category) {
             case 0 -> skills(element);
             case 1 -> weapons(element);
@@ -37,6 +37,16 @@ public final class RewardChestLoot {
             rewards.add(available.remove(weightedIndex(random, available, category)).copy());
         }
         return rewards;
+    }
+
+    /** NEX 30 gives a 10% weapon-category chance, NEX 99 gives 33%. */
+    public static double weaponCategoryChance(int nex) {
+        return Math.max(0, Math.min(99, nex)) / 300.0D;
+    }
+
+    static int rollCategory(RandomSource random, int nex) {
+        if (random.nextDouble() < weaponCategoryChance(nex)) return 1;
+        return random.nextBoolean() ? 0 : 2;
     }
 
     private static int weightedIndex(RandomSource random, List<ItemStack> available, int category) {

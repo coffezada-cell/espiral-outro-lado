@@ -40,7 +40,7 @@ final class RitualWheelStats {
     record Row(List<Cell> cells, int width, int height) {}
     record Layout(List<FormattedCharSequence> name, Component version, List<Row> rows,
                   Component cost, int width, int height, float scale) {}
-    private record CacheKey(RitualDefinition ritual,RitualVersion version,String cost,Language language) {}
+    private record CacheKey(RitualDefinition ritual,RitualVersion version,String cost,float bonus,float weaponBonus,Language language) {}
     private static final Map<RitualDefinition,Map<RitualVersion,List<Stat>>> PROFILES=load();
     // Only the last selected card is cached. Neither player data nor unbounded cost strings accumulate.
     private static CacheKey lastKey;
@@ -85,6 +85,28 @@ final class RitualWheelStats {
         return PROFILES.get(ritual).get(version);
     }
 
+    private static Stat adjusted(RitualDefinition ritual, Stat stat) {
+        if (stat.icon.ordinal() > Icon.KNOWLEDGE.ordinal() || ritual == RitualDefinition.FEAR_BLADE) return stat;
+        String value = stat.value.getString();
+        float bonus = ClientRitualState.damageBonus(ritual.id(), value.startsWith("+"));
+        if (bonus == 0) return stat;
+        // Avoid changing a wave count or a damage interval such as "4/0,5s".
+        var matcher = java.util.regex.Pattern.compile("[0-9]+(?:[.,][0-9]+)?").matcher(value);
+        var result = new StringBuffer();
+        while (matcher.find()) {
+            boolean waveCount = matcher.end() < value.length() && value.charAt(matcher.end()) == '×';
+            boolean seconds = value.substring(matcher.end()).startsWith("s");
+            String number = matcher.group();
+            if (!waveCount && !seconds) {
+                double adjusted = Double.parseDouble(number.replace(',', '.')) + bonus;
+                number = java.math.BigDecimal.valueOf(adjusted).stripTrailingZeros().toPlainString();
+            }
+            matcher.appendReplacement(result, java.util.regex.Matcher.quoteReplacement(number));
+        }
+        matcher.appendTail(result);
+        return new Stat(stat.icon, Component.literal(result.toString()));
+    }
+
     static Layout layout(Minecraft client,RitualDefinition ritual,RitualVersion version,String effortCost) {
         var font=client.font;
         var name=font.split(Component.translatable(ritual.translationKey()),MAX_WIDTH);
@@ -93,7 +115,8 @@ final class RitualWheelStats {
         List<Row> rows=new ArrayList<>();List<Cell> cells=new ArrayList<>();int rowWidth=0,rowHeight=0;
         int widest=Math.max(font.width(versionLabel),font.width(cost));
         for(var line:name)widest=Math.max(widest,font.width(line));
-        for(Stat stat:profile(ritual,version)) {
+        for(Stat base:profile(ritual,version)) {
+            Stat stat = adjusted(ritual, base);
             var lines=font.split(stat.value,MAX_WIDTH-stat.icon.width-3);
             int textWidth=0;for(var line:lines)textWidth=Math.max(textWidth,font.width(line));
             int width=stat.icon.width+3+textWidth;
@@ -114,7 +137,7 @@ final class RitualWheelStats {
 
     static void render(GuiGraphics graphics,Minecraft client,RitualDefinition ritual,String effortCost) {
         RitualVersion version=ClientRitualState.version(ritual.id());
-        CacheKey key=new CacheKey(ritual,version,effortCost,Language.getInstance());
+        CacheKey key=new CacheKey(ritual,version,effortCost,ClientRitualState.damageBonus(ritual.id(), false),ClientRitualState.damageBonus(ritual.id(), true),Language.getInstance());
         if(!key.equals(lastKey)){lastKey=key;lastLayout=layout(client,ritual,version,effortCost);}
         Layout card=lastLayout;
         graphics.pose().pushPose();graphics.pose().scale(card.scale,card.scale,1);

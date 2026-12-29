@@ -6,7 +6,8 @@ public enum OrderNpcKind {
     IVETE_BARISTA("ivete_barista", "Ivete Barista"),
     VERISSIMO("verissimo", "Sr. Veríssimo"),
     MARCELA("marcela", "Marcela"),
-    SAMUEL("samuel", "Samuel");
+    SAMUEL("samuel", "Samuel"),
+    AARON("aaron", "Aaron");
 
     private final String id;
     private final String displayName;

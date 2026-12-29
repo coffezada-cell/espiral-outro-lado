@@ -73,7 +73,9 @@ public final class MissionTotemBlock extends HorizontalDirectionalBlock {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         if (level instanceof ServerLevel server && player instanceof ServerPlayer serverPlayer) {
-            if (MissionStructureRestoration.restore(server, pos, mission)) {
+            if (dev.espiral.arsenal.system.StructureMobScaling.duringMission(
+                    dev.espiral.arsenal.system.NexSystem.nex(serverPlayer),
+                    () -> MissionStructureRestoration.restore(server, pos, mission))) {
                 server.setBlock(pos, state.setValue(ACTIVE, true), 3);
                 server.scheduleTick(pos, this, RESET_TICKS);
                 MissionProgress.markActivated(serverPlayer, mission);

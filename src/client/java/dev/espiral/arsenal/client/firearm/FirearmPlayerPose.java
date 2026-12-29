@@ -47,6 +47,28 @@ public final class FirearmPlayerPose {
         return true;
     }
 
+    public static void applyRitual(PlayerModel<?> model, AbstractClientPlayer player,
+                                   BlockbenchRig rig, AnimationClip clip, float time) {
+        var frame = new FirearmAnimations.Frame(rig, clip, time);
+        int mirror = player.getMainArm() == HumanoidArm.LEFT ? -1 : 1;
+        var rootPosition = clip.sample(rig.named("body").id(), "position", time);
+        var rootRotation = rotation(clip.sample(rig.named("body").id(), "rotation", time), mirror);
+        animate(model.head, "head", frame, mirror, rootPosition, rootRotation, 0, false);
+        animate(model.body, "torso", frame, mirror, rootPosition, rootRotation, 0, false);
+        animate(mirror == 1 ? model.rightArm : model.leftArm, "right_arm", frame, mirror, rootPosition, rootRotation, 0, false);
+        animate(mirror == 1 ? model.leftArm : model.rightArm, "left_arm", frame, mirror, rootPosition, rootRotation, 0, false);
+        if (!player.isPassenger()) {
+            animate(mirror == 1 ? model.rightLeg : model.leftLeg, "right_leg", frame, mirror, rootPosition, rootRotation, 0, false);
+            animate(mirror == 1 ? model.leftLeg : model.rightLeg, "left_leg", frame, mirror, rootPosition, rootRotation, 0, false);
+        }
+        model.hat.copyFrom(model.head);
+        model.jacket.copyFrom(model.body);
+        model.rightSleeve.copyFrom(model.rightArm);
+        model.leftSleeve.copyFrom(model.leftArm);
+        model.rightPants.copyFrom(model.rightLeg);
+        model.leftPants.copyFrom(model.leftLeg);
+    }
+
     private static void aimArm(ModelPart arm, Quaternionf aim, float crouch) {
         var point = aim.transform(new Vector3f(arm.x, arm.y - 2 - crouch, arm.z));
         arm.setPos(point.x, point.y + 2 + crouch, point.z);

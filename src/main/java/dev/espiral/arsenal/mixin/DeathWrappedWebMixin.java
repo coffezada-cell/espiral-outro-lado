@@ -17,7 +17,7 @@ public abstract class DeathWrappedWebMixin {
     @Inject(method = "makeStuckInBlock", at = @At("HEAD"), cancellable = true)
     private void espiral$ignoreCobweb(BlockState state, Vec3 multiplier, CallbackInfo callback) {
         if (state.is(Blocks.COBWEB) && (Object) this instanceof ServerPlayer player
-                && ParanormalPowers.has(player, ParanormalPower.DEATH_WRAPPED))
+                && (ParanormalPowers.has(player, ParanormalPower.DEATH_WRAPPED) || dev.espiral.arsenal.item.Protection.SAPATO_CONSUMIDOR.worn(player)))
             callback.cancel();
     }
 }

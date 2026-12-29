@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "espiral_arsenal:item/placa_de_sucata_amaldicoada"
+  }
+}

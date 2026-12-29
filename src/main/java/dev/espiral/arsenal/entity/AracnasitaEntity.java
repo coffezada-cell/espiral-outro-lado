@@ -24,12 +24,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** Boss of the spider nest. The 2-block body navigates terrain; attacks reach its outer legs. */
+/** Boss of the spider nest. The inner body navigates terrain; attacks reach its outer legs. */
 public final class AracnasitaEntity extends ElementalMonsterEntity {
     private static final float[][] DAMAGE = {{17,22.5F,30},{18,23.5F,31},{19,24.5F,32},{16,21.5F,29}};
     private int ritualCooldown = 140;
     private int broodCooldown = 360;
-    private final java.util.Map<java.util.UUID, Integer> compelledGaze = new java.util.HashMap<>();
+    private final CompelledGaze compelledGaze = new CompelledGaze();
     private boolean halfHealthBrood;
     private boolean hurtboxSpawned;
     private int attackVariant, attackAnimationTicks, ritualAnimationTicks;
@@ -49,6 +49,12 @@ public final class AracnasitaEntity extends ElementalMonsterEntity {
         if (state.is(Blocks.COBWEB) || state.is(ModBlocks.MUD_WEB)) return;
         super.makeStuckInBlock(state, slowdown);
     }
+    public net.minecraft.world.phys.AABB damageBounds() {
+        var size = ModEntities.ARACNASITA_HURTBOX.getDimensions();
+        return new net.minecraft.world.phys.AABB(getX() - size.width / 2, getY(), getZ() - size.width / 2,
+                getX() + size.width / 2, getY() + size.height, getZ() + size.width / 2);
+    }
+
     public int attackVariant() { return attackVariant; }
     public int attackAnimationTicks() { return attackAnimationTicks; }
     public int ritualAnimationTicks() { return ritualAnimationTicks; }
@@ -85,14 +91,8 @@ public final class AracnasitaEntity extends ElementalMonsterEntity {
             if (broodCooldown == 0) spawnBrood();
             ritualCooldown = 360;
         }
-        compelledGaze.entrySet().removeIf(entry -> {
-            Player player = level().getPlayerByUUID(entry.getKey());
-            if (player == null || !player.isAlive() || entry.getValue() <= 0) return true;
-            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, getEyePosition());
-            entry.setValue(entry.getValue() - 1);
-            return false;
-        });
-        if (--ritualCooldown <= 0) {
+        compelledGaze.tick(this);
+        if (!hasEffect(dev.espiral.arsenal.registry.ModEffects.BROKEN) && --ritualCooldown <= 0) {
             switch (random.nextInt(3)) {
                 case 0 -> { castWeb(); ritualCooldown = 140; }
                 case 1 -> { castGaze(); ritualCooldown = 280; }
@@ -147,10 +147,7 @@ public final class AracnasitaEntity extends ElementalMonsterEntity {
         int cost = switch (level().getDifficulty()) { case EASY -> 10; case HARD -> 15; default -> 12; };
         for (Player player : server.getEntitiesOfClass(Player.class, getBoundingBox().inflate(20),
                 p -> p.isAlive() && !p.isSpectator() && hasLineOfSight(p))) {
-            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
-                    getEyePosition());
-            compelledGaze.put(player.getUUID(), 40);
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 4), this);
+            compelledGaze.apply(this, player);
             if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
                 EffortManager.consume(serverPlayer, cost);
         }
@@ -172,6 +169,13 @@ public final class AracnasitaEntity extends ElementalMonsterEntity {
             server.addFreshEntity(spider);
         }
         playSound(SoundEvents.SPIDER_AMBIENT, 1.2F, .5F);
+    }
+
+    @Override protected void dropCustomDeathLoot(net.minecraft.world.damagesource.DamageSource source,
+                                                int looting, boolean recentlyHit) {
+        super.dropCustomDeathLoot(source, looting, recentlyHit);
+        spawnAtLocation(dev.espiral.arsenal.registry.ModItems.ritualPaper(
+                dev.espiral.arsenal.system.RitualDefinition.MUD_WEBS));
     }
 
     @Override public void handleEntityEvent(byte id) {

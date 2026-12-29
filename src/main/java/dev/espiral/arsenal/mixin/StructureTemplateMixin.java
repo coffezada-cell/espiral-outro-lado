@@ -18,6 +18,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(StructureTemplate.class)
 public abstract class StructureTemplateMixin {
+    @Inject(method = "method_17917", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/ServerLevelAccessor;addFreshEntityWithPassengers(Lnet/minecraft/world/entity/Entity;)V"))
+    private static void espiral$scaleMissionCreature(Rotation rotation, Mirror mirror,
+            Vec3 position, boolean initializeMob, ServerLevelAccessor level, CompoundTag tag,
+            Entity entity, CallbackInfo ci) {
+        dev.espiral.arsenal.system.StructureMobScaling.applyMissionTemplateEntity(entity);
+    }
+
     @ModifyArg(method = "placeEntities", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate;createEntityIgnoreException(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/nbt/CompoundTag;)Ljava/util/Optional;"),
             index = 1)

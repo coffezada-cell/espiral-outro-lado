@@ -28,6 +28,8 @@ record FirstPersonSight(float x, float eyeY, float eyeZ, float pitch) {
             case "fuzil" -> line(2.25F, -18.25F, 5.26F, -2, 4.99F, 10);
             case "uzi" -> line(3.7F, -6.25F, 5.50F, -2.5F, 5.70F, 15);
             case "rifle" -> line(2.65F, -29.5F, 3.49F, -4, 3.60F, 9);
+            case "bate_bucha" -> line(2.65F, -29.5F, 3.49F, -4, 3.60F, 9);
+            case "sinalizador" -> line(5.70F, -12, 4.15F, -2, 4.18F, 11);
             case "arcabuz" -> line(2.65F, -30, 3.26F, -12, 3.00F, 6);
             case "espingarda" -> line(2.65F, -27.75F, 4.61F, -3, 4.20F, 10);
             case "espingarda_cano_duplo" -> line(2.25F, -22, 4.11F, -4, 4.34F, 9);

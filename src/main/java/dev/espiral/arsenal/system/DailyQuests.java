@@ -40,6 +40,21 @@ public final class DailyQuests {
             new Quest("resenha_noite", "Resenhador Noturno: converse com todos os NPCs da Ordem à noite", 5)
     );
     private DailyQuests() {}
+    public record DiscountState(long rotation, int completed, int total) {
+        public boolean allCompleted() { return completed == total; }
+    }
+    public static DiscountState discountState(ServerPlayer player) {
+        List<String> progress = state(player);
+        List<Quest> quests = selected(player);
+        int completed = (int) quests.stream().filter(q -> count(progress, q.key) >= q.target).count();
+        return new DiscountState(window(), completed, quests.size());
+    }
+    public static long millisUntilNextCycle() {
+        return millisUntilNextCycle(System.currentTimeMillis());
+    }
+    public static long millisUntilNextCycle(long now) {
+        return WINDOW_MS - Math.floorMod(now, WINDOW_MS);
+    }
     private static long window() { return System.currentTimeMillis() / WINDOW_MS; }
     private static List<Quest> selected(ServerPlayer player) {
         List<Quest> pool = new ArrayList<>(ALL);

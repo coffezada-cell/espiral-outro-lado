@@ -32,6 +32,7 @@ public final class SamuelQuestMonitorScreen extends Screen {
     private static final int COLUMNS = 6, ROWS = 5, TILE = 32;
     private static final int GRID_X = 124, GRID_Y = 54, STEP_X = 44, STEP_Y = 40;
     private static final int TEXT_X = 233, TEXT_Y = 57, TEXT_WIDTH = 157, TEXT_ROWS = 17;
+    private final Screen parent;
     private final List<Entry> entries;
     private int firstRow;
     private int selected = -1;
@@ -44,8 +45,34 @@ public final class SamuelQuestMonitorScreen extends Screen {
         return EspiralArsenal.id("textures/gui/samuel_quest/" + name + ".png");
     }
 
+    static java.util.function.Function<Screen, SamuelQuestMonitorScreen> read(net.minecraft.network.FriendlyByteBuf buffer) {
+        int count = Math.min(256, buffer.readVarInt());
+        List<Entry> entries = new java.util.ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            String key = buffer.readUtf(64);
+            String title = buffer.readUtf(128);
+            String task = buffer.readUtf(256);
+            String subtitle = buffer.readUtf(256);
+            int lineCount = Math.min(32, buffer.readVarInt());
+            List<String> description = new java.util.ArrayList<>();
+            for (int line = 0; line < lineCount; line++) description.add(buffer.readUtf(512));
+            var icon = buffer.readItem();
+            entries.add(new Entry(key, title, task, subtitle,
+                    description, icon, buffer.readVarInt(), buffer.readVarInt(),
+                    buffer.readBoolean(), buffer.readBoolean()));
+        }
+        return parent -> new SamuelQuestMonitorScreen(entries, parent);
+    }
+
+    @Override public void onClose() { minecraft.setScreen(parent); }
+
     public SamuelQuestMonitorScreen(List<Entry> entries) {
+        this(entries, null);
+    }
+
+    private SamuelQuestMonitorScreen(List<Entry> entries, Screen parent) {
         super(Component.literal("Missões do Samuel"));
+        this.parent = parent;
         this.entries = List.copyOf(entries);
     }
 
@@ -75,7 +102,7 @@ public final class SamuelQuestMonitorScreen extends Screen {
             Entry entry = entries.get(hovered);
             List<Component> tooltip = List.of(Component.literal(entry.title()),
                     Component.literal(entry.claimed() ? "§7Recompensa recebida" : entry.completed()
-                            ? "§aConcluída — abra para resgatar" : "§7Progresso: " + entry.progress() + "/" + entry.target()));
+                            ? (parent == null ? "§aConcluída — abra para resgatar" : "§aConcluída — resgate com Samuel") : "§7Progresso: " + entry.progress() + "/" + entry.target()));
             g.renderTooltip(font, tooltip, Optional.empty(), mouseX, mouseY);
         }
     }
@@ -122,6 +149,10 @@ public final class SamuelQuestMonitorScreen extends Screen {
             g.blit(SCROLL, 395, TEXT_Y + detailOffset * 163 / maxOffset, 0, 0, 7, 7, 7, 7);
         }
         if (entry.completed() && !entry.claimed()) {
+            if (parent != null) {
+                g.drawCenteredString(font, "Resgate com Samuel", 313, 248, 0xD4F5B9);
+                return;
+            }
             boolean hover = contains(mouseX, mouseY, 235, 241, 156, 23);
             g.fill(235, 241, 391, 264, hover ? 0xFF385D27 : 0xFF243F1B);
             g.drawCenteredString(font, claimSent ? "Recebendo..." : "Resgatar recompensa", 313, 248, 0xD4F5B9);
@@ -167,7 +198,7 @@ public final class SamuelQuestMonitorScreen extends Screen {
         if (selected >= 0) {
             if (contains(x, y, 76, 27, 21, 21)) { selected = -1; return true; }
             Entry entry = entries.get(selected);
-            if (contains(x, y, 235, 241, 156, 23) && entry.completed() && !entry.claimed() && !claimSent) {
+            if (parent == null && contains(x, y, 235, 241, 156, 23) && entry.completed() && !entry.claimed() && !claimSent) {
                 FriendlyByteBuf buffer = PacketByteBufs.create();
                 buffer.writeUtf(entry.key(), 64);
                 ClientPlayNetworking.send(ModNetworking.CLAIM_SAMUEL_QUEST, buffer);

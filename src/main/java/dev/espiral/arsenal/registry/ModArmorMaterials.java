@@ -12,6 +12,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
     LABIRINTO("labirinto", 520, 2, 2.0F, 0.0F),
     FAIXAS_FANTASMA("faixas_fantasma", 520, 2, 0.0F, 0.0F),
     MUTILADOR_NOTURNO("mutilador_noturno", 520, 2, 4.0F, 2.0F),
+    AARON_OUTFIT("traje_aaron", 520, 0, 0, 0.0F, 0.0F),
     CASACO_X("casaco_x", 520, 0, 7, 4.0F, 0.0F);
 
     private final String name;

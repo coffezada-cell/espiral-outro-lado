@@ -43,7 +43,7 @@ public enum ParanormalPower {
             case PRECOGNITION -> "Parado por 2 s: +4 armadura; afinidade ativa em 1 s e concede +10.";
             case FAITH_RITUAL -> "30% de chance de preservar componente ritual; afinidade preserva sempre.";
             case DEATH_WRAPPED -> "Imune a lodo e teias; afinidade regenera ao pisar em lodo.";
-            case ESCAPE_DEATH -> "Com até 3 PV: Regeneração V; afinidade evita morte uma vez a cada 10 min.";
+            case ESCAPE_DEATH -> "Com até 3 PV: Regeneração IV uma vez a cada 3 min; afinidade evita morte uma vez a cada 10 min.";
             case IMPROVED_POTENTIAL -> "Recupera 1 PE a cada 10 s abaixo de metade; afinidade remove o limite.";
             case TEMPORAL_SURGE -> "Velocidade, Pressa e cadência de tiro; afinidade aumenta os efeitos.";
             case FORTUNATE -> "Sorte V; afinidade aumenta para Sorte X.";

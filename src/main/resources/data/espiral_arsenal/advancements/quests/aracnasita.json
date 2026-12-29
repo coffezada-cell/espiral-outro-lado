@@ -2,8 +2,8 @@
   "parent": "espiral_arsenal:quests/root",
   "display": {
     "icon": {"item": "espiral_arsenal:totem_aracnasita"},
-    "title": "Arcanista",
-    "description": "Ative o totem no ninho de aranhas e derrote uma Aracnazita.",
+    "title": "Aracnasita",
+    "description": "Ative o totem no ninho de aranhas e derrote uma Aracnasita.",
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": false

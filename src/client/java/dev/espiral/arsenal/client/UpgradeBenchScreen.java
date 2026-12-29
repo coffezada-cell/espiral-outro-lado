@@ -1,6 +1,7 @@
 package dev.espiral.arsenal.client;
 
 import dev.espiral.arsenal.EspiralArsenal;
+import dev.espiral.arsenal.item.AmmoModification;
 import dev.espiral.arsenal.menu.UpgradeBenchMenu;
 import dev.espiral.arsenal.system.CurseType;
 import dev.espiral.arsenal.system.ElementType;
@@ -72,12 +73,12 @@ public final class UpgradeBenchScreen extends AbstractContainerScreen<UpgradeBen
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        ResourceLocation texture = menu.kind() == UpgradeBenchMenu.Kind.MODIFICATION
+        ResourceLocation texture = menu.isModificationBench()
                 ? MODIFICATION_BACKGROUND : CURSE_BACKGROUND;
         graphics.blit(texture, leftPos, topPos, 0.0F, 0.0F,
                 IMAGE_WIDTH, IMAGE_HEIGHT, TEXTURE_SIZE, TEXTURE_SIZE);
 
-        if (menu.kind() == UpgradeBenchMenu.Kind.MODIFICATION) {
+        if (menu.isModificationBench()) {
             drawModificationOptions(graphics, mouseX, mouseY);
         } else drawCurseOptions(graphics, mouseX, mouseY);
     }
@@ -146,7 +147,7 @@ public final class UpgradeBenchScreen extends AbstractContainerScreen<UpgradeBen
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && menu.kind() == UpgradeBenchMenu.Kind.MODIFICATION) {
+        if (button == 0 && menu.isModificationBench()) {
             if (isHovering(SCROLL_X, SCROLL_Y, SCROLL_WIDTH, SCROLL_HEIGHT, mouseX, mouseY)) {
                 draggingModificationScroll = true;
                 updateModificationScroll(mouseY);
@@ -177,7 +178,7 @@ public final class UpgradeBenchScreen extends AbstractContainerScreen<UpgradeBen
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        if (menu.kind() == UpgradeBenchMenu.Kind.MODIFICATION && amount != 0.0D
+        if (menu.isModificationBench() && amount != 0.0D
                 && isHovering(MOD_LIST_X, MOD_LIST_Y, MOD_LIST_WIDTH + SCROLL_WIDTH + 1,
                 MOD_ROW_HEIGHT * VISIBLE_MODIFICATIONS, mouseX, mouseY)) {
             modificationScroll = Math.max(0, Math.min(maximumModificationScroll(),
@@ -214,7 +215,7 @@ public final class UpgradeBenchScreen extends AbstractContainerScreen<UpgradeBen
     }
 
     private void renderOptionTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-        if (menu.kind() == UpgradeBenchMenu.Kind.MODIFICATION) {
+        if (menu.isModificationBench()) {
             int row = rowAt(mouseX, mouseY, MOD_LIST_X, MOD_LIST_Y,
                     MOD_LIST_WIDTH, MOD_ROW_HEIGHT, VISIBLE_MODIFICATIONS);
             int index = row < 0 ? -1 : modificationScroll + row;
@@ -224,7 +225,8 @@ public final class UpgradeBenchScreen extends AbstractContainerScreen<UpgradeBen
             renderWrappedTooltip(graphics, List.of(
                     Component.translatable(type.translationKey()),
                     Component.translatable("modification.description.espiral_arsenal." + type.id()),
-                    Component.translatable("menu.espiral_arsenal.modification_cost_short")
+                    Component.translatable(AmmoModification.isAmmo(menu.weapon())
+                            ? "menu.espiral_arsenal.ammo_cost" : "menu.espiral_arsenal.modification_cost_short")
             ), mouseX, mouseY);
             return;
         }
@@ -250,9 +252,23 @@ public final class UpgradeBenchScreen extends AbstractContainerScreen<UpgradeBen
         return Math.max(0, curses.size() - VISIBLE_CURSES);
     }
 
+    private boolean showModification(ItemStack weapon, ModificationType type) {
+        if (menu.kind() == UpgradeBenchMenu.Kind.MELEE_MODIFICATION) {
+            if (!weapon.isEmpty()) return WeaponData.isModificationTarget(weapon, type);
+            return switch (type) {
+                case DANGEROUS, BALANCED, PRECISE, LETHAL -> true;
+                default -> false;
+            };
+        }
+        if (AmmoModification.isAmmo(weapon) || type == ModificationType.SAW_BARREL)
+            return WeaponData.isModificationTarget(weapon, type);
+        return AmmoModification.from(type) == null;
+    }
+
     private List<ModificationType> modificationOptions() {
         ItemStack weapon = menu.weapon();
         return java.util.Arrays.stream(ModificationType.values())
+                .filter(type -> showModification(weapon, type))
                 .sorted(Comparator.comparingInt((ModificationType type) ->
                                 !weapon.isEmpty() && WeaponData.canAddModification(weapon, type) ? 0 : 1)
                         .thenComparing(type -> Component.translatable(type.translationKey())

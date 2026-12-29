@@ -8,6 +8,8 @@ package dev.espiral.arsenal.client;
 import dev.espiral.arsenal.client.firearm.FirearmAnimations;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.math.Axis;
+import dev.espiral.arsenal.menu.UpgradeBenchMenu;
 import dev.espiral.arsenal.EspiralArsenal;
 import dev.espiral.arsenal.item.CommonFirearmItem;
 import dev.espiral.arsenal.item.FirearmController;
@@ -101,6 +103,7 @@ public final class EspiralArsenalClient implements ClientModInitializer {
     private static final ResourceLocation DAMAGE_ICON = statIcon("dano");
     private static final ResourceLocation ATTACK_SPEED_ICON = statIcon("velocidade_ataque");
     private static final ResourceLocation RANGE_ICON = statIcon("alcance");
+    private static boolean powderReloadHeld;
     private static final ResourceLocation RELOAD_ICON = statIcon("recarga");
     private static final ResourceLocation CRITICAL_ICON = statIcon("chance_critica");
     private static final Pattern STAT_NUMBER = Pattern.compile("\\d+(?:[,.]\\d+)?");
@@ -137,9 +140,49 @@ public final class EspiralArsenalClient implements ClientModInitializer {
     private static final KeyMapping RELOAD_GUN = new KeyMapping(
             "key.espiral_arsenal.reload_gun", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_R, "category.espiral_arsenal");
+    private static final KeyMapping TOGGLE_NEX_HUD = new KeyMapping(
+            "key.espiral_arsenal.toggle_nex_hud", InputConstants.Type.KEYSYM,
+            InputConstants.UNKNOWN.getValue(), "category.espiral_arsenal");
+    private static final KeyMapping TOGGLE_WEAPON_HUD = new KeyMapping(
+            "key.espiral_arsenal.toggle_weapon_hud", InputConstants.Type.KEYSYM,
+            InputConstants.UNKNOWN.getValue(), "category.espiral_arsenal");
 
     @Override
     public void onInitializeClient() {
+        EquipmentIcons.register();
+        dev.espiral.arsenal.block.Gasoline.register();
+        net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry.INSTANCE.register(
+                dev.espiral.arsenal.block.Gasoline.STILL, dev.espiral.arsenal.block.Gasoline.FLOW,
+                net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler.coloredWater(0xFFD947));
+        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putFluids(
+                net.minecraft.client.renderer.RenderType.translucent(),
+                dev.espiral.arsenal.block.Gasoline.STILL, dev.espiral.arsenal.block.Gasoline.FLOW);
+        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(
+                dev.espiral.arsenal.block.Gasoline.FLAME,net.minecraft.client.renderer.RenderType.cutout());
+        ParticleFactoryRegistry.getInstance().register(ModParticles.GRENADE_SMOKE, AuthoredEffectParticle::grenade);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.POISON_SMOKE, AuthoredEffectParticle::grenade);
+        EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.GRENADE,
+                ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<dev.espiral.arsenal.entity.GrenadeProjectile>(ctx) {
+                    @Override public boolean shouldRender(dev.espiral.arsenal.entity.GrenadeProjectile grenade,
+                            net.minecraft.client.renderer.culling.Frustum camera, double x, double y, double z) {
+                        return !grenade.isInvisible() && super.shouldRender(grenade, camera, x, y, z);
+                    }
+                });
+        ProgressFeedback.register();
+        CampaignScreen.register();
+        ItemProperties.register(ModItems.GANJA, EspiralArsenal.id("aceso"),
+                (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1F : 0F);
+        ItemProperties.register(ModItems.SEVERED_FINGER, EspiralArsenal.id("elemento"), (stack, level, entity, seed) -> {
+            var ritual = dev.espiral.arsenal.system.WeaponData.itemRitual(stack);
+            return ritual == null ? 0 : (ritual.element().ordinal() + 1) / 8.0F;
+        });
+        for (var ammo : java.util.List.of(ModItems.SHORT_AMMO, ModItems.LONG_AMMO, ModItems.SHELL)) {
+            ItemProperties.register(ammo, EspiralArsenal.id("municao_modificada"), (stack, level, entity, seed) -> {
+                var modification = dev.espiral.arsenal.item.AmmoModification.get(stack);
+                return modification == null ? 0 : (modification.ordinal() + 1) / 16F;
+            });
+        }
+        ClientNpcShopCycle.register();
         MeshModelLoader.register();
         for (var bag : ModItems.RITUAL_COMPONENT_BAGS.values()) {
             ItemProperties.register(bag, EspiralArsenal.id("empty"),
@@ -155,13 +198,43 @@ public final class EspiralArsenalClient implements ClientModInitializer {
         PurgatorySymbolRenderer.register();
         ClientAmmoProjectiles.register();
         FirearmAnimations.register();
+        RitualPlayerAnimations.register();
+        BlockEntityRenderers.register(ModBlockEntities.CURSE_BENCH, ctx -> (bench, tick, pose, buffers, light, overlay) -> {
+            var facing = bench.getBlockState().getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING);
+            pose.pushPose();
+            pose.translate(.5,0,.5);
+            pose.mulPose(Axis.YP.rotationDegrees(180-facing.toYRot()));
+            for (int i=0; i<bench.items.getContainerSize(); i++) {
+                var stack = bench.items.getItem(i);
+                if (stack.isEmpty()) continue;
+                pose.pushPose();
+                boolean equipment = i == UpgradeBenchMenu.WEAPON_SLOT;
+                if (equipment) {
+                    // Match the hotbar icon, facing the player standing in front of the bench.
+                    pose.translate(0, 1.025, -.125);
+                    pose.mulPose(Axis.XP.rotationDegrees(90));
+                    pose.mulPose(Axis.YP.rotationDegrees(180));
+                    pose.scale(.74F, .74F, .035F);
+                } else {
+                    boolean flask = i == UpgradeBenchMenu.FLASK_SLOT;
+                    pose.translate(flask ? -.66 : .66, flask ? 1.63 : 1.04, flask ? .25 : -.125);
+                    if (!flask) pose.mulPose(Axis.XP.rotationDegrees(90));
+                    pose.scale(.5F, .5F, .5F);
+                }
+                Minecraft.getInstance().getItemRenderer().renderStatic(stack, equipment ? ItemDisplayContext.GUI : ItemDisplayContext.FIXED,
+                        light,overlay,pose,buffers,bench.getLevel(),0);
+                pose.popPose();
+            }
+            pose.popPose();
+        });
         BlockEntityRenderers.register(ModBlockEntities.REWARD_CHEST, RewardChestRenderer::new);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.DEATH_SMOKE, AuthoredEffectParticle::deathSmoke);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.LONG_AMMO_MUZZLE, AuthoredEffectParticle::longMuzzle);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.SHORT_AMMO_MUZZLE, AuthoredEffectParticle::shortMuzzle);
         ParticleFactoryRegistry.getInstance().register(ModParticles.X_MARK, AnimatedGlyphParticle::xMark);
-        ParticleFactoryRegistry.getInstance().register(ModParticles.ENERGY_RAY, AnimatedGlyphParticle::energyRay);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.ENERGY_RAY, AuthoredEffectParticle::energyRay);
         ParticleFactoryRegistry.getInstance().register(ModParticles.BLOOD_LANCE_SPIKE,
                 BloodLanceSpikeParticle::provider);
-        ParticleFactoryRegistry.getInstance().register(ModParticles.YELLOW_SOUL,
-                YellowSoulParticle::provider);
         ParticleFactoryRegistry.getInstance().register(ModParticles.MIND_SOUL,
                 MindSoulParticle::provider);
         ParticleFactoryRegistry.getInstance().register(ModParticles.MEMBRANE_MIST,
@@ -186,11 +259,14 @@ public final class EspiralArsenalClient implements ClientModInitializer {
         MenuScreens.register(dev.espiral.arsenal.registry.ModMenus.SKILL_LOADOUT, SkillLoadoutScreen::new);
         MenuScreens.register(dev.espiral.arsenal.registry.ModMenus.NPC_DIALOGUE, NpcDialogueScreen::new);
         MenuScreens.register(dev.espiral.arsenal.registry.ModMenus.MODIFICATION_BENCH, UpgradeBenchScreen::new);
+        MenuScreens.register(dev.espiral.arsenal.registry.ModMenus.MELEE_MODIFICATION_BENCH, UpgradeBenchScreen::new);
         MenuScreens.register(dev.espiral.arsenal.registry.ModMenus.CURSE_BENCH, UpgradeBenchScreen::new);
         KeyBindingHelper.registerKeyBinding(ACTIVATE_SKILL);
         KeyBindingHelper.registerKeyBinding(CYCLE_RITUAL);
         KeyBindingHelper.registerKeyBinding(CAST_RITUAL);
         KeyBindingHelper.registerKeyBinding(RELOAD_GUN);
+        KeyBindingHelper.registerKeyBinding(TOGGLE_NEX_HUD);
+        KeyBindingHelper.registerKeyBinding(TOGGLE_WEAPON_HUD);
 
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             if (client.player == null || !client.player.getMainHandItem().is(ModItems.BESTIAL_DESCONTROLADA)) {
@@ -232,18 +308,35 @@ public final class EspiralArsenalClient implements ClientModInitializer {
                     ClientPlayNetworking.send(ModNetworking.RELOAD_GUN, PacketByteBufs.empty());
                 }
             }
+            if (client.getConnection() == null) powderReloadHeld = false;
+            boolean loadingPowder = client.player != null && client.screen == null && RELOAD_GUN.isDown()
+                    && client.player.getMainHandItem().getItem() instanceof dev.espiral.arsenal.item.BateBuchaItem;
+            if (client.getConnection() != null && (loadingPowder != powderReloadHeld || loadingPowder && client.player.tickCount % 5 == 0)) {
+                var input = PacketByteBufs.create();
+                input.writeBoolean(loadingPowder);
+                ClientPlayNetworking.send(ModNetworking.POWDER_RELOAD_INPUT, input);
+                powderReloadHeld = loadingPowder;
+            }
             long window = client.getWindow().getWindow();
+            while (TOGGLE_NEX_HUD.consumeClick()) {
+                if (client.player != null && client.screen == null) ClientNexHud.togglePinned(clientNex);
+            }
+            while (TOGGLE_WEAPON_HUD.consumeClick()) {
+                if (client.player != null && client.screen == null) weaponHudMode = weaponHudMode == 2 ? 0 : 2;
+            }
             boolean control = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_CONTROL)
                     || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_CONTROL);
             boolean enter = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_ENTER)
                     || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_KP_ENTER);
-            boolean hudChordDown = client.screen == null && control && enter;
+            // Keep the legacy chord until a replacement shortcut is assigned, without double toggles.
+            boolean hudChordDown = TOGGLE_WEAPON_HUD.isUnbound() && client.screen == null && control && enter;
             if (hudChordDown && !weaponHudChordWasDown) {
                 weaponHudMode = (weaponHudMode + 1) % 3;
             }
             weaponHudChordWasDown = hudChordDown;
         });
 
+        net.minecraft.client.gui.screens.MenuScreens.register(dev.espiral.arsenal.menu.BackpackMenu.TYPE, BackpackScreen::new);
         ClientPlayNetworking.registerGlobalReceiver(ModNetworking.SYNC_EFFORT,
                 (client, handler, buffer, responseSender) -> {
                     int current = buffer.readVarInt();
@@ -257,7 +350,9 @@ public final class EspiralArsenalClient implements ClientModInitializer {
                     NexClass playerClass = NexClass.byId(buffer.readUtf());
                     ElementType affinity = buffer.isReadable() ? ElementType.findById(buffer.readUtf(32)) : null;
                     client.execute(() -> {
+                        ProgressFeedback.nex(nex);
                         clientNex = Mth.clamp(nex, 0, 99);
+                        ClientNexHud.update(clientNex);
                         clientNexClass = playerClass;
                         ClientAffinityHearts.update(affinity);
                     });
@@ -266,6 +361,7 @@ public final class EspiralArsenalClient implements ClientModInitializer {
                 (client, handler, buffer, responseSender) -> {
                     int nex = buffer.readVarInt();
                     client.execute(() -> {
+                        ProgressFeedback.nex(nex);
                         clientNex = Mth.clamp(nex, 0, 99);
                         ClientNexHud.show(clientNex);
                     });
@@ -275,7 +371,14 @@ public final class EspiralArsenalClient implements ClientModInitializer {
                     int count = buffer.readVarInt();
                     java.util.Set<String> powers = new java.util.HashSet<>();
                     for (int i = 0; i < count; i++) powers.add(buffer.readUtf(64));
-                    client.execute(() -> ClientPowerState.update(powers));
+                    java.util.List<String> permanentSkills = new java.util.ArrayList<>();
+                    int skillCount = buffer.isReadable() ? buffer.readVarInt() : 0;
+                    for (int i = 0; i < skillCount; i++) permanentSkills.add(buffer.readUtf(64));
+                    client.execute(() -> {
+                        ProgressFeedback.powers(powers);
+                        ClientPowerState.update(powers);
+                        ClientSkillState.updatePermanent(permanentSkills);
+                    });
                 });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             clientNex = 0;
@@ -283,36 +386,11 @@ public final class EspiralArsenalClient implements ClientModInitializer {
             ClientAffinityHearts.update(null);
             ClientNexHud.clear();
             ClientPowerState.clear();
+            ProgressFeedback.clear();
+            ClientSkillState.updatePermanent(java.util.List.of());
         });
 
-        ClientPlayNetworking.registerGlobalReceiver(ModNetworking.OPEN_DAILY_QUESTS,
-                (client, handler, buffer, responseSender) -> {
-                    int count = Math.min(4, buffer.readVarInt());
-                    java.util.List<DailyQuestScreen.Entry> entries = new java.util.ArrayList<>();
-                    for (int i = 0; i < count; i++)
-                        entries.add(new DailyQuestScreen.Entry(buffer.readUtf(256), buffer.readVarInt(), buffer.readVarInt()));
-                    client.execute(() -> client.setScreen(new DailyQuestScreen(entries)));
-                });
-
-        ClientPlayNetworking.registerGlobalReceiver(ModNetworking.OPEN_SAMUEL_MONITOR,
-                (client, handler, buffer, responseSender) -> {
-                    int count = Math.min(256, buffer.readVarInt());
-                    java.util.List<SamuelQuestMonitorScreen.Entry> entries = new java.util.ArrayList<>();
-                    for (int i = 0; i < count; i++) {
-                        String key = buffer.readUtf(64);
-                        String title = buffer.readUtf(128);
-                        String task = buffer.readUtf(256);
-                        String subtitle = buffer.readUtf(256);
-                        int lineCount = Math.min(32, buffer.readVarInt());
-                        java.util.List<String> description = new java.util.ArrayList<>();
-                        for (int line = 0; line < lineCount; line++) description.add(buffer.readUtf(512));
-                        var icon = buffer.readItem();
-                        entries.add(new SamuelQuestMonitorScreen.Entry(key, title, task, subtitle,
-                                description, icon, buffer.readVarInt(), buffer.readVarInt(),
-                                buffer.readBoolean(), buffer.readBoolean()));
-                    }
-                    client.execute(() -> client.setScreen(new SamuelQuestMonitorScreen(entries)));
-                });
+        WalkQuestScreen.register();
 
         ClientPlayNetworking.registerGlobalReceiver(ModNetworking.OPEN_NEX_CLASS_SELECTION,
                 (client, handler, buffer, responseSender) ->
@@ -328,14 +406,26 @@ public final class EspiralArsenalClient implements ClientModInitializer {
                     for (int i = 0; i < count && i < 64; i++) powers.add(buffer.readUtf(64));
                     count = buffer.readVarInt();
                     for (int i = 0; i < count && i < 64; i++) skills.add(buffer.readUtf(64));
+                    int nextPointNex = buffer.isReadable() ? buffer.readVarInt()
+                            : dev.espiral.arsenal.system.TranscendProgress.nextPointNex(clientNex);
                     client.execute(() -> client.setScreen(new NexTranscendScreen(
-                            points, affinityAvailable, powers, skills)));
+                            points, affinityAvailable, powers, skills, nextPointNex)));
                 });
 
         ClientPlayNetworking.registerGlobalReceiver(ModNetworking.MEMBRANE_STAGE,
                 (client, handler, buffer, responseSender) -> {
                     int stage = buffer.readUnsignedByte();
-                    client.execute(() -> ClientMembraneState.update(stage));
+                    var zones = new java.util.ArrayList<ClientMembraneState.MistZone>();
+                    if (buffer.isReadable()) {
+                        int count = buffer.readVarInt();
+                        for (int index = 0; index < count; index++) {
+                            var center = new net.minecraft.world.phys.Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
+                            float radius = buffer.readFloat();
+                            int zoneStage = buffer.readUnsignedByte();
+                            if (index < 32) zones.add(new ClientMembraneState.MistZone(center, radius, zoneStage));
+                        }
+                    }
+                    client.execute(() -> { ClientMembraneState.update(stage); ClientMembraneState.setZones(zones); });
                 });
 
         ClientPlayNetworking.registerGlobalReceiver(ModNetworking.SYNC_RITUALS,
@@ -366,8 +456,19 @@ public final class EspiralArsenalClient implements ClientModInitializer {
                             if (index < 64) versions.add(version);
                         }
                     }
+                    java.util.List<Float> bonuses = new java.util.ArrayList<>();
+                    java.util.List<Float> weaponBonuses = new java.util.ArrayList<>();
+                    if (buffer.isReadable()) {
+                        int count = buffer.readVarInt();
+                        for (int index = 0; index < count; index++) {
+                            float damage = buffer.readFloat();
+                            float weapon = buffer.readFloat();
+                            if (index < 64) { bonuses.add(damage); weaponBonuses.add(weapon); }
+                        }
+                    }
                     client.execute(() -> {
                         ClientRitualState.update(rituals, costs, versions, selected, whisperZone, otherSideStrength);
+                        ClientRitualState.updateDamage(bonuses, weaponBonuses);
                         ClientSkillState.update(skills, skillSlots);
                     });
                 });
@@ -454,14 +555,15 @@ public final class EspiralArsenalClient implements ClientModInitializer {
         for (var block : ModBlocks.MEMBRANE_THINNERS)
             BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutoutMipped(), VigiliaWood.LEAVES, VigiliaWood.ROOTS);
-        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), VigiliaWood.PROPAGULE, VigiliaWood.DOOR, VigiliaWood.TRAPDOOR);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), VigiliaWood.SAPLING, VigiliaWood.DOOR, VigiliaWood.TRAPDOOR);
         ColorProviderRegistry.BLOCK.register((state, world, pos, tint) -> world == null || pos == null
                 ? FoliageColor.getDefaultColor() : BiomeColors.getAverageFoliageColor(world, pos), VigiliaWood.LEAVES);
         ColorProviderRegistry.ITEM.register((stack, tint) -> FoliageColor.getMangroveColor(), VigiliaWood.LEAVES);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.PEANUT_CROP, ModBlocks.GANJA_CROP);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.CAFES_PIZZERIA_BENCH, RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(),
                 ModBlocks.TRAINING_BENCH, ModBlocks.RITUAL_BENCH,
-                ModBlocks.MODIFICATION_BENCH, ModBlocks.CURSE_BENCH,
+                ModBlocks.MODIFICATION_BENCH, ModBlocks.MELEE_MODIFICATION_BENCH, ModBlocks.CURSE_BENCH, ModBlocks.CUP,
                 ModBlocks.ARCADE_LEGUMES_VS_ESQUELETOS, ModBlocks.ARCADE_TETRIS,
                 ModBlocks.ARCADE_JAMES_BONES, ModBlocks.ARCADE_SOCOS_FURIOSOS,
                 ModBlocks.REWARD_CHEST_BLOOD, ModBlocks.REWARD_CHEST_DEATH,
@@ -498,6 +600,11 @@ public final class EspiralArsenalClient implements ClientModInitializer {
         EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.IVETE_BARISTA, context -> new OrderNpcRenderer(context, true));
         EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.VERISSIMO, context -> new OrderNpcRenderer(context, false));
         EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.MARCELA, context -> new OrderNpcRenderer(context, true));
+        ColorProviderRegistry.ITEM.register((stack, index) -> AaronOutfitRenderer.clothingColor(stack),
+                dev.espiral.arsenal.item.Protection.CALCA_CARGO.item());
+        ArmorRenderer.register(new AaronOutfitRenderer(), ModItems.AARON_OUTFIT);
+        ModItems.PROTECTIONS.forEach((p, item) -> ArmorRenderer.register(new AaronOutfitRenderer(p.id()), item));
+        EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.AARON, context -> new OrderNpcRenderer(context, false, true));
         EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.SAMUEL, context -> new OrderNpcRenderer(context, false));
         EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.PACOCA_VENDOR, PacocaVendorRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(BloodZombieRenderer.LAYER, BloodZombieModel::createBodyLayer);
@@ -523,10 +630,6 @@ public final class EspiralArsenalClient implements ClientModInitializer {
                 context -> new AfogadoRenderer(context, false));
         EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.CRAWLING_AFOGADO,
                 context -> new AfogadoRenderer(context, true));
-        EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.DEAD_AFOGADO,
-                DeadAfogadoRenderer::new);
-        EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.DEAD_CRAWLING_AFOGADO,
-                DeadAfogadoRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(QuibungoRenderer.LAYER, QuibungoModel::createBodyLayer);
         EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.QUIBUNGO,
                 QuibungoRenderer::new);
@@ -737,16 +840,32 @@ public final class EspiralArsenalClient implements ClientModInitializer {
         }
 
         CustomBossBars.render(graphics);
+        CampaignScreen.hud(graphics,minecraft);
         renderHatredOverlay(graphics);
         int maximum = Math.max(1, ClientEffortState.maximum());
         int current = Mth.clamp(ClientEffortState.current(), 0, maximum);
         int width = 128;
+        var bar = minecraft.player.hasEffect(dev.espiral.arsenal.registry.ModEffects.BROKEN)
+                ? EspiralArsenal.id("textures/gui/alquebrado_bar.png") : EFFORT_BAR;
+        if (current * 20L <= maximum) {
+            boolean empty = current == 0;
+            float opacity = (empty ? .775F : .375F) + .125F * Mth.sin((minecraft.player.tickCount + tickDelta) * .13F);
+            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+            graphics.setColor(1, 1, 1, opacity);
+            graphics.blit(EspiralArsenal.id(empty ? "textures/gui/insano.png" : "textures/gui/biruleibe.png"),
+                    0, 0, graphics.guiWidth(), graphics.guiHeight(), 0, 0, 256, 144, 256, 144);
+            graphics.setColor(1, 1, 1, 1);
+            com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+        }
+        var flash = minecraft.player.getEffect(dev.espiral.arsenal.registry.ModEffects.FLASH);
+        if (flash != null) graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(),
+                (Math.min(255, flash.getDuration() * 9) << 24) | 0xffffff);
         int filled = Math.round(width * (current / (float) maximum));
         int x = Math.max(4, graphics.guiWidth() - width - 5);
         int y = graphics.guiHeight() - 20;
 
-        graphics.blit(EFFORT_BAR, x, y, 0.0F, 8.0F, width, 8, 128, 16);
-        if (filled > 0) graphics.blit(EFFORT_BAR, x, y, 0.0F, 0.0F, filled, 8, 128, 16);
+        graphics.blit(bar, x, y, 0.0F, 8.0F, width, 8, 128, 16);
+        if (filled > 0) graphics.blit(bar, x, y, 0.0F, 0.0F, filled, 8, 128, 16);
         graphics.drawString(minecraft.font,
                 Component.translatable("hud.espiral_arsenal.effort", current, maximum),
                 x + 2, y - 10, 0xFFFFD75A, true);
@@ -1029,8 +1148,7 @@ public final class EspiralArsenalClient implements ClientModInitializer {
                     speedLine, x + 6, y + 44, 0xFFD8CFDC);
             drawWeaponStatRight(graphics, minecraft, showPanelAndIcons, RELOAD_ICON, reloadLine,
                     x + width - 6, y + 44, 0xFFD8CFDC);
-            drawWeaponStat(graphics, minecraft, showPanelAndIcons, RELOAD_ICON,
-                    magazineLine, x + 6, y + 57, 0xFFFFD67A);
+            drawMagazine(graphics, minecraft, commonFirearm.nextAmmoIcon(stack), magazineLine, x + 6, y + 57);
             drawWeaponStatRight(graphics, minecraft, showPanelAndIcons, CRITICAL_ICON, criticalLine,
                     x + width - 6, y + 57, 0xFFFFE78F);
         } else if (stats.ranged()) {
@@ -1073,14 +1191,19 @@ public final class EspiralArsenalClient implements ClientModInitializer {
             double cooldownTicks = firearm.shotIntervalTicks(aiming);
             if (WeaponData.has(stack, ModificationType.BALANCED)) cooldownTicks *= 0.85D;
             if (WeaponData.has(stack, ModificationType.AUTOMATIC_BOLT)) cooldownTicks *= 0.70D;
+            if (dev.espiral.arsenal.item.Protection.TENIS_LEPIDOS.worn(minecraft.player)) cooldownTicks /= 1.05D;
             if (ClientSkillState.has(SkillDefinition.HOLD_TRIGGER)) cooldownTicks *= 0.70D;
             if (WeaponData.has(stack, CurseType.VOLATILE)) cooldownTicks *= 0.50D;
             cooldownTicks = Math.max(1.0D, Math.ceil(cooldownTicks));
             boolean cartucheiro = firearm.shotgun()
                     && ClientSkillState.has(SkillDefinition.SHELL_LOADER);
-            return new WeaponHudStats(formatStat(firearm.shotDamage(stack, minecraft.level.getGameTime(), aiming)),
+            float damage = firearm.shotDamage(stack, minecraft.level.getGameTime(), aiming);
+            String displayDamage = formatStat(damage);
+            if (dev.espiral.arsenal.item.AmmoModification.get(stack) == dev.espiral.arsenal.item.AmmoModification.RUBBER)
+                displayDamage = firearm.shotgun() ? displayDamage + " × n − 3" : formatStat(Math.max(0, damage - 3));
+            return new WeaponHudStats(displayDamage,
                     formatStat(cooldownTicks / 20.0D),
-                    cartucheiro ? formatStat(firearm.range() + 2.0D) : firearm.rangeText(), true);
+                    cartucheiro ? formatStat(firearm.shotRange(stack) + 2.0D) : firearm.rangeText(stack), true);
         }
         return switch (id) {
             case "ademar" -> new WeaponHudStats("9 / 25", "1,6", "6,5", false);
@@ -1134,6 +1257,8 @@ public final class EspiralArsenalClient implements ClientModInitializer {
                 ? clientNex / 19 : 0;
         double sharedBonus = bonus.fixed() + nexBonus + WeaponAbility.damageBonus(stack, gameTick)
                 + ArmorCurseSystem.count(minecraft.player, CurseType.FORTITUDE);
+        if (combatRanged && FirearmController.isAiming(minecraft.player))
+            sharedBonus += dev.espiral.arsenal.system.EquipmentBonuses.aim(minecraft.player);
         // The calculator already includes attribute effects (Strength/Weakness) and
         // enchantments for melee weapons. Add them only once, including Aguiar's two values.
         String result = addDamageBonus(baseDamage, sharedBonus);
@@ -1157,7 +1282,7 @@ public final class EspiralArsenalClient implements ClientModInitializer {
     }
 
     private static int currentCriticalChance(Minecraft minecraft, ItemStack stack) {
-        int chance = 5 + 15 * WeaponAbility.SNIPER.stacks(stack, minecraft.level.getGameTime())
+        int chance = WeaponData.baseCriticalPercent(stack) + 15 * WeaponAbility.SNIPER.stacks(stack, minecraft.level.getGameTime())
                 + 5 * WeaponAbility.PISTOL_1911.stacks(stack, minecraft.level.getGameTime());
         if (ClientSkillState.isCounterAttackReady()) chance += 25;
         if (stack.is(ModItems.DOZE_SANGUE)) chance += 10;
@@ -1211,14 +1336,22 @@ public final class EspiralArsenalClient implements ClientModInitializer {
         }
         if (firearm != null) {
             y -= 13;
-            drawStatRight(graphics, minecraft, RELOAD_ICON,
-                    Component.literal(firearm.getLoadedAmmo(stack) + "/" + firearm.magazineSize(stack)),
-                    right, y, 0xFFFFD67A);
+            var count = Component.literal(firearm.getLoadedAmmo(stack) + "/" + firearm.magazineSize(stack));
+            drawMagazine(graphics, minecraft, firearm.nextAmmoIcon(stack), count, right - statWidth(minecraft, count), y);
         }
         y -= 13;
         drawStatRight(graphics, minecraft, CRITICAL_ICON,
                 Component.literal(critical + "%"
                         + (ClientSkillState.isCounterAttackReady() ? " (+25%)" : "")), right, y, 0xFFFFE78F);
+    }
+
+    private static void drawMagazine(GuiGraphics graphics, Minecraft mc, ItemStack icon, Component count, int x, int y) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y - 1, 0);
+        graphics.pose().scale(.6875F, .6875F, 1);
+        graphics.renderItem(icon, 0, 0);
+        graphics.pose().popPose();
+        graphics.drawString(mc.font, count, x + 13, y, 0xFFFFD67A, false);
     }
 
     private static void drawStat(GuiGraphics graphics, Minecraft minecraft, ResourceLocation icon,

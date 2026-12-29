@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
+    "1": "espiral_arsenal:block/maldicao",
     "all": "espiral_arsenal:block/maldicao",
     "particle": "espiral_arsenal:block/maldicao"
   },
@@ -17,9 +18,9 @@
         0
       ],
       "scale": [
-        0.375,
-        0.375,
-        0.375
+        0.20313,
+        0.20313,
+        0.20313
       ]
     },
     "thirdperson_lefthand": {
@@ -34,33 +35,43 @@
         0
       ],
       "scale": [
-        0.375,
-        0.375,
-        0.375
+        0.20313,
+        0.20313,
+        0.20313
       ]
     },
     "firstperson_righthand": {
       "rotation": [
+        -180,
+        41.5,
+        -180
+      ],
+      "translation": [
         0,
-        45,
+        1.25,
         0
       ],
       "scale": [
-        0.4,
-        0.4,
-        0.4
+        0.24375,
+        0.24375,
+        0.24375
       ]
     },
     "firstperson_lefthand": {
       "rotation": [
+        -180,
+        41.5,
+        -180
+      ],
+      "translation": [
         0,
-        -135,
+        1.25,
         0
       ],
       "scale": [
-        0.4,
-        0.4,
-        0.4
+        0.24375,
+        0.24375,
+        0.24375
       ]
     },
     "ground": {
@@ -77,31 +88,50 @@
     },
     "gui": {
       "rotation": [
-        30,
-        -135,
-        0
+        -164.42,
+        -26.98,
+        179.72
       ],
       "translation": [
         0,
-        -1.5,
+        -2.75,
         0
       ],
       "scale": [
-        0.56055,
-        0.56055,
-        0.56055
+        0.41211,
+        0.41211,
+        0.41211
+      ]
+    },
+    "head": {
+      "translation": [
+        0,
+        6.5,
+        0
+      ],
+      "scale": [
+        0.52539,
+        0.52539,
+        0.52539
       ]
     },
     "fixed": {
-      "rotation": [
-        -23.75,
+      "translation": [
         0,
-        0
+        0,
+        -4.25
       ],
       "scale": [
         0.5,
         0.5,
         0.5
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        -180,
+        -5.5,
+        -180
       ]
     }
   }

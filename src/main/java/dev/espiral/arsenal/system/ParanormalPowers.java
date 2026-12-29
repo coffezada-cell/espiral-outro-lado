@@ -30,6 +30,7 @@ import java.util.UUID;
 public final class ParanormalPowers {
     private static final UUID HEALTH_ID = UUID.fromString("1d264319-b1c5-4840-8f7d-a4a9a511ed01");
     private static final UUID ARMOR_ID = UUID.fromString("1d264319-b1c5-4840-8f7d-a4a9a511ed02");
+    private static final long ESCAPE_REGEN_COOLDOWN_TICKS = 3L * 60L * 20L;
     private static final Map<UUID, MotionState> MOTION = new HashMap<>();
     private record MotionState(Vec3 position, int stillTicks, long armorUntil) {}
 
@@ -70,7 +71,7 @@ public final class ParanormalPowers {
             data.setAttached(ModAttachments.ESCAPE_DEATH_COOLDOWN, now + 20L * 60L * 10L);
             player.setHealth(1.0F);
             player.removeAllEffects();
-            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 4));
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 3));
             player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100));
             return false;
         });
@@ -141,10 +142,8 @@ public final class ParanormalPowers {
                     new AABB(player.blockPosition()).inflate(20), target -> target != player))
                 target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 40));
         }
-        if (has(player, ParanormalPower.ESCAPE_DEATH) && player.getHealth() <= 3.0F
-                && (!player.hasEffect(MobEffects.REGENERATION)
-                || player.getEffect(MobEffects.REGENERATION).getAmplifier() < 4))
-            effect(player, MobEffects.REGENERATION, 60, 4);
+        if (has(player, ParanormalPower.ESCAPE_DEATH) && player.isAlive() && player.getHealth() <= 3.0F)
+            tryEscapeRegeneration(player);
         if (has(player, ParanormalPower.TEMPORAL_SURGE)) {
             int amplifier = affinity(player, ParanormalPower.TEMPORAL_SURGE) ? 1 : 0;
             effect(player, MobEffects.MOVEMENT_SPEED, 40, amplifier);
@@ -156,6 +155,17 @@ public final class ParanormalPowers {
                 && (affinity(player, ParanormalPower.IMPROVED_POTENTIAL)
                 || EffortManager.getCurrent(player) < EffortManager.getMax(player) / 2))
             EffortManager.restore(player, 1);
+    }
+
+    /** The recovery is a single proc, not a constantly refreshed low-health effect. */
+    private static void tryEscapeRegeneration(ServerPlayer player) {
+        AttachmentTarget data = (AttachmentTarget) player;
+        long now = player.server.overworld().getGameTime();
+        if (data.getAttachedOrCreate(ModAttachments.ESCAPE_DEATH_REGEN_COOLDOWN) > now) return;
+        MobEffectInstance current = player.getEffect(MobEffects.REGENERATION);
+        if (current != null && current.getAmplifier() >= 3) return;
+        data.setAttached(ModAttachments.ESCAPE_DEATH_REGEN_COOLDOWN, now + ESCAPE_REGEN_COOLDOWN_TICKS);
+        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 3, true, false));
     }
 
     public static void updateAttributes(ServerPlayer player) {
