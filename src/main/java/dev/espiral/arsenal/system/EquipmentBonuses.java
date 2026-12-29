@@ -18,7 +18,8 @@ public final class EquipmentBonuses {
         return CAPACETE_DAS_MIL_JARDAS.worn(p) ? 4 : TROPA_DE_CHOQUE.worn(p) ? -2 : 0;
     }
     public static int aim(Player p) {
-        return MASCARA_DO_AARON.worn(p) ? 3 : CAPACETE_HELLHUNTER.worn(p) ? 2 : CAPACETE_TATICO.worn(p) ? 1 : 0;
+        var helmet = Protection.of(p.getItemBySlot(EquipmentSlot.HEAD));
+        return helmet == null ? 0 : helmet.aimedDamage();
     }
     public static int terrain(ServerPlayer p) {
         var b = p.level().getBiome(p.blockPosition());

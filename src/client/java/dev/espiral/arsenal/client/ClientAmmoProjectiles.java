@@ -2,6 +2,7 @@ package dev.espiral.arsenal.client;
 
 import dev.espiral.arsenal.EspiralArsenal;
 import dev.espiral.arsenal.network.AmmoProjectileVisuals;
+import dev.espiral.arsenal.registry.ModParticles;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -95,12 +96,14 @@ public final class ClientAmmoProjectiles {
         if (flightLevel != level) clear();
         flightLevel = level;
         double now = CLOCK.now(Minecraft.getInstance().isPaused());
-        if (!paths.isEmpty() && style != AmmoProjectileVisuals.Style.FLARE && style != AmmoProjectileVisuals.Style.POWDER) {
+        var particle = switch (style) {
+            case HANDGUN, SUBMACHINE_GUN -> ModParticles.SHORT_AMMO_MUZZLE;
+            case RIFLE, SNIPER, SHOTGUN -> ModParticles.LONG_AMMO_MUZZLE;
+            case FLARE, POWDER -> null;
+        };
+        if (!paths.isEmpty() && particle != null) {
             var muzzle = paths.get(0).start();
             var direction = paths.get(0).join().subtract(muzzle).normalize().scale(0.035D);
-            var particle = style == AmmoProjectileVisuals.Style.HANDGUN
-                    ? dev.espiral.arsenal.registry.ModParticles.SHORT_AMMO_MUZZLE
-                    : dev.espiral.arsenal.registry.ModParticles.LONG_AMMO_MUZZLE;
             level.addParticle(particle, muzzle.x, muzzle.y, muzzle.z, direction.x, direction.y, direction.z);
         }
         for (var path : paths) {

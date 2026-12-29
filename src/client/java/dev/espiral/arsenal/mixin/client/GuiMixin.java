@@ -2,8 +2,7 @@ package dev.espiral.arsenal.mixin.client;
 
 import dev.espiral.arsenal.client.EspiralArsenalClient;
 import dev.espiral.arsenal.client.ClientNexHud;
-import dev.espiral.arsenal.client.firearm.FirearmAnimations;
-import dev.espiral.arsenal.item.FirearmController;
+import dev.espiral.arsenal.client.AimCrosshair;
 import dev.espiral.arsenal.client.ClientAffinityHearts;
 import dev.espiral.arsenal.client.NexClassSelectionScreen;
 import net.minecraft.client.Minecraft;
@@ -44,8 +43,8 @@ public abstract class GuiMixin {
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
     private void espiral$hideCrosshairWhileScoping(GuiGraphics graphics, CallbackInfo callback) {
         Minecraft client = Minecraft.getInstance();
-        if (client.player != null && (FirearmController.isAiming(client.player)
-                || FirearmAnimations.aimProgress(client.player, client.getFrameTime()) > 0.01F)) {
+        // A luneta já desenha sua própria cruz quando a opção permite.
+        if (AimCrosshair.hidden(client) || EspiralArsenalClient.isAimingSniper(client)) {
             callback.cancel();
         }
     }

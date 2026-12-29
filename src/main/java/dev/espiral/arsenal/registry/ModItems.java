@@ -410,7 +410,8 @@ public final class ModItems {
                 PROTECTIONS.put(p, register(p.id(), new net.minecraft.world.item.DyeableArmorItem(p, p.type, new Item.Properties()) {
                     @Override public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level world,
                             List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) {
-                        lines.add(net.minecraft.network.chat.Component.literal("Mochila +" + p.slots));
+                        super.appendHoverText(stack, world, lines, flag);
+                        p.appendTooltip(lines);
                     }
                 }));
                 continue;
@@ -426,11 +427,8 @@ public final class ModItems {
 
                 @Override public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level world,
                         List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) {
-                    if (p.slots > 0) lines.add(net.minecraft.network.chat.Component.literal("Mochila +" + p.slots));
-                    if (p == Protection.FAIXAS_DA_VIDENCIA) lines.add(net.minecraft.network.chat.Component.literal(
-                            "Melhora seus reflexos, mas afeta sua visão. Agache para ter chance de ignorar o dano."));
-                    if (p == Protection.VISLUMBRE_DO_FIM) lines.add(net.minecraft.network.chat.Component.literal(
-                            "Cuidado pra onde olha, as espirais podem ser sua perdição."));
+                    super.appendHoverText(stack, world, lines, flag);
+                    p.appendTooltip(lines);
                 }
             }));
         }

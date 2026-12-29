@@ -1,5 +1,8 @@
 package dev.espiral.arsenal.item;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import java.util.List;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.*;
@@ -62,6 +65,55 @@ public enum Protection implements ArmorMaterial {
     public static boolean gasMask(LivingEntity entity) {
         return MASCARA_DE_GAS.worn(entity) || MASCARA_DO_AARON.worn(entity);
     }
+
+    public int aimedDamage() {
+        return switch (this) {
+            case CAPACETE_TATICO -> 1;
+            case CAPACETE_HELLHUNTER -> 2;
+            case MASCARA_DO_AARON -> 3;
+            default -> 0;
+        };
+    }
+
+    public void appendTooltip(List<Component> lines) {
+        if (slots > 0) describe(lines, slots == 1 ? "slot" : "slots", slots);
+        if (aimedDamage() > 0) describe(lines, "aim", aimedDamage());
+        switch (this) {
+            case CAPACETE_DAS_MIL_JARDAS -> {
+                describe(lines, "effort_bonus");
+                describe(lines, "desolated");
+            }
+            case TROPA_DE_CHOQUE -> describe(lines, "effort_penalty");
+            case FAIXAS_DA_VIDENCIA -> {
+                describe(lines, "resistance");
+                describe(lines, "dodge");
+            }
+            case VISLUMBRE_DO_FIM -> {
+                describe(lines, "health");
+                describe(lines, "spirals");
+            }
+            case BOTA_OBSCURITE -> describe(lines, "restore_effort");
+            case TENIS_LEPIDOS -> {
+                describe(lines, "speed");
+                describe(lines, "attack_speed");
+            }
+            case SAPATO_CONSUMIDOR -> {
+                describe(lines, "webs");
+                describe(lines, "low_health");
+            }
+            case CANELEIRAS, CANELEIRA_DOS_5 -> describe(lines, "unarmed");
+            case CALCA_CARGO -> describe(lines, "dyeable");
+            case CAPACETE_DE_GUERRA -> describe(lines, "armor", armor);
+            case BOTA_HELLHUNTER -> describe(lines, "toughness", armor, toughness);
+        }
+        if (this == OCULOS_VISAO_NOTURNA || this == MASCARA_DO_AARON) describe(lines, "night_vision");
+        if (this == MASCARA_DE_GAS || this == MASCARA_DO_AARON) describe(lines, "gas");
+    }
+
+    private static void describe(List<Component> lines, String key, Object... args) {
+        lines.add(Component.translatable("tooltip.espiral_arsenal.protection." + key, args).withStyle(ChatFormatting.GRAY));
+    }
+
     public Multimap<Attribute, AttributeModifier> attributes(Multimap<Attribute, AttributeModifier> base) {
         if (knockback == 0) return base;
         var id = java.util.UUID.nameUUIDFromBytes(("espiral_knockback_" + type).getBytes(java.nio.charset.StandardCharsets.UTF_8));

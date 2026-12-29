@@ -35,11 +35,16 @@ public final class AmmoProjectileVisuals {
         SNIPER(1.05D, 0.32D, 0.18D, 240.0D, 0.52F),
         SHOTGUN(1.0D, 0.31D, 0.18D, 120.0D, 0.30F),
         FLARE(0.85D, 0.32D, 0.20D, 50.0D, 0.50F),
-        POWDER(1.0D, 0.42D, 0.13D, 175.0D, 0.50F);
+        POWDER(1.0D, 0.42D, 0.13D, 175.0D, 0.50F),
+        SUBMACHINE_GUN(RIFLE);
 
         final double forward, side, drop;
         public final double speed;
         public final float scale;
+
+        Style(Style base) {
+            this(base.forward, base.side, base.drop, base.speed, base.scale);
+        }
 
         Style(double forward, double side, double drop, double speed, float scale) {
             this.forward = forward;
@@ -54,6 +59,7 @@ public final class AmmoProjectileVisuals {
             if (weapon.is(ModItems.SIGNAL_FLARE)) return FLARE;
             if (gun.ammoType() == dev.espiral.arsenal.item.CommonAmmoType.POWDER) return POWDER;
             if (gun.shotgun()) return SHOTGUN;
+            if (weapon.is(ModItems.UZI)) return SUBMACHINE_GUN;
             if (weapon.is(ModItems.PISTOL) || weapon.is(ModItems.REVOLVER)
                     || weapon.is(ModItems.PISTOL_1911) || weapon.is(ModItems.PISTOLA_DARA)) return HANDGUN;
             return gun.range() >= 100.0D ? SNIPER : RIFLE;

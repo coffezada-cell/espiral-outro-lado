@@ -267,6 +267,7 @@ public final class EspiralArsenalClient implements ClientModInitializer {
         KeyBindingHelper.registerKeyBinding(RELOAD_GUN);
         KeyBindingHelper.registerKeyBinding(TOGGLE_NEX_HUD);
         KeyBindingHelper.registerKeyBinding(TOGGLE_WEAPON_HUD);
+        AimCrosshair.register();
 
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             if (client.player == null || !client.player.getMainHandItem().is(ModItems.BESTIAL_DESCONTROLADA)) {
@@ -940,6 +941,7 @@ public final class EspiralArsenalClient implements ClientModInitializer {
                     left, top, size, size,
                     0.0F, 0.0F, 256, 256, 256, 256);
 
+            if (AimCrosshair.hidden(minecraft)) return;
             int centerX = screenWidth / 2;
             int centerY = screenHeight / 2;
             int color = 0xE6E8E8E8;
