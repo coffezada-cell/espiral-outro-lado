@@ -70,7 +70,7 @@ public final class NpcTrades {
         var pool = agathaSpecials();
         var random = new java.util.Random(seed);
         for (var piece : dev.espiral.arsenal.item.Protection.values()) {
-            if (piece.tier >= 0) continue;
+            if (piece.tier >= 0 || piece.price <= 0) continue;
             var cost = switch (piece) {
                 case TENIS_LEPIDOS -> flask(ElementType.ENERGY, 1);
                 case CAPACETE_DAS_MIL_JARDAS -> new ItemStack(Items.WITHER_ROSE);

@@ -22,6 +22,7 @@ public final class ModAttachments {
             .initializer(List::of).buildAndRegister(EspiralArsenal.id("catalyzed_ritual_buffs"));
 
     public static final AttachmentType<Integer> INTELLECTUAL_XP_REMAINDER = integer("intellectual_xp_remainder", 0);
+    public static final AttachmentType<Integer> ROMAN_HELMET_TICKS = integer("roman_helmet_ticks", 0);
 
     public static final AttachmentType<Integer> CORRUPTED_VILLAGER_NEX_KILLS = integer("corrupted_villager_nex_kills", 0);
 

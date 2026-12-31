@@ -2,5 +2,8 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "espiral_arsenal:item/mascara_de_gas"
-  }
+  },
+  "overrides": [
+    {"predicate": {"espiral_arsenal:jenestor": 1}, "model": "espiral_arsenal:item/mascara_do_jenestor"}
+  ]
 }

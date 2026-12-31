@@ -13,6 +13,7 @@ import dev.espiral.arsenal.entity.MudTentacleEntity;
 import dev.espiral.arsenal.entity.ElementalCreature;
 import dev.espiral.arsenal.registry.ModBlockEntities;
 import dev.espiral.arsenal.registry.ModEffects;
+import dev.espiral.arsenal.registry.ModParticles;
 import dev.espiral.arsenal.registry.ModEntities;
 import dev.espiral.arsenal.registry.ModItems;
 import dev.espiral.arsenal.item.FirearmController;
@@ -585,6 +586,11 @@ public final class RitualManager {
             level.setBlock(pos, dev.espiral.arsenal.registry.ModBlocks.MUD_WEB.defaultBlockState(), 3);
             level.scheduleTick(pos.immutable(), dev.espiral.arsenal.registry.ModBlocks.MUD_WEB, 60);
             placed = true;
+        }
+        if (placed) {
+            Vec3 target = Vec3.atCenterOf(center.above());
+            level.sendParticles(ParticleTypes.HEART, target.x, target.y, target.z, 6, .55, .45, .55, 0);
+            level.sendParticles(ModParticles.DEATH_SMOKE, target.x, target.y, target.z, 14, .7, .55, .7, .025);
         }
         return placed;
     }

@@ -27,6 +27,7 @@ public final class RitualAnimationEvents {
             case CINERARIA -> "cineraria";
             case FLAY -> "flay";
             case DECAY -> "decay";
+            case MUD_WEBS -> "mud_webs";
             case CICATRIZATION -> self ? "heal_self" : "heal_other";
             default -> null;
         };
@@ -37,7 +38,7 @@ public final class RitualAnimationEvents {
             case ABSORB_ENTROPY -> 8;
             case OTHER_SIDE_STRENGTH -> 20;
             case BLOOD_ARMOR -> 4;
-            case FLAY, CICATRIZATION -> 6;
+            case FLAY, CICATRIZATION, MUD_WEBS -> 6;
             default -> 0;
         };
     }

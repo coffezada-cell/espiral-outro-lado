@@ -11,7 +11,7 @@ const generatedDirectory = path.join(modelsDirectory, "generated");
 fs.mkdirSync(generatedDirectory, { recursive: true });
 
 const blockIds = {
-  habilidades: "bancada_treinamento_teste",
+  habilidades: "bancada_treinamento",
   rituais: "bancada_ritualistica_teste",
   modificador: "bancada_modificadora",
   modificador_sb: "bancada_modificadora_sb",
@@ -191,7 +191,7 @@ function convert(sourceName, model, circle = false, options = {}) {
   fs.writeFileSync(path.join(generatedDirectory, `${blockId}.obj`), `${obj.join("\n")}\n`);
   fs.writeFileSync(path.join(generatedDirectory, `${blockId}.mtl`), `${mtl.join("\n")}\n`);
   fs.writeFileSync(path.join(generatedDirectory, `${blockId}.mesh.json`), `${JSON.stringify({
-    model: `espiral_arsenal:block/${blockId}`,
+    model: `espiral_arsenal:block/${sourceName === "habilidades" ? "bancada_treinamento_teste" : blockId}`,
     quads: meshQuads
   })}\n`);
   const display = { ...model.display };
@@ -213,6 +213,7 @@ function convert(sourceName, model, circle = false, options = {}) {
 for (const file of fs.readdirSync(sourceDirectory).filter(file => file.endsWith(".bbmodel")).sort()) {
   const sourceName = path.basename(file, ".bbmodel");
   if (!blockIds[sourceName] || !selected(sourceName)) continue;
+  if (sourceName === "habilidades" && fs.existsSync(path.join(sourceDirectory, "exported/bancada_habilidade.json"))) continue;
   const model = JSON.parse(fs.readFileSync(path.join(sourceDirectory, file), "utf8"));
   convert(sourceName, model);
   if (sourceName === "rituais") convert(sourceName, model, true);
@@ -225,6 +226,7 @@ for (const file of fs.readdirSync(sourceDirectory).filter(file => file.endsWith(
 
 const exportedDirectory = path.join(sourceDirectory, "exported");
 for (const [file, sourceName, circle] of [
+  ["bancada_habilidade.json", "habilidades", false],
   ["ademar.json", "ademar", false],
   ["galao_cheio.json", "galao_cheio", false],
   ["galao_vazio.json", "galao_vazio", false],
@@ -276,7 +278,9 @@ for (const [file, sourceName, circle] of [
       height: exported.texture_size?.[1] ?? 16
     },
     display: exported.display }, circle,
-    ["modificador", "modificador_sb", "maldicao", "copo", "ademar", "galao_cheio", "galao_vazio"].includes(sourceName) ? {
+    sourceName === "habilidades" ? {
+      uvSize: [16, 16], keepOrigin: true
+    } : ["modificador", "modificador_sb", "maldicao", "copo", "ademar", "galao_cheio", "galao_vazio"].includes(sourceName) ? {
       keepOrigin: sourceName === "ademar" || sourceName === "copo" || sourceName.startsWith("galao_"),
       uvSize: [16, 16],
       textureMap: Object.fromEntries(Object.entries(exported.textures).filter(([key]) => key !== "particle").map(([key, value]) => ["#" + key, value]))

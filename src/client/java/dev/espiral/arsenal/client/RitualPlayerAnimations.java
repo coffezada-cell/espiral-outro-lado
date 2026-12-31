@@ -34,7 +34,7 @@ public final class RitualPlayerAnimations {
 
     public static void register() {
         for (String name : List.of("blade", "consume_source", "deflagration", "other_side", "blood_armor",
-                "blood_lance", "cineraria", "flay", "decay", "heal_self", "heal_other",
+                "blood_lance", "cineraria", "flay", "decay", "mud_webs", "heal_self", "heal_other",
                 "lance_effect", "knowledge_effect")) {
             var rig = BlockbenchRig.load("ritual", name);
             ANIMATIONS.put(name, new Animation(rig, rig.clips().values().iterator().next()));

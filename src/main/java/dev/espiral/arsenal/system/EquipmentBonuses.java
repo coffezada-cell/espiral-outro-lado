@@ -1,6 +1,8 @@
 package dev.espiral.arsenal.system;
 
 import dev.espiral.arsenal.item.Protection;
+import dev.espiral.arsenal.data.ModAttachments;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import dev.espiral.arsenal.registry.ModEffects;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
@@ -44,6 +46,15 @@ public final class EquipmentBonuses {
     }
     public static void tick(ServerPlayer p) {
         if (p.tickCount % 10 != 0) return;
+        if (CAPACETE_ROMANO.worn(p)) {
+            var data = (AttachmentTarget) p;
+            int wornTicks = data.getAttachedOrCreate(ModAttachments.ROMAN_HELMET_TICKS) + 10;
+            if (wornTicks >= 5 * 60 * 20) {
+                p.addEffect(new MobEffectInstance(ModEffects.BROKEN, 30 * 20));
+                wornTicks = 0;
+            }
+            data.setAttached(ModAttachments.ROMAN_HELMET_TICKS, wornTicks);
+        }
         if (CAPACETE_DAS_MIL_JARDAS.worn(p) && p.tickCount % 3600 == 0) effect(p,ModEffects.DESOLATED,1200);
         if (FAIXAS_DA_VIDENCIA.worn(p)) {
             effect(p,MobEffects.DARKNESS,50);

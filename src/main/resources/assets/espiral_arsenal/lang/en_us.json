@@ -1,4 +1,8 @@
 {
+  "item.espiral_arsenal.apotemno": "Apotemno",
+  "item.espiral_arsenal.capacete_romano": "Roman Helmet",
+  "tooltip.espiral_arsenal.protection.blood_guard": "Reduces damage from Blood creatures by 50%%.",
+  "tooltip.espiral_arsenal.protection.broken": "Applies Broken for 30 s every 5 min of wear.",
   "tooltip.espiral_arsenal.protection.slot": "+%s backpack slot",
   "tooltip.espiral_arsenal.protection.slots": "+%s backpack slots",
   "tooltip.espiral_arsenal.protection.aim": "+%s damage when aiming down sights",

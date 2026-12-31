@@ -601,10 +601,8 @@ public final class EspiralArsenalClient implements ClientModInitializer {
         EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.IVETE_BARISTA, context -> new OrderNpcRenderer(context, true));
         EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.VERISSIMO, context -> new OrderNpcRenderer(context, false));
         EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.MARCELA, context -> new OrderNpcRenderer(context, true));
-        ColorProviderRegistry.ITEM.register((stack, index) -> AaronOutfitRenderer.clothingColor(stack),
-                dev.espiral.arsenal.item.Protection.CALCA_CARGO.item());
         ArmorRenderer.register(new AaronOutfitRenderer(), ModItems.AARON_OUTFIT);
-        ModItems.PROTECTIONS.forEach((p, item) -> ArmorRenderer.register(new AaronOutfitRenderer(p.id()), item));
+        ProtectionModels.register();
         EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.AARON, context -> new OrderNpcRenderer(context, false, true));
         EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.SAMUEL, context -> new OrderNpcRenderer(context, false));
         EntityRendererRegistry.register(dev.espiral.arsenal.registry.ModEntities.PACOCA_VENDOR, PacocaVendorRenderer::new);

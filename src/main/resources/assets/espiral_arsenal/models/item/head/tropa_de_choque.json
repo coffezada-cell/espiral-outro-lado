@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube_all","textures":{"all":"espiral_arsenal:item/head/tropa_de_choque","particle":"espiral_arsenal:item/head/tropa_de_choque"},"display":{"head":{"translation":[0,-32.5,0.25],"scale":[1.70508,1.70508,1.70508]}}}

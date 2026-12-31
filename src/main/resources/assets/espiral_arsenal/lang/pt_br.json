@@ -1,4 +1,8 @@
 {
+  "item.espiral_arsenal.apotemno": "Apotemno",
+  "item.espiral_arsenal.capacete_romano": "Capacete Romano",
+  "tooltip.espiral_arsenal.protection.blood_guard": "Reduz em 50%% o dano de criaturas de Sangue.",
+  "tooltip.espiral_arsenal.protection.broken": "Aplica Alquebrado por 30 s a cada 5 min de uso.",
   "tooltip.espiral_arsenal.protection.slot": "+%s espaço na mochila",
   "tooltip.espiral_arsenal.protection.slots": "+%s espaços na mochila",
   "tooltip.espiral_arsenal.protection.aim": "+%s de dano ao atirar mirando",

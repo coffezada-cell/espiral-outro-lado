@@ -38,7 +38,8 @@ public enum Protection implements ArmorMaterial {
     CANELEIRAS(Type.LEGGINGS, 1, 312, 5, 0, 0, 0, 10, 8),
     CALCA_TATICA(Type.LEGGINGS, 2, 312, 7, 3, 0, 5, 20, 20),
     CANELEIRA_DOS_5(Type.LEGGINGS, 3, 312, 6, 3, 0, 5, 10, 12),
-    CALCA_CARGO(Type.LEGGINGS, 1, 200, 3, 0, 0, 7, 0, 12);
+    CALCA_CARGO(Type.LEGGINGS, 1, 200, 3, 0, 0, 7, 0, 12),
+    CAPACETE_ROMANO(Type.HELMET, 3, 300, 3, 0, 1, 0, -1, 0);
 
     public final Type type;
     public final int category, durability, armor, toughness, knockback, slots, tier, price;
@@ -64,6 +65,11 @@ public enum Protection implements ArmorMaterial {
     }
     public static boolean gasMask(LivingEntity entity) {
         return MASCARA_DE_GAS.worn(entity) || MASCARA_DO_AARON.worn(entity);
+    }
+
+    public static boolean isJenestor(ItemStack stack) {
+        return stack.is(MASCARA_DE_GAS.item()) && stack.hasCustomHoverName()
+                && stack.getHoverName().getString().strip().equalsIgnoreCase("jenestor");
     }
 
     public int aimedDamage() {
@@ -102,7 +108,11 @@ public enum Protection implements ArmorMaterial {
                 describe(lines, "low_health");
             }
             case CANELEIRAS, CANELEIRA_DOS_5 -> describe(lines, "unarmed");
-            case CALCA_CARGO -> describe(lines, "dyeable");
+            case CALCA_CARGO, SOBRETUDO -> describe(lines, "dyeable");
+            case CAPACETE_ROMANO -> {
+                describe(lines, "blood_guard");
+                describe(lines, "broken");
+            }
         }
         if (this == OCULOS_VISAO_NOTURNA || this == MASCARA_DO_AARON) describe(lines, "night_vision");
         if (this == MASCARA_DE_GAS || this == MASCARA_DO_AARON) describe(lines, "gas");

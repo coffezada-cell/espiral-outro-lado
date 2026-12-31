@@ -99,11 +99,18 @@ public final class CampaignScreen extends Screen {
         };
     }
     private static void cover(GuiGraphics g, int index, int x, int y, int w, int h) {
-        int sourceWidth = switch(index) { case 0 -> 600; case 1 -> 760; default -> 780; };
+        int textureWidth = index == 0 ? 2843 : 854;
+        int textureHeight = index == 0 ? 1597 : 480;
+        // Keep the full group in the Sanatório cover, preserving the other photos' zoom.
+        int sourceWidth = switch(index) {
+            case 0 -> Math.min(textureWidth, textureHeight * w / h);
+            case 1 -> 760;
+            default -> 780;
+        };
         int sourceHeight = sourceWidth * h / w;
         g.blit(EspiralArsenal.id("textures/gui/campanha/local_" + index + ".png"),
-                x, y, w, h, (854 - sourceWidth) / 2f, (480 - sourceHeight) / 2f,
-                sourceWidth, sourceHeight, 854, 480);
+                x, y, w, h, (textureWidth - sourceWidth) / 2f, (textureHeight - sourceHeight) / 2f,
+                sourceWidth, sourceHeight, textureWidth, textureHeight);
     }
     private void photo(GuiGraphics g,int id,int cx,int cy,int width,int height) {
         int[] size=SIZES[id];

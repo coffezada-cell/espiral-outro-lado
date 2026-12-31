@@ -296,6 +296,7 @@ public final class ModItems {
             .stacksTo(1).food(new FoodProperties.Builder().nutrition(1).saturationMod(0.0F).build())));
     public static final Item WALK_QUEST = register("walk_quest", new dev.espiral.arsenal.item.WalkQuestItem());
     public static final Item BUSSOLA_DA_ORDEM = register("bussola_da_ordem", new dev.espiral.arsenal.item.OrdoCompassItem());
+    public static final Item APOTEMNO = register("apotemno", new Item(new Item.Properties()));
     public static final Item BANDAGEM = register("bandagem", new HealingItem(HealingItem.Kind.BANDAGE));
     public static final Item BANDAGEM_SUJA = register("bandagem_suja", new HealingItem(HealingItem.Kind.DIRTY_BANDAGE));
     public static final Item KIT_MEDICO = register("kit_medico", new HealingItem(HealingItem.Kind.MEDICAL_KIT));
@@ -406,7 +407,7 @@ public final class ModItems {
     public static final Map<Protection, ArmorItem> PROTECTIONS = new java.util.EnumMap<>(Protection.class);
     static {
         for (var p : Protection.values()) {
-            if (p == Protection.CALCA_CARGO) {
+            if (p == Protection.CALCA_CARGO || p == Protection.SOBRETUDO) {
                 PROTECTIONS.put(p, register(p.id(), new net.minecraft.world.item.DyeableArmorItem(p, p.type, new Item.Properties()) {
                     @Override public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level world,
                             List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) {
@@ -462,7 +463,7 @@ public final class ModItems {
             MAPA_CONHECIMENTO, MAPA_ENERGIA, MAPA_MORTE, MAPA_SANGUE, MEMBRANE_METER,
             RELATORIO_DE_MISSAO, SCRAP, METAL_PLATE, CURSED_PLATE, CREDITOS, CARTEIRA, SELO_COMUNIDADE, BUSSOLA_DA_ORDEM, WALK_QUEST, JOIA_PRINCIPE_DO_ODIO,
             NEX_RESETER, CLASS_RESETER, TRANSCENDER_RESETER,
-            BANDAGEM, BANDAGEM_SUJA,
+            APOTEMNO, BANDAGEM, BANDAGEM_SUJA,
             KIT_MEDICO, CICATRIZANTE, ADRENALINA, MELATONINA, LISDEXANFETAMINA, ANTIEMETICO,
             AARON_SPAWN_EGG, AARON_OUTFIT, AGATHA_SPAWN_EGG, IVETE_SPAWN_EGG, IVETE_BARISTA_SPAWN_EGG,
             VERISSIMO_SPAWN_EGG, MARCELA_SPAWN_EGG,
@@ -529,6 +530,7 @@ public final class ModItems {
     public static void register() {
         var washing = net.minecraft.core.cauldron.CauldronInteraction.WATER;
         washing.put(Protection.CALCA_CARGO.item(), washing.get(net.minecraft.world.item.Items.LEATHER_LEGGINGS));
+        washing.put(Protection.SOBRETUDO.item(), washing.get(net.minecraft.world.item.Items.LEATHER_CHESTPLATE));
         CompostingChanceRegistry.INSTANCE.add(GANJA_LEAF, 0.3F);
     }
 

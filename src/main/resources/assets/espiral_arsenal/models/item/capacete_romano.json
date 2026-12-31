@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube_all","textures":{"all":"espiral_arsenal:item/head/capacete_romano","particle":"espiral_arsenal:item/head/capacete_romano"},"display":{"gui":{"rotation":[15,145,0],"scale":[0.75,0.75,0.75]}}}

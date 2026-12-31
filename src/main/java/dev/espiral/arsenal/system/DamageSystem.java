@@ -1,6 +1,8 @@
 package dev.espiral.arsenal.system;
 
 import dev.espiral.arsenal.item.WeaponAbility;
+import dev.espiral.arsenal.item.Protection;
+import dev.espiral.arsenal.entity.ElementalCreature;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -143,6 +145,8 @@ public final class DamageSystem {
         }
 
         if (victim instanceof ServerPlayer defendingPlayer) {
+            if (causing instanceof ElementalCreature creature && creature.element() == ElementType.BLOOD
+                    && Protection.CAPACETE_ROMANO.worn(defendingPlayer)) original *= 0.5F;
             original = ArmorCurseSystem.adjustIncoming(defendingPlayer, source, original,
                     currentContext != null && currentContext.ritual());
             if (original <= 0.0F) return 0.0F;
