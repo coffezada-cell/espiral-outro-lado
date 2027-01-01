@@ -3,7 +3,7 @@
   "biomes": "#minecraft:is_overworld",
   "spawn_overrides": {},
   "step": "surface_structures",
-  "terrain_adaptation": "none",
+  "terrain_adaptation": "beard_thin",
   "template": "espiral_arsenal:worldgen/morte/casinha_da_arvore",
   "surface_level": 4,
   "max_slope": 4

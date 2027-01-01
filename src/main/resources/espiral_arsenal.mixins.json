@@ -41,6 +41,7 @@
     "StructureTemplateMixin",
     "StructureTemplatePaletteAccessor",
     "ChunkGeneratorDecorationMixin",
+    "SurfaceTerrainMixin",
     "CryingObsidianPlacementMixin",
     "DeathWrappedWebMixin",
     "InsaneAnatomyEffectMixin",

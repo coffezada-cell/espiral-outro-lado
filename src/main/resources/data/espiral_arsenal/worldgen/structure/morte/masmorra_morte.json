@@ -3,7 +3,7 @@
   "biomes": "#minecraft:is_overworld",
   "spawn_overrides": {},
   "step": "surface_structures",
-  "terrain_adaptation": "none",
+  "terrain_adaptation": "beard_thin",
   "template": "espiral_arsenal:worldgen/morte/masmorra_morte",
   "surface_level": 8,
   "max_slope": 2

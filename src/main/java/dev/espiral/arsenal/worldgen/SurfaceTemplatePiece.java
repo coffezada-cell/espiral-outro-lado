@@ -65,6 +65,17 @@ public final class SurfaceTemplatePiece extends TemplateStructurePiece {
                 .addProcessor(new BlockIgnoreProcessor(List.of(Blocks.STRUCTURE_VOID, Blocks.STRUCTURE_BLOCK)));
     }
 
+    // A negative surface level places the template above ground (Van do Chico).
+    private int groundY() {
+        return templatePosition.getY() + Math.max(-1, surfaceLevel);
+    }
+
+    /** Only the vanilla terrain kernel sees this box. Keep the full piece for placement and gameplay. */
+    public BoundingBox terrainBounds(BoundingBox box) {
+        return new BoundingBox(box.minX(), groundY() + 1, box.minZ(),
+                box.maxX(), Math.max(box.maxY(), groundY() + 1), box.maxZ());
+    }
+
     /** Authored block evidence, with the same origin and rotation used during placement. */
     public List<StructurePresence.Sample> navigationSamples() {
         return StructurePresence.samples(template).stream().map(block -> new StructurePresence.Sample(
@@ -163,7 +174,7 @@ public final class SurfaceTemplatePiece extends TemplateStructurePiece {
     public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator,
                             RandomSource random, BoundingBox chunkBounds, net.minecraft.world.level.ChunkPos chunkPos,
                             BlockPos pivot) {
-        int surfaceY = templatePosition.getY() + surfaceLevel;
+        int surfaceY = groundY();
         BoundingBox templateBounds = template.getBoundingBox(placeSettings, templatePosition);
         int minX = Math.max(templateBounds.minX(), chunkBounds.minX());
         int maxX = Math.min(templateBounds.maxX(), chunkBounds.maxX());
@@ -177,6 +188,12 @@ public final class SurfaceTemplatePiece extends TemplateStructurePiece {
                 for (int y = surfaceY + 1; y <= clearTop; y++) {
                     BlockPos above = new BlockPos(x, y, z);
                     if (!level.getBlockState(above).isAir()) level.setBlock(above, Blocks.AIR.defaultBlockState(), 2);
+                }
+                if (surfaceLevel < 0) {
+                    BlockPos ground = new BlockPos(x, surfaceY, z);
+                    if (level.getBlockState(ground).canBeReplaced()) {
+                        level.setBlock(ground, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                    }
                 }
                 int fillBottom = adaptTerrain ? templatePosition.getY() - 1 : surfaceY - maxSlope;
                 for (int y = surfaceY - 1; y >= fillBottom; y--) {
@@ -250,7 +267,7 @@ public final class SurfaceTemplatePiece extends TemplateStructurePiece {
         int maxX = Math.min(bounds.maxX(), chunkPos.getMaxBlockX());
         int minZ = Math.max(bounds.minZ(), chunkPos.getMinBlockZ());
         int maxZ = Math.min(bounds.maxZ(), chunkPos.getMaxBlockZ());
-        int surfaceY = templatePosition.getY() + surfaceLevel;
+        int surfaceY = groundY();
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
                 boolean perimeter = x == bounds.minX() || x == bounds.maxX()

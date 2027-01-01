@@ -132,7 +132,7 @@ public final class StructureMobEntries {
             if (mission != null) {
                 if (RECONCILED_MISSIONS.add(group.key))
                     MissionStructureRestoration.enforceSingleMiniboss(level,
-                            group.start.getBoundingBox(), mission);
+                            group.piece.getBoundingBox(), mission);
                 List<UUID> newVisitors = new ArrayList<>();
                 for (ServerPlayer player : group.players) {
                     if (!((AttachmentTarget) player).getAttachedOrCreate(ModAttachments.ENTERED_STRUCTURE_MOBS)
@@ -191,7 +191,7 @@ public final class StructureMobEntries {
                 // must not let the already spawned part be awarded again on re-entry.
                 finishVisit(server, group.key, newVisitors);
                 JOBS.put(group.key, new SpawnJob(group.key, level,
-                        group.start.getBoundingBox(), newVisitors, spawns, revisitNex));
+                        group.piece.getBoundingBox(), newVisitors, spawns, revisitNex));
             }
         }
     }
@@ -224,7 +224,7 @@ public final class StructureMobEntries {
         ChunkPos origin = start.getChunkPos();
         String key = id + "|" + origin.x + "|" + origin.z;
         VisitorGroup group = groups.computeIfAbsent(key,
-                ignored -> new VisitorGroup(key, start, selectedPiece));
+                ignored -> new VisitorGroup(key, selectedPiece));
         if (!group.players.contains(player)) group.players.add(player);
     }
 
@@ -305,7 +305,7 @@ public final class StructureMobEntries {
             if (piece instanceof SurfaceTemplatePiece surface && piece.getBoundingBox().isInside(pos)
                     && (!documentsOnly || missionFor(surface.missionTemplateId()) != null))
                 return new VisitorGroup(registry.getKey(structure) + "|" + start.getChunkPos().x
-                        + "|" + start.getChunkPos().z, start, surface);
+                        + "|" + start.getChunkPos().z, surface);
         }
         return null;
     }
@@ -321,7 +321,7 @@ public final class StructureMobEntries {
         VisitorGroup group = groupAt(level, pos);
         if (group == null || !ConsumingFlames.hasFlame(level, group.key)
                 || JOBS.containsKey(group.key) || JOBS.size() >= MAX_ACTIVE_JOBS) return false;
-        BoundingBox bounds = group.start.getBoundingBox();
+        BoundingBox bounds = group.piece.getBoundingBox();
         List<UUID> visitors = level.players().stream()
                 .filter(player -> player.isAlive() && !player.isSpectator()
                         && bounds.isInside(player.blockPosition()))
@@ -418,7 +418,7 @@ public final class StructureMobEntries {
             byType.computeIfAbsent(mob.type, ignored -> new ArrayList<>())
                     .add(new MobSpawn(mob.type, mob.nbt, position));
         }
-        BoundingBox bounds = group.start.getBoundingBox();
+        BoundingBox bounds = group.piece.getBoundingBox();
         AABB area = new AABB(bounds.minX(), bounds.minY(), bounds.minZ(),
                 bounds.maxX() + 1.0D, bounds.maxY() + 1.0D, bounds.maxZ() + 1.0D);
         Map<EntityType<?>, Integer> existing = new HashMap<>();
@@ -535,13 +535,11 @@ public final class StructureMobEntries {
 
     private static final class VisitorGroup {
         private final String key;
-        private final StructureStart start;
         private final SurfaceTemplatePiece piece;
         private final List<ServerPlayer> players = new ArrayList<>();
 
-        private VisitorGroup(String key, StructureStart start, SurfaceTemplatePiece piece) {
+        private VisitorGroup(String key, SurfaceTemplatePiece piece) {
             this.key = key;
-            this.start = start;
             this.piece = piece;
         }
     }

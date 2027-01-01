@@ -513,7 +513,8 @@ public final class ElementalMapSearch {
     private static void addNearbyVisit(BlockPos here, ResourceLocation id, StructureStart start,
                                        ChunkPos chunk, List<String> visited, Set<String> additions) {
         if (start == null || !start.isValid()) return;
-        var bounds = start.getBoundingBox();
+        // The vanilla terrain blend extends 12 blocks past the actual building.
+        var bounds = start.getPieces().size() == 1 ? start.getPieces().get(0).getBoundingBox() : start.getBoundingBox();
         int nearestX = Math.max(bounds.minX(), Math.min(here.getX(), bounds.maxX()));
         int nearestZ = Math.max(bounds.minZ(), Math.min(here.getZ(), bounds.maxZ()));
         if (distance(here, nearestX, nearestZ) > 16L * 16L) return;
